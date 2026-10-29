@@ -1,0 +1,784 @@
+{
+ "t093": [
+  "https://www.hp.com/my-en/shop/hp-laser-108w-4zb80a.html",
+  "https://www.hp.com/in-en/shop/hp-laser-108w-4zb80a.html",
+  "https://www.hp.com/th-en/shop/hp-laser-108w-4zb80a.html"
+ ],
+ "t002": [
+  "https://www.shi.com/product/50975382/HP-Laptop-15-fd0133wm",
+  "https://www.cyberpuerta.mx/Computadoras/Laptops/Laptop-HP-15-FD0133WM-15-6-1920x1080-Full-HD-Intel-Core-i3-N305-8GB-256GB-SSD-Windows-11-Home-Ingles-3.html",
+  "https://www.gotlaptopparts.com/products/hp-15-fd0133wm-15-6-fhd-intel-core-i3-n305-1-8ghz-8gb-256gb-ssd-w11h-charger-287216091027"
+ ],
+ "t028": [
+  "https://pcinternational.co.za/product/lenovo-v15-g5-irl-83gw006cza/",
+  "https://store.intcomex.com/en-XPE/Product/Detail/639547"
+ ],
+ "t077": [
+  "https://www.dell.com/en-us/shop/dell-24-monitor-se2425hm/apd/210-bqzt/monitors-monitor-accessories"
+ ],
+ "t112": [
+  "https://hp.com/sa-en/products/ink-toner/product-details/25101546",
+  "https://www.coolblue.de/en/product/838519/hp-117a-toner-cartridge-black.html",
+  "https://www.tbsg.co.uk/hp-117a-black-original-laser-toner-cartridge-w2070a--3"
+ ],
+ "t231": [
+  "https://www.dateks.lv/en/cenas/klaviaturas/45185-logitech-k120-eng-oem",
+  "https://www.panacompu.com/panama/en/product-information/logitech-k120-keyboard-english-wired-usb-black"
+ ],
+ "t001": [
+  "https://www.cyberpuerta.mx/Computadoras/Laptops/Laptop-HP-14-DQ6011DX-14-1366x768-HD-Intel-N150-4GB-128GB-SSD-Windows-11-Home-Ingles.html",
+  "https://www.bjs.com/product/hp-14-hd-notebook-intel-n150-processor-4gb-memory-128gb-ufs-storage-windows-11-home/3000000000006321255",
+  "https://www.gotlaptopparts.com/products/hp-14-dq6011dx-14-hd-intel-n150-800mhz-16gb-128gb-ufs-win11home-95-batt-charger-306993443310"
+ ],
+ "t003": [
+  "https://www.elryan.com/en/hp-15fd0912tu-laptop-156inch-intel-core-5120u-8gb-ram-512gb-ssd-intel-graphics-dos-2108257.html",
+  "https://www.applegadgetsbd.com/product/hp-15-fd0912tu-intel-core-5-120u-laptop",
+  "https://www.startech.com.bd/hp-15-fd0913tu-core-5-120u-laptop"
+ ],
+ "t004": [
+  "https://www.hp.com/us-en/shop/pdp/hp-laptop-ai-14-hc0037nr",
+  "https://slot.ng/hp-laptop-14-ultra-5-225u-8gb-ddr5-512gb-pcle-140-fhd-win-11.html"
+ ],
+ "t005": [
+  "https://www.cyberpuerta.mx/Computadoras/Laptops/Laptop-HP-15-FD0133WM-15-6-1920x1080-Full-HD-Intel-Core-i3-N305-8GB-256GB-SSD-Windows-11-Home-Ingles-3.html"
+ ],
+ "t006": [
+  "https://www.cyberpuerta.mx/Computadoras/Laptops/Laptop-HP-15-FD0133WM-15-6-1920x1080-Full-HD-Intel-Core-i3-N305-8GB-256GB-SSD-Windows-11-Home-Ingles-3.html"
+ ],
+ "t007": [
+  "https://www.kns.ru/product/noutbuk-hp-probook-440-g11-9y7q2et-eng-wpro/",
+  "https://www.materiel.net/produit/202501200025.html",
+  "https://bechtle.com/fr-en/finder/product-family/hp-probook-440-g11-notebook--5845--f"
+ ],
+ "t009": [
+  "https://www.kns.ru/product/noutbuk-hp-probook-440-g11-9y7q2et-eng-wpro/",
+  "https://www.materiel.net/produit/202501200025.html",
+  "https://bechtle.com/fr-en/finder/product-family/hp-probook-440-g11-notebook--5845--f"
+ ],
+ "t008": [
+  "https://www.hp.com/us-en/shop/pdp/hp-probook-4-g1i-16-inch-ai-customizable-at7k2av-mb",
+  "https://www.hp.com/au-en/shop/hp-probook-4-g1i-16-inch-notebook-ai-pc-c87szpa.html",
+  "https://www.hp.com/emea_middle_east-en/products/laptops/product-details/2103593709"
+ ],
+ "t024": [
+  "https://www.hp.com/us-en/shop/pdp/hp-probook-4-g1i-16-inch-ai-customizable-at7k2av-mb",
+  "https://www.hp.com/au-en/shop/hp-probook-4-g1i-16-inch-notebook-ai-pc-c87szpa.html",
+  "https://www.hp.com/emea_middle_east-en/products/laptops/product-details/2103593709"
+ ],
+ "t010": [
+  "https://www.kns.ru/product/noutbuk-hp-probook-460-g11-b9zf2et/"
+ ],
+ "t023": [
+  "https://www.kns.ru/product/noutbuk-hp-probook-460-g11-b9zf2et/"
+ ],
+ "t025": [
+  "https://www.kns.ru/product/noutbuk-hp-probook-460-g11-b9zf2et/"
+ ],
+ "t011": [
+  "https://www.hp.com/us-en/shop/pdp/hp-omnibook-x-flip-2-in-1-laptop-next-gen-ai-14-kb0932nr"
+ ],
+ "t012": [
+  "https://potent.it.com/product/hp-victus-15-fa2082wm-i5-13th-gen-13420h-16gb-ram-512gb-nvme-ssd/",
+  "https://xcom-shop.ru/hp_victus_15-fa2082wm_1285899.html",
+  "https://jabko.ua/rus/product/noutbuk-hp-victus-15-fa2082wm-156-intel-core-i516gb512gb-ssdrtx-4050-b5eq3ua-standard"
+ ],
+ "t013": [
+  "https://www.applegadgetsbd.com/product/hp-15-fd0557nia-intel-core-i7-1355u-laptop",
+  "https://www.elryan.com/en/hp-laptop-156inch-15-fd0557nia-core-i71335u-8gb512gb-ssd-integrated-gpu-dos-1920463.html",
+  "https://www.paklap.pk/hp-15-fd0557nia-13th-gen-core-i7-new-laptop-pakistan.html"
+ ],
+ "t014": [
+  "https://www.applegadgetsbd.com/product/hp-15-fd0557nia-intel-core-i7-1355u-laptop",
+  "https://www.elryan.com/en/hp-laptop-156inch-15-fd0557nia-core-i71335u-8gb512gb-ssd-integrated-gpu-dos-1920463.html",
+  "https://www.paklap.pk/hp-15-fd0557nia-13th-gen-core-i7-new-laptop-pakistan.html"
+ ],
+ "t016": [
+  "https://www.cyberpuerta.mx/Computadoras/Laptops/Laptop-HP-15-FD0133WM-15-6-1920x1080-Full-HD-Intel-Core-i3-N305-8GB-256GB-SSD-Windows-11-Home-Ingles-3.html"
+ ],
+ "t019": [
+  "https://www.hp.com/us-en/shop/pdp/hp-omnibook-x-flip-2-in-1-laptop-next-gen-ai-14-kb0932nr"
+ ],
+ "t051": [
+  "https://www.hp.com/us-en/shop/pdp/hp-omnibook-x-flip-2-in-1-laptop-next-gen-ai-14-kb0932nr"
+ ],
+ "t029": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpade/lenovo-thinkpad-e14-gen-7-14-inch-intel/len101t0124",
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpade/thinkpad-e14-gen-7-14-inch-intel/len101t0119"
+ ],
+ "t032": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpade/lenovo-thinkpad-e14-gen-7-14-inch-intel/len101t0124",
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpade/thinkpad-e14-gen-7-14-inch-intel/len101t0119"
+ ],
+ "t030": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadt/thinkpad-t14-gen-6-14-inch-intel/len101t0126",
+  "https://www.lenovo.com/au/en/p/laptops/thinkpad/thinkpadt/thinkpad-t14-gen-6-14-inch-intel/len101t0127"
+ ],
+ "t034": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadt/thinkpad-t14-gen-6-14-inch-intel/len101t0126",
+  "https://www.lenovo.com/au/en/p/laptops/thinkpad/thinkpadt/thinkpad-t14-gen-6-14-inch-intel/len101t0127"
+ ],
+ "t049": [
+  "https://www.lapstore.de/a.php/shop/lapstore/lang/en/a/63655/kw/Lenovo-ThinkPad-T14s-Gen-4-21F6",
+  "https://kelaptop.com/de/lenovo-thinkpad-t-t14s-gen-4-intel-21f6001hus"
+ ],
+ "t031": [
+  "https://psref.lenovo.com/Product/Lenovo/Lenovo_V14_G4_IRU",
+  "https://pcinternational.co.za/product/lenovo-v15-g5-irl-83gw006cza/"
+ ],
+ "t033": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadt/thinkpad-t14-gen-3-(14-inch-intel)/len101t0014",
+  "https://psref.lenovo.com/product/ThinkPad/ThinkPad_T14_Gen_3_Intel"
+ ],
+ "t035": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadx9/thinkpad-x9-14-aura-edition-14-inch-intel/len101t0110"
+ ],
+ "t036": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadx1/thinkpad-x1-carbon-gen-13-aura-edition-14-inch-intel/len101t0114"
+ ],
+ "t050": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadx1/thinkpad-x1-carbon-gen-13-aura-edition-14-inch-intel/len101t0114"
+ ],
+ "t037": [
+  "https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpadl/lenovo-thinkpad-l14-gen-6-14-inch-amd/len101t0131"
+ ],
+ "t045": [
+  "https://www.lenovo.com/us/en/p/laptops/ideapad/ideapad-2-in-1-series/lenovo-ideapad-5i-2-in-1-gen-10-14-inch-intel/len101i0123",
+  "https://psref.lenovo.com/Product/IdeaPad/IdeaPad_5_2_in_1_14IAL10"
+ ],
+ "t041": [
+  "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-14-plus-laptop-or-2-in-1/spd/dell-pro-pb14250-2-in-1-laptop",
+  "https://www.dell.com/en-ca/shop/laptop-computers/spd/dellproplus14laptoppb14250"
+ ],
+ "t048": [
+  "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-14-plus-laptop-or-2-in-1/spd/dell-pro-pb14250-2-in-1-laptop",
+  "https://www.dell.com/en-ca/shop/laptop-computers/spd/dellproplus14laptoppb14250"
+ ],
+ "t042": [
+  "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-14-plus-laptop-or-2-in-1/spd/dell-pro-pb14250-2-in-1-laptop",
+  "https://www.dell.com/en-ca/shop/laptop-computers/spd/dellproplus14laptoppb14250"
+ ],
+ "t038": [
+  "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-15-essential-laptop/spd/dell-pro-pv15250-laptop",
+  "https://www.dell.com/en-uk/shop/laptops-2-in-1-pcs/dell-pro-15-essential-laptop/spd/dell-pro-pv15250-laptop"
+ ],
+ "t039": [
+  "https://www.dell.com/en-hk/shop/laptops/dell-15-laptop/spd/dell-dc15250-laptop/dc15250-f3850",
+  "https://www.dell.com/en-in/shop/shop-all-deals/dell-15-laptop/spd/dell-dc15250-laptop",
+  "https://www.dell.com/en-ca/shop/laptop-computers/spd/dell15laptopdc15250"
+ ],
+ "t040": [
+  "https://www.dell.com/en-us/shop/dell-laptops/latitude-5430-laptop/spd/latitude-5430-laptop",
+  "https://www.dell.com/en-sg/shop/laptop-notebook-computers/latitude-5430-laptop/spd/latitude-5430-laptop"
+ ],
+ "t044": [
+  "https://www.dell.com/en-us/shop/dell-laptops/latitude-7440-laptop/spd/latitude-14-7440-2-in-1-laptop",
+  "https://www.dell.com/en-uk/shop/laptops-2-in-1-pcs/latitude-7440-laptop-or-2-in-1/spd/latitude-14-7440-2-in-1-laptop"
+ ],
+ "t046": [
+  "https://www.dell.com/en-us/shop/dell-laptops/latitude-7450-laptop-or-2-in-1/spd/latitude-14-7450-2-in-1-laptop",
+  "https://www.dell.com/en-ca/shop/laptops-ultrabooks/latitude-7450-laptop-or-2-in-1/spd/latitude-14-7450-2-in-1-laptop",
+  "https://www.dell.com/en-us/shop/dell-laptops/latitude-7440-laptop/spd/latitude-14-7440-2-in-1-laptop"
+ ],
+ "t047": [
+  "https://www.dell.com/en-us/shop/dell-laptops/dell-pro-14-premium-laptop/spd/dell-pro-pa14250-laptop",
+  "https://www.dell.com/en-uk/shop/laptops-2-in-1-pcs/dell-pro-14-premium-laptop/spd/dell-pro-pa14250-laptop"
+ ],
+ "t018": [
+  "https://www.hp.com/gb-en/shop/product.aspx?id=c1lm2ea&opt=abu&sel=ntb",
+  "https://www.hp.com/us-en/shop/pdp/hp-omnibook-x-flip-2-in-1-laptop-next-gen-ai-14-kb0932nr"
+ ],
+ "t020": [
+  "https://www.hp.com/us-en/shop/pdp/hp-omnibook-5-laptop-next-gen-ai-16-bm0715nr"
+ ],
+ "t021": [
+  "https://www.hp.com/us-en/shop/pdp/hp-omnibook-x-flip-16-inch-2-in-1-laptop-next-gen-ai-pc-b88cwav-1",
+  "https://www.hp.com/gb-en/shop/product.aspx?id=bh3g1ea&opt=abu&sel=ntb"
+ ],
+ "t027": [
+  "https://www.hp.com/us-en/shop/pdp/hp-elitebook-x-g1i-14-inch-notebook-next-gen-ai-pc-wolf-pro-security-edition-p-b89byua-aba-1",
+  "https://www.hp.com/au-en/shop/hp-elitebook-x-g1i-14-inch-notebook-next-gen-ai-pc-b9gd6pt.html",
+  "https://www.hp.com/nz-en/shop/hp-elitebook-x-g1i-14-inch-notebook-next-gen-ai-pc-b98hppt.html"
+ ],
+ "t017": [
+  "https://www.elryan.com/en/hp-15fd1310tu-laptop-156inch-intel-core-ultra-7-155h-8gb-ram-512gb-ssd-intel-arc-graphics-dos-2108260.html",
+  "https://www.applegadgetsbd.com/product/hp-15-fd1310tu-laptop",
+  "https://www.paklap.pk/hp-15-fd1310tu-intel-core-ultra-7-new-laptop-price-pakistan.html"
+ ],
+ "t022": [
+  "https://www.kns.ru/product/noutbuk-hp-probook-440-g11-9y7q2et-eng-wpro/",
+  "https://www.materiel.net/produit/202501200025.html"
+ ],
+ "t015": [
+  "https://www.cyberpuerta.mx/Computadoras/Laptops/Laptop-HP-15-FD0133WM-15-6-1920x1080-Full-HD-Intel-Core-i3-N305-8GB-256GB-SSD-Windows-11-Home-Ingles-3.html"
+ ],
+ "t054": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t055": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t056": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t057": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t058": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t059": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t060": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t061": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t062": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2102617078",
+  "https://www.hp.com/sa-en/products/desktops/product-details/2103363966"
+ ],
+ "t069": [
+  "https://store-prodlive-us.hpcloud.hp.com/us-en/shop/pdp/hp-v24v-g5-fhd-monitor",
+  "https://www.hp.com/emea_africa-en/products/monitors/product-details/2101245572"
+ ],
+ "t070": [
+  "https://www.hp.com/us-en/shop/pdp/hp-series-3-pro-238-inch-fhd-monitor-324pv-p-9u5c1aa-aba-1",
+  "https://www.hp.com/in-en/products/monitors/product-details/2102197084"
+ ],
+ "t026": [
+  "https://www.hp.com/us-en/shop/pdp/omen-gaming-laptop-16-wf1047nr",
+  "https://www.hp.com/us-en/shop/mdp/omen-16-3074457345617607169--1"
+ ],
+ "t071": [
+  "https://www.walmart.com/ip/HP-Series-5-23-8-inch-FHD-White-Monitor-524sw-23-8-FHD-1920-x-1080-48-100/5767755962",
+  "https://www.newegg.com/hp-23-8-full-hd/p/0JC-0019-02H23",
+  "https://www.amazon.com/HP-inch-Monitor-Display-panel/dp/B0CV7C55WQ"
+ ],
+ "t072": [
+  "https://www.hp.com/emea_africa-en/products/monitors/product-details/product-specifications/2102046956",
+  "https://www.hp.com/ca-en/shop/hp-series-5-31.5-inch-fhd-monitor-532sf"
+ ],
+ "t073": [
+  "https://www.dell.com/en-us/shop/dell-19-monitor-e1916hv/apd/210-agmg/monitors-monitor-accessories",
+  "https://japancatalog.dell.com/pd/e1916hv.html"
+ ],
+ "t074": [
+  "https://www.dell.com/en-us/shop/dell-19-monitor-e1920h/apd/210-aund/monitors-monitor-accessories",
+  "https://www.dell.com/en-gb/shop/dell-19-monitor-e1920h/apd/210-auri/monitors-monitor-accessories"
+ ],
+ "t075": [
+  "https://www.dell.com/en-us/shop/dell-20-monitor-e2020h/apd/210-aunb/",
+  "https://www.dell.com/en-uk/shop/dell-20-monitor-e2020h/apd/210-auro/monitors-monitor-accessories"
+ ],
+ "t076": [
+  "https://www.dell.com/en-us/shop/dell-22-monitor-se2225hm/apd/210-bqjw/monitors-monitor-accessories"
+ ],
+ "t078": [
+  "https://www.dell.com/en-us/shop/dell-24-monitor-se2425hm/apd/210-bqzt/monitors-monitor-accessories"
+ ],
+ "t079": [
+  "https://www.lenovo.com/ao/en/p/monitors/thinkvision/thinkvision-e20-30-monitor/monv0015",
+  "https://www.lenovo.com/za/en/p/monitors/thinkvision/thinkvision-e20-30-monitor/monv0015",
+  "https://www.panacompu.com/peru/en/product-information/lenovo-thinkvision-e20-30-monitor-195-hd-1600-x-900p-tn-led-169-60hz-refresh-rate-hdmi-vga-black",
+  "https://shop.lenovo.ua/en/monitors/monitor-lenovo-thinkvision-e20-30-62f7kat4ua.html"
+ ],
+ "t065": [
+  "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop",
+  "https://www.dell.com/en-uk/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop"
+ ],
+ "t066": [
+  "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop",
+  "https://www.dell.com/en-uk/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop"
+ ],
+ "t067": [
+  "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop",
+  "https://www.dell.com/en-uk/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop"
+ ],
+ "t068": [
+  "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop",
+  "https://www.dell.com/en-uk/shop/desktop-computers/dell-pro-tower-desktop/spd/dell-pro-qct1250-desktop"
+ ],
+ "t080": [
+  "https://www.apple.com/mac-studio/"
+ ],
+ "t094": [
+  "https://www.hp.com/my-en/shop/hp-laser-108w-4zb80a.html",
+  "https://www.hp.com/in-en/shop/hp-laser-108w-4zb80a.html",
+  "https://www.hp.com/th-en/shop/hp-laser-108w-4zb80a.html"
+ ],
+ "t095": [
+  "https://www.hp.com/my-en/shop/hp-laser-mfp-136a-4zb85a.html",
+  "https://www.hp.com/my-en/shop/hp-laser-mfp-136w-4zb86a.html",
+  "https://www.hp.com/id-en/shop/hp-laser-mfp-136a-4zb85a.html"
+ ],
+ "t096": [
+  "https://www.hp.com/my-en/shop/hp-laser-mfp-136a-4zb85a.html",
+  "https://www.hp.com/my-en/shop/hp-laser-mfp-136w-4zb86a.html",
+  "https://www.hp.com/id-en/shop/hp-laser-mfp-136a-4zb85a.html"
+ ],
+ "t097": [
+  "https://www.hp.com/sg-en/shop/hp-laserjet-pro-mfp-4103fdw-printer-2z629a.html",
+  "https://www.hp.com/hk-en/shop/hp-laserjet-pro-mfp-4103fdw-printer-2z629a.html"
+ ],
+ "t098": [
+  "https://www.hp.com/sg-en/shop/hp-color-laserjet-pro-mfp-3303fdw-499m8a.html",
+  "https://www.hp.com/my-en/shop/hp-color-laserjet-pro-mfp-3303fdw-499m8a.html"
+ ],
+ "t092": [
+  "https://www.epson.eu/en_EU/products/printers/inkjet/consumer/ecotank-l3250-multifunction-wi-fi-ink-tank-a4-printer,-with-up-to-3-years-of-ink-included/p/30226",
+  "https://www.epson.co.in/For-Home/Printers/EcoTank-Printers/Epson-EcoTank-L3250-A4-Wi-Fi-All-in-One-Ink-Tank-Printer/p/C11CJ67508"
+ ],
+ "t255": [
+  "https://www.hp.com/us-en/shop/pdp/hp-scanjet-pro-3600-f1",
+  "https://www.hp.com/ca-en/shop/products/printers/hp-scanjet-pro-3600-f1-duplex-flatbed-document-scanner-20g06a-bgj"
+ ],
+ "t188": [
+  "https://www.canon.co.uk/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/",
+  "https://www.canon-europe.com/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/specifications/imagerunner-2930i.html"
+ ],
+ "t189": [
+  "https://www.canon.co.uk/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/",
+  "https://www.canon-europe.com/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/specifications/imagerunner-2930i.html"
+ ],
+ "t197": [
+  "https://www.canon.co.uk/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/",
+  "https://www.canon-europe.com/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/specifications/imagerunner-2930i.html"
+ ],
+ "t198": [
+  "https://www.canon.co.uk/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/",
+  "https://www.canon-europe.com/business/products/office-printers/multifunction/black-and-white/imagerunner-2900-series/specifications/imagerunner-2930i.html"
+ ],
+ "t174": [
+  "https://www.canon-europe.com/business/products/office-printers/single-function/black-and-white/i-sensys_lbp6030b/",
+  "https://www.canon.co.uk/business/products/office-printers/single-function/black-and-white/i-sensys_lbp6030b/"
+ ],
+ "t233": [
+  "https://www.logitech.com/en-us/shop/p/m185-wireless-mouse"
+ ],
+ "t235": [
+  "https://www.logitech.com/en-us/shop/p/h111-stereo-headset"
+ ],
+ "t236": [
+  "https://www.logitech.com/en-hk/shop/p/h110-wired-headset"
+ ],
+ "t237": [
+  "https://www.logitech.com/en-us/shop/p/h340-usb-pc-noise-cancelling-mic"
+ ],
+ "t238": [
+  "https://www.logitech.com/en-us/products/webcams/brio-105-business-webcam.html"
+ ],
+ "t239": [
+  "https://www.logitech.com/en-ch/shop/p/c920-pro-hd-webcam",
+  "https://www.logitech.com/en-nz/shop/p/c920-pro-hd-webcam"
+ ],
+ "t214": [
+  "https://www.logitech.com/en-us/shop/p/r400-wireless-presenter"
+ ],
+ "t256": [
+  "https://www.tp-link.com/in/home-networking/wifi-router/tl-wr840n/",
+  "https://www.tp-link.com/au/home-networking/wifi-router/tl-wr840n/"
+ ],
+ "t257": [
+  "https://www.tp-link.com/uk/home-networking/wifi-router/archer-c60/",
+  "https://www.tp-link.com/au/home-networking/wifi-router/archer-c60/"
+ ],
+ "t258": [
+  "https://www.tp-link.com/us/home-networking/wifi-router/archer-c80/"
+ ],
+ "t259": [
+  "https://www.tp-link.com/uk/home-networking/deco/deco-m3w/",
+  "https://www.tp-link.com/us/deco-mesh-wifi/product-family/deco-m3w/"
+ ],
+ "t260": [
+  "https://www.tp-link.com/us/home-networking/pci-adapter/tl-wn781nd/",
+  "https://www.tp-link.com/uk/home-networking/adapter/tl-wn781nd/"
+ ],
+ "t261": [
+  "https://www.tp-link.com/us/home-networking/range-extender/re505x/"
+ ],
+ "t262": [
+  "https://www.dlink.com/en/products/dgs-1210-28p-28-port-gigabit-smart-managed-poe-switch",
+  "https://shop.us.dlink.com/products/d-link-28-port-gigabit-smart-managed-poe-switch-24-poe-ports-193w-4-combo-sfp-ports-l3-lite-ndaa-taa-compliant-dgs-1210-28p"
+ ],
+ "t263": [
+  "https://www.dlink.com/en/products/des-1008c-8-port-fast-ethernet-unmanaged-switch",
+  "https://www.dlink.com/in/en/products/des-1008c-8-port-10-100-switch"
+ ],
+ "t264": [
+  "https://www.dlink.com/us/en/products/des-1024d-24-port-10-100mbps-desktop-switch",
+  "https://in.dlink.com/en/products/des-1024d-24-port-fast-ethernet-unmanaged-switch"
+ ],
+ "t265": [
+  "https://www.dlink.com/en/products/dgs-1016c-16port-gigabit-unmanaged-switch",
+  "https://www.dlink.com.sg/products/dgs-1016c-16-port-gigabit-unmanaged-switch-dgs-1016c"
+ ],
+ "t296": [
+  "https://www.se.com/nl/en/product/PM5U-GR/apc-surgearrest-home-office-surge-protector-5x-cee-7-7-schuko-outlet-918-joules-2x-usb-typea-ports/",
+  "https://www.apc.com/shop/dk/en/products/APC-SurgeArrest-Home-Office-Surge-Protector-5x-CEE-7-7-Schuko-Outlet-918-Joules-2x-USB-Type-A-Ports/P-PM5U-GR"
+ ],
+ "t297": [
+  "https://www.seagate.com/products/personal-storage-devices/expansion-portable-external-hard-drive/",
+  "https://www.seagate.com/products/external-hard-drives/portable-drive/"
+ ],
+ "t298": [
+  "https://www.seagate.com/products/personal-storage-devices/expansion-portable-external-hard-drive/",
+  "https://www.seagate.com/products/external-hard-drives/portable-drive/"
+ ],
+ "t299": [
+  "https://www.seagate.com/products/external-hard-drives/one-touch-external-drives/",
+  "https://www.seagate.com/products/personal-storage-devices/one-touch-portable-external-hard-drive/"
+ ],
+ "t302": [
+  "https://www.sandisk.com/products/ssd/external-ssd/sandisk-usb-3-2-ssd"
+ ],
+ "t303": [
+  "https://www.sandisk.com/en-gb/products/ssd/external-ssd/sandisk-extreme-portable-ssd",
+  "https://www.sandisk.com/products/ssd/external-ssd/portable-ssd-sandisk-extreme-usb-3-2?sku=SDSSDE61-1T00-G25"
+ ],
+ "t304": [
+  "https://www.kingston.com/en/external-ssd/xs1000-external-solid-state-drive"
+ ],
+ "t215": [
+  "https://www.epson.eu/en_EU/products/projectors/mobile/eb-e01/p/29742",
+  "https://www.epson.co.in/Projectors/Corporate-and-Education/Epson-EB-E01-XGA-3LCD-Projector/p/V11H971056"
+ ],
+ "t216": [
+  "https://www.benq.com/en-us/projector/portable/gv30.html"
+ ],
+ "t213": [
+  "https://eu.targus.com/products/laser-presentation-remote-amp13eu",
+  "https://www.targus.com/za/laser-presentation-remote-amp13eu"
+ ],
+ "t301": [
+  "https://www.pny.com/rp60-usb-3-2-gen-2-2-type-c-portable-ssd"
+ ],
+ "t305": [
+  "https://www.verbatim-europe.com/en/external-ssd/products/pocket-ssd-with-keyring-and-cable-attachment-2tb-blackblue-32195"
+ ],
+ "t099": [
+  "https://www.hp.com/my-en/shop/hp-05a-black-original-laserjet-toner-cartridge-ce505a.html"
+ ],
+ "t103": [
+  "https://www.hp.com/my-en/shop/hp-110a-black-original-laser-toner-cartridge-w1112a.html"
+ ],
+ "t104": [
+  "https://www.hp.com/my-en/shop/hp-17a-black-original-laserjet-toner-cartridge-cf217a.html"
+ ],
+ "t105": [
+  "https://www.hp.com/my-en/shop/hp-26a-black-original-laserjet-toner-cartridge-cf226a.html"
+ ],
+ "t108": [
+  "https://www.hp.com/us-en/shop/pdp/hp-78a-black-original-laserjet-toner-cartridge"
+ ],
+ "t109": [
+  "https://www.hp.com/my-en/shop/hp-80a-black-original-laserjet-toner-cartridge-cf280a.html"
+ ],
+ "t110": [
+  "https://www.hp.com/my-en/shop/hp-83a-black-original-laserjet-toner-cartridge-cf283a.html"
+ ],
+ "t111": [
+  "https://www.hp.com/my-en/shop/hp-90a-black-original-laserjet-toner-cartridge-ce390a.html"
+ ],
+ "t116": [
+  "https://www.hp.com/my-en/shop/hp-131a-black-original-laserjet-toner-cartridge-cf210a.html"
+ ],
+ "t117": [
+  "https://www.hp.com/my-en/shop/hp-136a-black-original-laserjet-toner-cartridge-w1360a.html"
+ ],
+ "t118": [
+  "https://www.hp.com/my-en/shop/hp-147a-black-original-laserjet-toner-cartridge-w1470a.html"
+ ],
+ "t119": [
+  "https://www.hp.com/sg-en/shop/hp-150a-black-original-laserjet-toner-cartridge-w1500a.html"
+ ],
+ "t121": [
+  "https://www.hp.com/my-en/shop/hp-201a-black-original-laserjet-toner-cartridge-cf400a.html"
+ ],
+ "t122": [
+  "https://www.hp.com/my-en/shop/hp-201a-cyan-original-laserjet-toner-cartridge-cf401a.html"
+ ],
+ "t123": [
+  "https://www.hp.com/my-en/shop/hp-201a-yellow-original-laserjet-toner-cartridge-cf402a.html"
+ ],
+ "t124": [
+  "https://www.hp.com/my-en/shop/hp-201a-magenta-original-laserjet-toner-cartridge-cf403a.html"
+ ],
+ "t141": [
+  "https://www.hp.com/my-en/shop/hp-222a-black-original-laserjet-toner-cartridge-w2220a.html"
+ ],
+ "t142": [
+  "https://www.hp.com/my-en/shop/hp-222a-cyan-original-laserjet-toner-cartridge-w2221a.html"
+ ],
+ "t144": [
+  "https://www.hp.com/my-en/shop/hp-222a-magenta-original-laserjet-toner-cartridge-w2223a.html"
+ ],
+ "t145": [
+  "https://www.hp.com/my-en/shop/hp-230a-black-original-laserjet-toner-cartridge-w2300a.html"
+ ],
+ "t146": [
+  "https://www.hp.com/my-en/shop/hp-230a-cyan-original-laserjet-toner-cartridge-w2301a.html"
+ ],
+ "t147": [
+  "https://www.hp.com/my-en/shop/hp-230a-yellow-original-laserjet-toner-cartridge-w2302a.html"
+ ],
+ "t148": [
+  "https://www.hp.com/my-en/shop/hp-230a-magenta-original-laserjet-toner-cartridge-w2303a.html"
+ ],
+ "t149": [
+  "https://www.hp.com/my-en/shop/hp-410a-black-original-laserjet-toner-cartridge-cf410a.html"
+ ],
+ "t150": [
+  "https://www.hp.com/my-en/shop/hp-410a-cyan-original-laserjet-toner-cartridge-cf411a.html"
+ ],
+ "t151": [
+  "https://www.hp.com/my-en/shop/hp-410a-yellow-original-laserjet-toner-cartridge-cf412a.html"
+ ],
+ "t152": [
+  "https://www.hp.com/my-en/shop/hp-410a-magenta-original-laserjet-toner-cartridge-cf413a.html"
+ ],
+ "t157": [
+  "https://www.hp.com/us-en/shop/pdp/hp-645a-black-original-laserjet-toner-cartridge"
+ ],
+ "t158": [
+  "https://www.hp.com/us-en/shop/pdp/hp-645a-cyan-original-laserjet-toner-cartridge"
+ ],
+ "t159": [
+  "https://www.hp.com/us-en/shop/pdp/hp-645a-yellow-original-laserjet-toner-cartridge"
+ ],
+ "t160": [
+  "https://www.hp.com/us-en/shop/pdp/hp-645a-magenta-original-laserjet-toner-cartridge"
+ ],
+ "t161": [
+  "https://www.hp.com/my-en/shop/hp-37a-black-original-laserjet-toner-cartridge-cf237a.html"
+ ],
+ "t162": [
+  "https://www.hp.com/my-en/shop/hp-81a-black-original-laserjet-toner-cartridge-cf281a.html"
+ ],
+ "t165": [
+  "https://www.hp.com/my-en/shop/hp-126a-cyan-original-laserjet-toner-cartridge-ce311a.html"
+ ],
+ "t166": [
+  "https://www.hp.com/my-en/shop/hp-126a-magenta-original-laserjet-toner-cartridge-ce313a.html"
+ ],
+ "t168": [
+  "https://www.hp.com/my-en/shop/hp-507a-black-original-laserjet-toner-cartridge-ce400a.html"
+ ],
+ "t169": [
+  "https://www.hp.com/my-en/shop/hp-304a-black-original-laserjet-toner-cartridge-cc530a.html",
+  "https://www.hp.com/us-en/shop/pdp/hp-304a-black-original-laserjet-toner-cartridge"
+ ],
+ "t125": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/12780061"
+ ],
+ "t126": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/12780066"
+ ],
+ "t128": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/12780074"
+ ],
+ "t129": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/12780092"
+ ],
+ "t130": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/12780094"
+ ],
+ "t133": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/30356031"
+ ],
+ "t134": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/30356036"
+ ],
+ "t136": [
+  "https://www.hp.com/za-en/products/ink-toner/product-details/30356171"
+ ],
+ "t137": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/30356188"
+ ],
+ "t138": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/30356190"
+ ],
+ "t153": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/21959578"
+ ],
+ "t154": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/21959585"
+ ],
+ "t101": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/25101524"
+ ],
+ "t102": [
+  "https://www.hp.com/my-en/shop/hp-107a-black-original-laser-toner-cartridge-w1107a.html"
+ ],
+ "t100": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/16146305"
+ ],
+ "t106": [
+  "https://www.hp.com/us-en/shop/pdp/hp-43x-high-yield-black-original-laserjet-toner-cartridge"
+ ],
+ "t107": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/21869338"
+ ],
+ "t120": [
+  "https://www.hp.com/sg-en/shop/hp-151a-black-laserjet-toner-cartridge-w1510a.html"
+ ],
+ "t167": [
+  "https://www.hp.com/us-en/shop/pdp/hp-130a-magenta-original-laserjet-toner-cartridge"
+ ],
+ "t163": [
+  "https://www.hp.com/us-en/shop/pdp/hp-124a-yellow-original-laserjet-toner-cartridge"
+ ],
+ "t164": [
+  "https://www.hp.com/ph-en/products/ink-toner/product-details/5136864"
+ ],
+ "t113": [
+  "https://www.hp.com/sa-en/shop/hp-117a-cyan-original-laser-toner-cartridge-w2071a.html"
+ ],
+ "t115": [
+  "https://www.hp.com/sa-en/shop/hp-117a-magenta-original-laser-toner-cartridge-w2073a.html"
+ ],
+ "t114": [
+  "https://www.hp.com/sa-en/shop/hp-117a-yellow-original-laser-toner-cartridge-w2072a.html"
+ ],
+ "t127": [
+  "https://www.hp.com/sa-en/shop/hp-203a-yellow-original-laserjet-toner-cartridge-cf542a.html"
+ ],
+ "t131": [
+  "https://www.hp.com/sa-en/shop/hp-205a-yellow-original-laserjet-toner-cartridge-cf532a.html"
+ ],
+ "t135": [
+  "https://www.hp.com/sa-en/shop/hp-207a-yellow-original-laserjet-toner-cartridge-w2212a.html"
+ ],
+ "t139": [
+  "https://www.hp.com/sa-en/shop/hp-216a-yellow-original-laserjet-toner-cartridge-w2412a.html"
+ ],
+ "t140": [
+  "https://www.hp.com/sa-en/shop/hp-216a-magenta-original-laserjet-toner-cartridge-w2413a.html"
+ ],
+ "t155": [
+  "https://www.hp.com/sa-en/shop/hp-415a-yellow-original-laserjet-toner-cartridge-w2032a.html"
+ ],
+ "t156": [
+  "https://www.hp.com/sa-en/shop/hp-415a-magenta-original-laserjet-toner-cartridge-w2033a.html"
+ ],
+ "t170": [
+  "https://www.hp.com/emea_middle_east-en/products/ink-toner/product-details/29270263"
+ ],
+ "t172": [
+  "https://www.hp.com/emea_africa-en/products/ink-toner/product-details/7481087"
+ ],
+ "t081": [
+  "https://www.hp.com/us-en/shop/pdp/hp-all-in-one-24-cr0000t-238-946d2av-1",
+  "https://www.hp.com/us-en/shop/pdp/hp-all-in-one-24-cr0000m-238-947r8av-1",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2101984177"
+ ],
+ "t083": [
+  "https://www.hp.com/us-en/shop/pdp/hp-all-in-one-24-cr0000t-238-946d2av-1",
+  "https://www.hp.com/us-en/shop/pdp/hp-all-in-one-24-cr0000m-238-947r8av-1",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2101984177"
+ ],
+ "t084": [
+  "https://www.hp.com/us-en/shop/pdp/hp-all-in-one-24-cr0000t-238-946d2av-1",
+  "https://www.hp.com/us-en/shop/pdp/hp-all-in-one-24-cr0000m-238-947r8av-1",
+  "https://www.hp.com/emea_middle_east-en/products/desktops/product-details/2101984177"
+ ],
+ "t082": [
+  "https://www.hp.com/emea_africa-en/products/desktops/product-details/2101946792",
+  "https://www.hp.com/id-en/shop/hp-proone-240-g10-desktop-pc-bk8g7pt.html"
+ ],
+ "t085": [
+  "https://www.lenovo.com/us/en/p/desktops/thinkcentre/thinkcentre-neo-series/thinkcentre-neo-50a-gen-5-24-inch-intel/len102c0043",
+  "https://www.lenovo.com/in/en/p/desktops/thinkcentre/thinkcentre-neo-series/thinkcentre-neo-50a-gen-5-24-inch-intel/12sccto1wwin1"
+ ],
+ "t240": [
+  "https://www.lenovo.com/us/en/p/accessories-and-software/keyboards-and-mice/mice/4y50r20863",
+  "https://www.lenovo.com/gb/en/p/accessories-and-software/keyboards-and-mice/mice/4y50r20863"
+ ],
+ "t242": [
+  "https://www.lenovo.com/au/en/p/accessories-and-software/keyboards-and-mice/mice/gy51l52638"
+ ],
+ "t243": [
+  "https://www.lenovo.com/in/en/accessories-and-monitors/keyboards-and-mice/keyboard-and-mouse-combos/KB-MICE-BO-Wireless-Combo-100-Eng/p/GX30L66303",
+  "https://store.lenovo.com/in/en/accessories-and-monitors/keyboards-mice/keyboard-mouse-combos/lenovo-100-wireless-combo-gx30l66303-852.html"
+ ],
+ "t244": [
+  "https://www.lenovo.com/us/en/p/accessories-and-software/computer-locks/computer-locks_computer-locks/78000198",
+  "https://www.lenovo.com/gb/en/p/accessories-and-software/computer-locks/computer-locks_computer-locks/4xe0g97138"
+ ],
+ "t245": [
+  "https://verbatim-europe.co.uk/en/mice/products/8-button-wireless-mouse-blue-led-49041",
+  "https://shop.teqex.co.uk/verbatim-8-button-wireless-blue-led-mouse-49041.html"
+ ],
+ "t249": [
+  "https://www.pichau.com.br/placa-de-video-afox-geforce-gt-610-2gb-ddr3-64-bit-af610-2048d3l7-v8",
+  "https://www.ryans.com/afox-geforce-gt-610-2gb-gddr3-graphics-card",
+  "https://portal.aspensolutions.co.uk/catalog/product/view/id/16412243/category/61255"
+ ],
+ "t250": [
+  "https://www.pichau.com.br/placa-de-video-afox-geforce-gt-610-2gb-ddr3-64-bit-af610-2048d3l7-v8",
+  "https://www.ryans.com/afox-geforce-gt-610-2gb-gddr3-graphics-card",
+  "https://portal.aspensolutions.co.uk/catalog/product/view/id/16412243/category/61255"
+ ],
+ "t326": [
+  "https://www.kingston.com/en/memory/client/ddr4-3200mts-non_ecc-unbuffered-dimm",
+  "https://www.kingston.com/datasheets/KVR32N22D8_32.pdf"
+ ],
+ "t327": [
+  "https://www.kingston.com/en/memory/client/ddr4-3200mts-non_ecc-unbuffered-dimm",
+  "https://www.kingston.com/datasheets/KVR32N22D8_32.pdf"
+ ],
+ "t328": [
+  "https://www.kingston.com/en/memory/client/ddr4-3200mts-non_ecc-unbuffered-dimm",
+  "https://www.kingston.com/datasheets/KVR32N22D8_32.pdf"
+ ],
+ "t322": [
+  "https://www.kingston.com/en/memory/client/ddr4-3200mts-non_ecc-unbuffered-sodimm"
+ ],
+ "t323": [
+  "https://www.kingston.com/en/memory/client/ddr5-5600mts-non_ecc-unbuffered-sodimm"
+ ],
+ "t324": [
+  "https://www.kingston.com/en/memory/client/ddr5-5600mts-non_ecc-unbuffered-sodimm"
+ ],
+ "t311": [
+  "https://www.verbatim.com/en/ssds/products/49353-1tb-vi550-sata-iii-25-internal-ssd",
+  "https://www.verbatim-europe.com/en/internal-ssd/products/vi550-s3-ssd-1tb-49353"
+ ],
+ "t312": [
+  "https://www.verbatim.com/en/ssds/products/49353-1tb-vi550-sata-iii-25-internal-ssd",
+  "https://www.verbatim-europe.com/en/internal-ssd/products/vi550-s3-ssd-1tb-49353"
+ ],
+ "t318": [
+  "https://www.verbatim-europe.com/en/internal-ssd/products/vi3000-pcie-nvme-m2-ssd-1tb-49375",
+  "https://www.verbatim.com/es/internal-ssd/products/49375-1tb-vi3000-pcie-nvme-m2-2280-internal-ssd"
+ ],
+ "t313": [
+  "https://www.apacer.com/en/product/personal-product/detail/personal_ssd/as350x_sataiii"
+ ],
+ "t308": [
+  "https://www.lenovo.com/gb/en/p/accessories-and-software/memory-and-storage/memory-and-storage-storage/gxb1t57740",
+  "https://www.lenovo.com/ie/en/p/accessories-and-software/memory-and-storage/memory-and-storage-storage/gxb1t57740"
+ ],
+ "t309": [
+  "https://www.lenovo.com/gb/en/p/accessories-and-software/memory-and-storage/memory-and-storage-storage/gxb1t57741",
+  "https://www.lenovo.com/ie/en/p/accessories-and-software/memory-and-storage/memory-and-storage-storage/gxb1t57741"
+ ]
+}

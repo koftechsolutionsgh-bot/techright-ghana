@@ -1,0 +1,49 @@
+export type ArtKind =
+  | "laptop" | "gaming" | "headphones" | "keyboard" | "ssd" | "backpack" | "monitor"
+  | "mouse" | "webcam" | "charger" | "dock" | "stand" | "tablet" | "giftcard" | "desktop" | "printer" | "box";
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: string;
+  price: number;
+  oldPrice: number;
+  rating: number;
+  reviews: number;
+  left: number;
+  stockTotal: number;
+  flash: boolean;
+  tags: string[];
+  art: ArtKind;
+  color: string;
+  description: string;
+  specs: Record<string, string>;
+  /** Photo URLs under /products, filled in automatically by lib/db.ts. */
+  images?: string[];
+  /** Low-stock alert level; staff can change it in the admin. Defaults to 5. */
+  lowStockThreshold?: number;
+  /** Transparent-background picture for the home-page hero (public/products/hero/<slug>.png), when one exists. */
+  heroImage?: string;
+}
+
+export interface CartItem {
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  art: ArtKind;
+  color: string;
+  image?: string;
+  qty: number;
+}
+
+export interface OrderInput {
+  items: { id: string; qty: number }[];
+  customer: { name: string; phone: string; email?: string; address: string; city: string };
+  payment:
+    | { method: "momo"; network: "MTN MoMo" | "Telecel Cash" | "AT Money"; number: string }
+    | { method: "card"; last4: string; brand: string }
+    | { method: "pod" };
+}

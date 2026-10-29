@@ -1,0 +1,193 @@
+import "server-only";
+import { promises as fs } from "fs";
+import path from "path";
+import { cookies } from "next/headers";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { notify } from "./inbox";
+import { toE164 } from "./phone";
+import { DATA_DIR, writeData } from "./dataDir";
+import { sb, ok } from "./supabase";
+
+/**
+ * Minimal auth: scrypt-hashed passwords, HMAC-signed session cookie, users in data/users.json.
+ * Like lib/db.ts, this is the only file to rewrite when moving to a real database / auth provider.
+ */
+const USERS_FILE = path.join(DATA_DIR, "users.json");
+const SECRET_FILE = path.join(DATA_DIR, ".auth-secret");
+export const SESSION_COOKIE = "trg-session";
+const SESSION_DAYS = 30;
+
+interface StoredUser { id: string; name: string; email: string; phone: string; passwordHash: string; createdAt: string }
+export interface PublicUser { id: string; name: string; email: string; phone: string }
+export type AuthError = "invalid" | "weak_password" | "email_taken" | "bad_login" | "rate_limited";
+
+const toPublic = (u: StoredUser): PublicUser => ({ id: u.id, name: u.name, email: u.email, phone: u.phone });
+
+async function readUsers(): Promise<StoredUser[]> {
+  try { return JSON.parse(await fs.readFile(USERS_FILE, "utf8")); } catch { return []; }
+}
+
+// Storage: Supabase when configured, otherwise users.json. Everything below goes through these four helpers.
+const rowToUser = (r: Record<string, string>): StoredUser => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, passwordHash: r.password_hash, createdAt: r.created_at });
+const userToRow = (u: StoredUser) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, password_hash: u.passwordHash, created_at: u.createdAt });
+
+async function userById(id: string): Promise<StoredUser | null> {
+  if (!sb) return (await readUsers()).find((x) => x.id === id) ?? null;
+  const r = ok(await sb.from("users").select("*").eq("id", id).maybeSingle());
+  return r ? rowToUser(r) : null;
+}
+async function userByEmail(email: string): Promise<StoredUser | null> {
+  if (!sb) return (await readUsers()).find((x) => x.email === email) ?? null;
+  const r = ok(await sb.from("users").select("*").eq("email", email).maybeSingle());
+  return r ? rowToUser(r) : null;
+}
+/** Returns false when the email is already taken. */
+async function addUser(u: StoredUser): Promise<boolean> {
+  if (!sb) {
+    const users = await readUsers();
+    if (users.some((x) => x.email === u.email)) return false;
+    await writeData(USERS_FILE, JSON.stringify([...users, u], null, 2));
+    return true;
+  }
+  const { error } = await sb.from("users").insert(userToRow(u));
+  if (error?.code === "23505") return false;
+  if (error) throw new Error(`Supabase: ${error.message}`);
+  return true;
+}
+async function saveUser(u: StoredUser) {
+  if (!sb) {
+    const users = await readUsers();
+    await writeData(USERS_FILE, JSON.stringify(users.map((x) => (x.id === u.id ? u : x)), null, 2));
+    return;
+  }
+  ok(await sb.from("users").update({ name: u.name, phone: u.phone }).eq("id", u.id).select("id"));
+}
+
+let secretCache: string | null = null;
+export async function getSecret() {
+  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
+  if (secretCache) return secretCache;
+  try { secretCache = (await fs.readFile(SECRET_FILE, "utf8")).trim(); }
+  catch {
+    secretCache = randomBytes(32).toString("hex");
+    await writeData(SECRET_FILE, secretCache, { mode: 0o600 });
+  }
+  return secretCache;
+}
+
+function hashPassword(pw: string) {
+  const salt = randomBytes(16);
+  return `${salt.toString("hex")}:${scryptSync(pw, salt, 64).toString("hex")}`;
+}
+function verifyPassword(pw: string, stored: string) {
+  if (!stored.includes(":")) return false; // social-only account: no password set
+  const [saltHex, hashHex] = stored.split(":");
+  const expected = Buffer.from(hashHex, "hex");
+  const actual = scryptSync(pw, Buffer.from(saltHex, "hex"), expected.length);
+  return timingSafeEqual(actual, expected);
+}
+
+const b64 = (s: string) => Buffer.from(s).toString("base64url");
+async function sign(payload: string) {
+  return createHmac("sha256", await getSecret()).update(payload).digest("base64url");
+}
+
+async function startSession(userId: string) {
+  const payload = b64(JSON.stringify({ uid: userId, exp: Date.now() + SESSION_DAYS * 864e5 }));
+  (await cookies()).set(SESSION_COOKIE, `${payload}.${await sign(payload)}`, {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: SESSION_DAYS * 86400,
+  });
+}
+
+export async function endSession() {
+  (await cookies()).delete(SESSION_COOKIE);
+}
+
+export async function getCurrentUser(): Promise<PublicUser | null> {
+  const raw = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!raw) return null;
+  const [payload, sig] = raw.split(".");
+  if (!payload || !sig) return null;
+  const good = await sign(payload);
+  if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  try {
+    const { uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof exp !== "number" || exp < Date.now()) return null;
+    const u = await userById(uid);
+    return u ? toPublic(u) : null;
+  } catch { return null; }
+}
+
+const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+export async function signUp(input: { name?: string; email?: string; phone?: string; password?: string }): Promise<{ user: PublicUser } | { error: AuthError }> {
+  const name = input.name?.trim() ?? "", email = input.email?.trim().toLowerCase() ?? "", phone = input.phone?.trim() ?? "", password = input.password ?? "";
+  // Every field is required: a first and last name, a valid email and Ghana phone, and a password with a letter and a number.
+  if (name.split(/\s+/).filter(Boolean).length < 2 || name.length > 80 || !emailOk(email) || !toE164(phone)) return { error: "invalid" };
+  if (password.length < 8 || password.length > 200 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return { error: "weak_password" };
+  const user: StoredUser = { id: `u_${randomBytes(8).toString("hex")}`, name, email, phone: toE164(phone)!, passwordHash: hashPassword(password), createdAt: new Date().toISOString() };
+  if (!(await addUser(user))) return { error: "email_taken" };
+  await notify(user.id, "welcome", { name: user.name.split(" ")[0] });
+  await startSession(user.id);
+  return { user: toPublic(user) };
+}
+
+// Simple in-memory throttle (per server process): 8 failed sign-ins per 15 minutes per key.
+const fails = new Map<string, { n: number; reset: number }>();
+
+export async function signIn(emailRaw: string | undefined, password: string | undefined, throttleKey: string): Promise<{ user: PublicUser } | { error: AuthError }> {
+  const email = emailRaw?.trim().toLowerCase() ?? "";
+  const key = `${throttleKey}|${email}`;
+  const f = fails.get(key);
+  if (f && f.reset > Date.now() && f.n >= 8) return { error: "rate_limited" };
+  const u = await userByEmail(email);
+  // Always run a hash check so response time doesn't reveal whether the email exists.
+  const ok = u ? verifyPassword(password ?? "", u.passwordHash) : (verifyPassword(password ?? "", `${"00".repeat(16)}:${"00".repeat(64)}`), false);
+  if (!u || !ok) {
+    fails.set(key, { n: f && f.reset > Date.now() ? f.n + 1 : 1, reset: f && f.reset > Date.now() ? f.reset : Date.now() + 15 * 60_000 });
+    return { error: "bad_login" };
+  }
+  fails.delete(key);
+  await startSession(u.id);
+  return { user: toPublic(u) };
+}
+
+/**
+ * Sign in (or create an account) from a verified social-login profile.
+ * An existing account with the same email is reused, so one person never ends up with two accounts.
+ */
+export async function signInWithProvider(profile: { email: string; name: string }): Promise<{ user: PublicUser } | { error: AuthError }> {
+  const email = profile.email.trim().toLowerCase();
+  if (!emailOk(email)) return { error: "invalid" };
+  let u = await userByEmail(email);
+  if (!u) {
+    u = { id: `u_${randomBytes(8).toString("hex")}`, name: profile.name.trim().slice(0, 80) || email.split("@")[0], email, phone: "", passwordHash: "", createdAt: new Date().toISOString() };
+    if (!(await addUser(u))) u = (await userByEmail(email))!; // lost a race with a parallel sign-in
+    else await notify(u.id, "welcome", { name: u.name.split(" ")[0] });
+  }
+  await startSession(u.id);
+  return { user: toPublic(u) };
+}
+
+/** Lets a signed-in customer update their name and phone (same rules as sign-up). */
+export async function updateProfile(userId: string, input: { name?: string; phone?: string }): Promise<{ user: PublicUser } | { error: AuthError }> {
+  const name = input.name?.trim() ?? "", phone = input.phone?.trim() ?? "";
+  if (name.split(/\s+/).filter(Boolean).length < 2 || name.length > 80 || !toE164(phone)) return { error: "invalid" };
+  const u = await userById(userId);
+  if (!u) return { error: "invalid" };
+  u.name = name; u.phone = toE164(phone)!;
+  await saveUser(u);
+  return { user: toPublic(u) };
+}
+
+/** For staff tools: look a customer up by id. */
+export async function findUserById(id: string): Promise<PublicUser | null> {
+  const u = await userById(id);
+  return u ? toPublic(u) : null;
+}
+
+/** For staff tools: look a customer up by email. */
+export async function findUserByEmail(email: string): Promise<PublicUser | null> {
+  const u = await userByEmail(email.trim().toLowerCase());
+  return u ? toPublic(u) : null;
+}

@@ -1,0 +1,22 @@
+import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "crypto";
+import { authorizeUrl, isConfigured, isProvider } from "@/lib/oauth";
+
+const STATE_COOKIE = "trg-oauth";
+
+/** Step 1: send the visitor to Google/Facebook. */
+export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
+  const { provider } = await params;
+  const origin = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
+  if (!isProvider(provider)) return NextResponse.redirect(`${origin}/signin?error=oauth_failed`);
+  if (!isConfigured(provider)) return NextResponse.redirect(`${origin}/signin?error=oauth_not_set`);
+
+  const n = req.nextUrl.searchParams.get("next") ?? "/";
+  const next = n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  const state = randomBytes(16).toString("hex");
+
+  const res = NextResponse.redirect(authorizeUrl(provider, `${origin}/api/auth/oauth/${provider}/callback`, state));
+  // The state cookie ties the callback to this browser (CSRF protection) and remembers where to go afterwards.
+  res.cookies.set(STATE_COOKIE, JSON.stringify({ state, next }), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 });
+  return res;
+}

@@ -1,0 +1,15 @@
+node_modules
+.next
+next-env.d.ts
+tsconfig.tsbuildinfo
+.DS_Store
+.env
+.env*.local
+
+# data/ holds live accounts, orders, staff logins, uploads and backups: keep all of it out of git,
+# except the catalogue files that ship with the code (see lib/catalogueSeed.ts).
+data/*
+!data/products.json
+!data/categories.seed.json
+!data/catalogue-version.json
+*.bak

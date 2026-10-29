@@ -1,0 +1,206 @@
+[
+  {
+    "slug": "hp-laptops",
+    "label": "HP Laptop",
+    "position": 0,
+    "visible": true
+  },
+  {
+    "slug": "lenovo-laptops",
+    "label": "Lenovo Laptops",
+    "position": 1,
+    "visible": true
+  },
+  {
+    "slug": "dell-laptops",
+    "label": "Dell Laptop",
+    "position": 2,
+    "visible": true
+  },
+  {
+    "slug": "open-box-laptops",
+    "label": "Open Box Laptops With Warranty",
+    "position": 3,
+    "visible": true
+  },
+  {
+    "slug": "microsoft-software",
+    "label": "Microsoft - Software",
+    "position": 4,
+    "visible": true
+  },
+  {
+    "slug": "hp-desktops",
+    "label": "HP Desktop",
+    "position": 5,
+    "visible": true
+  },
+  {
+    "slug": "dell-desktops",
+    "label": "Dell Desktop",
+    "position": 6,
+    "visible": true
+  },
+  {
+    "slug": "monitors",
+    "label": "Monitor",
+    "position": 7,
+    "visible": true
+  },
+  {
+    "slug": "apple",
+    "label": "Apple",
+    "position": 8,
+    "visible": true
+  },
+  {
+    "slug": "hp-aio",
+    "label": "HP All In One Desktop ( AIO )",
+    "position": 9,
+    "visible": true
+  },
+  {
+    "slug": "lenovo-aio",
+    "label": "Lenovo All In One Desktops ( AIO )",
+    "position": 10,
+    "visible": true
+  },
+  {
+    "slug": "antivirus",
+    "label": "Antivirus & Internet Security",
+    "position": 11,
+    "visible": true
+  },
+  {
+    "slug": "epson-printers",
+    "label": "Epson Printers",
+    "position": 12,
+    "visible": true
+  },
+  {
+    "slug": "hp-printers",
+    "label": "HP Printers",
+    "position": 13,
+    "visible": true
+  },
+  {
+    "slug": "hp-toners",
+    "label": "HP Original Toners",
+    "position": 14,
+    "visible": true
+  },
+  {
+    "slug": "hp-ink",
+    "label": "HP Ink Cartridges",
+    "position": 15,
+    "visible": true
+  },
+  {
+    "slug": "canon",
+    "label": "Canon - Printer And Copier",
+    "position": 16,
+    "visible": true
+  },
+  {
+    "slug": "projectors",
+    "label": "Projectors",
+    "position": 17,
+    "visible": true
+  },
+  {
+    "slug": "racks-cabinets",
+    "label": "Racks/Cabinets",
+    "position": 18,
+    "visible": true
+  },
+  {
+    "slug": "accessories",
+    "label": "Accessories - KB / Mouse / Webcam / Headset",
+    "position": 19,
+    "visible": true
+  },
+  {
+    "slug": "scanner",
+    "label": "Scanner",
+    "position": 20,
+    "visible": true
+  },
+  {
+    "slug": "dlink-tplink",
+    "label": "DLink / TPLink - Products",
+    "position": 21,
+    "visible": true
+  },
+  {
+    "slug": "fortinet",
+    "label": "Fortinet",
+    "position": 22,
+    "visible": true
+  },
+  {
+    "slug": "face-plates",
+    "label": "Face Plate/ Keystone Jack",
+    "position": 23,
+    "visible": true
+  },
+  {
+    "slug": "pendrives",
+    "label": "Pendrives",
+    "position": 24,
+    "visible": true
+  },
+  {
+    "slug": "counting-machines",
+    "label": "Solid - Counting Machine",
+    "position": 25,
+    "visible": true
+  },
+  {
+    "slug": "solid-ups",
+    "label": "Solid UPS / Battery / Network Cable",
+    "position": 26,
+    "visible": true
+  },
+  {
+    "slug": "evi-ups",
+    "label": "EVI UPS",
+    "position": 27,
+    "visible": true
+  },
+  {
+    "slug": "apc-ups",
+    "label": "APC UPS",
+    "position": 28,
+    "visible": true
+  },
+  {
+    "slug": "external-storage",
+    "label": "External HDD / SSD",
+    "position": 29,
+    "visible": true
+  },
+  {
+    "slug": "internal-ssd",
+    "label": "Internal SSD - SATA And M2",
+    "position": 30,
+    "visible": true
+  },
+  {
+    "slug": "laptop-ram",
+    "label": "Memories / RAM For Laptop",
+    "position": 31,
+    "visible": true
+  },
+  {
+    "slug": "desktop-ram",
+    "label": "Memories / RAM For Desktop",
+    "position": 32,
+    "visible": true
+  },
+  {
+    "slug": "starlink",
+    "label": "Starlink",
+    "position": 33,
+    "visible": true
+  }
+]

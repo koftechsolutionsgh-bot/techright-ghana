@@ -1,0 +1,58 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { createHmac, timingSafeEqual } from "crypto";
+import { getSecret } from "../auth";
+import { getStaff, type Staff } from "./staff";
+import { can, type Perm } from "./perms";
+
+/**
+ * Staff sessions: a signed cookie (separate from customer sessions) that lasts 8 hours.
+ * `mfa` is false after the password step and only becomes true once the 6-digit code has been entered.
+ * Staff are re-read on every request, so deactivating an account locks it out immediately.
+ */
+export const STAFF_COOKIE = "trg-staff";
+const HOURS = 8;
+
+const b64 = (s: string) => Buffer.from(s).toString("base64url");
+async function sign(payload: string) {
+  return createHmac("sha256", `staff:${await getSecret()}`).update(payload).digest("base64url");
+}
+
+export async function startStaffSession(staffId: string, mfa: boolean) {
+  const payload = b64(JSON.stringify({ sid: staffId, mfa, exp: Date.now() + HOURS * 3600_000 }));
+  (await cookies()).set(STAFF_COOKIE, `${payload}.${await sign(payload)}`, {
+    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: HOURS * 3600,
+  });
+}
+export async function endStaffSession() { (await cookies()).delete(STAFF_COOKIE); }
+
+/** The signed-in staff member and whether they have passed 2FA, or null. */
+export async function currentStaff(): Promise<{ staff: Staff; mfa: boolean } | null> {
+  const raw = (await cookies()).get(STAFF_COOKIE)?.value;
+  if (!raw) return null;
+  const [payload, sig] = raw.split(".");
+  if (!payload || !sig) return null;
+  const good = await sign(payload);
+  if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  try {
+    const { sid, mfa, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof exp !== "number" || exp < Date.now()) return null;
+    const staff = await getStaff(sid);
+    return staff && staff.active ? { staff, mfa: !!mfa } : null;
+  } catch { return null; }
+}
+
+/**
+ * Gate for every admin page and server action: must be signed in, past 2FA, and (optionally) hold `perm`.
+ * Anything that fails a step redirects (to sign-in, 2FA, or Today with a message), which also stops a server action.
+ */
+export async function requireStaff(perm?: Perm): Promise<Staff> {
+  const s = await currentStaff();
+  if (!s) redirect("/admin/login");
+  if (!s.mfa || !s.staff.totpEnabled) redirect("/admin/2fa");
+  if (perm && !can(s.staff.role, perm)) redirect("/admin?err=noaccess"); // also stops any server action
+  return s.staff;
+}
+
+export const actorLabel = (s: Staff) => `${s.name} (${s.role})`;

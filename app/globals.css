@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { background: #F1F2F6; color: #1c2434; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-in { animation: fadeUp .35s ease-out both; }
+/* Support messenger: the conversation slides in over the home screen. */
+@keyframes slideIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes slideInRtl { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.chat-slide { animation: slideIn .3s cubic-bezier(.2,.8,.2,1) both; }
+[dir="rtl"] .chat-slide { animation-name: slideInRtl; }
+
+/* Scroll-reveal: sections fade up as they enter the viewport (see components/Reveal.tsx). */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease-out, transform .7s ease-out; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Moving stripes on progress bars */
+.bar-stripes { background-image: linear-gradient(135deg, rgba(255,255,255,.35) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.35) 50%, rgba(255,255,255,.35) 75%, transparent 75%); background-size: 20px 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+@keyframes wiggle { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-5deg); } }
+
+@keyframes shine { 0%, 55% { transform: translateX(-120%) skewX(-12deg); } 100% { transform: translateX(420%) skewX(-12deg); } }
+
+/* Admin dashboard motion */
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70%,100% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } }
+@media (prefers-reduced-motion: reduce) { .adm-anim { animation: none !important; } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Audio-week banner: equalizer bars, sound-wave rings and rising notes */
+@keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+@keyframes ripple { 0% { transform: translate(-50%, -50%) scale(.55); opacity: .55; } 100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; } }
+@keyframes noteRise { 0% { transform: translateY(14px) rotate(-8deg) scale(.7); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-64px) rotate(12deg) scale(1.15); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .audio-motion * { animation: none !important; } }
