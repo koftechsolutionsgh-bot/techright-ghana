@@ -131,3 +131,9 @@ export async function listSupportThreads(): Promise<SupportThread[]> {
 export async function waitingThreadCount() {
   return (await listSupportThreads()).filter((t) => t.waitingForTeam).length;
 }
+
+/** Changes whenever a support message is added (count and newest time); the admin Messages pages poll it to update live. */
+export async function supportStamp(threads?: SupportThread[]) {
+  const all = threads ?? (await listSupportThreads());
+  return `${all.reduce((n, t) => n + t.messages.length, 0)}:${all.reduce((m, t) => (t.lastAt > m ? t.lastAt : m), "")}`;
+}

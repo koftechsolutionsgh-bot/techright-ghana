@@ -7,6 +7,8 @@ import { fmtDate } from "@/lib/orderUi";
 import { Send } from "./Icons";
 import { useAuth } from "./Auth";
 import { useT } from "./I18n";
+import { useTypingSignal } from "@/lib/useTypingSignal";
+import { useStickToBottom } from "@/lib/useStickToBottom";
 
 type Filter = "all" | "orders" | "support";
 const SUPPORT = "__support__";
@@ -35,7 +37,7 @@ export default function InboxClient({ initial }: { initial: Message[] }) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
-  const chatEnd = useRef<HTMLDivElement>(null);
+  const chatBox = useStickToBottom(); // the Support chat stays on the newest message
   const sendingRef = useRef(false);
 
   const system = useMemo(() => msgs.filter((m) => m.type === "system").sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [msgs]);
@@ -82,12 +84,33 @@ export default function InboxClient({ initial }: { initial: Message[] }) {
     }
   }, [sel, msgs, support, markRead]);
 
-  useEffect(() => { if (sel === SUPPORT) chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [sel, support.length]);
+  // While the Support chat is open: is the team typing, and did the conversation change? (then pull it in at once)
+  const [staffTyping, setStaffTyping] = useState(false);
+  useEffect(() => {
+    if (sel !== SUPPORT) { setStaffTyping(false); return; }
+    let timer: ReturnType<typeof setTimeout>, stopped = false, stamp = "";
+    const tick = async () => {
+      if (!document.hidden) {
+        const d = await fetch("/api/inbox/typing", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (d) {
+          setStaffTyping(!!d.staffTyping);
+          if (stamp && d.stamp !== stamp && !sendingRef.current) fetch("/api/inbox", { cache: "no-store" }).then((r) => r.json()).then((x) => x.messages && !sendingRef.current && setMsgs(x.messages)).catch(() => {});
+          stamp = d.stamp;
+        }
+      }
+      if (!stopped) timer = setTimeout(tick, 1500);
+    };
+    tick();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [sel]);
+  // Tell the team while the customer is typing, and the moment they stop.
+  const typingPing = useTypingSignal("/api/inbox/typing");
 
   async function send(e?: React.FormEvent) {
     e?.preventDefault();
     const text = draft.trim();
     if (!text || sending) return;
+    chatBox.toBottom();
     // Show the customer's message straight away; the assistant's answer follows when it is ready.
     const tmp: Message = { id: `tmp_${Date.now()}`, userId: "", type: "support", dir: "out", by: "customer", text, createdAt: new Date().toISOString(), read: true };
     sendingRef.current = true; setSending(true); setFailed(false);
@@ -171,7 +194,7 @@ export default function InboxClient({ initial }: { initial: Message[] }) {
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-lg">💬</span>
                 <div><div className="font-bold text-ink">{t("supportChat")}</div><div className="text-[12px] text-gray-500">{t("supportHint")}</div></div>
               </div>
-              <div className="flex-1 space-y-3 overflow-y-auto bg-page/60 p-4" style={{ maxHeight: 420, minHeight: 260 }}>
+              <div ref={chatBox.ref} className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-page/60 p-4" style={{ maxHeight: 420, minHeight: 260 }}>
                 {support.length === 0 && <p className="py-10 text-center text-sm text-gray-500">{t("noSupportYet")}</p>}
                 {support.map((m) => (
                   <div key={m.id} className={`flex ${m.dir === "out" ? "justify-end" : "justify-start"} animate-[fadeUp_.3s_ease-out]`}>
@@ -184,14 +207,14 @@ export default function InboxClient({ initial }: { initial: Message[] }) {
                   </div>
                 ))}
                 {sending && <div className="flex"><div className="flex gap-1 rounded-2xl rounded-es-md bg-white px-4 py-3 shadow-card">{[0, 1, 2].map((d) => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: `${d * 0.15}s` }} />)}</div></div>}
-                <div ref={chatEnd} />
+                {staffTyping && !sending && <div className="flex" aria-live="polite"><div className="flex items-center gap-2 rounded-2xl rounded-es-md bg-white px-4 py-2.5 text-[12px] text-gray-500 shadow-card"><span className="flex gap-1">{[0, 1, 2].map((d) => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: `${d * 0.15}s` }} />)}</span>{t("staffName")} · {t("chatTyping")}</div></div>}
               </div>
               {waitingForTeam && <p className="border-t bg-brand-light/60 px-4 py-2 text-center text-[12px] font-medium text-ink">👤 {t("teamWaiting")}</p>}
               <form onSubmit={send} className="border-t p-3">
                 {failed && <p role="alert" className="mb-2 text-[12px] text-sale">{t("msgFailed")}</p>}
                 <div className="flex items-end gap-2">
                   <textarea
-                    value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} maxLength={1000} placeholder={t("typeMessage")} aria-label={t("typeMessage")}
+                    value={draft} onChange={(e) => { setDraft(e.target.value); typingPing(e.target.value); }} rows={1} maxLength={1000} placeholder={t("typeMessage")} aria-label={t("typeMessage")}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                     className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/20"
                   />

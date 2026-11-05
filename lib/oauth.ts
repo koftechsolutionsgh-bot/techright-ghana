@@ -1,7 +1,12 @@
 import "server-only";
+import { createHmac } from "crypto";
 
 export type Provider = "google" | "facebook";
 export const isProvider = (v: string): v is Provider => v === "google" || v === "facebook";
+
+/** Meta's Graph API version (v26.0 came out in July 2026; each version lasts about two years). When Meta retires it,
+ *  bump it here: https://developers.facebook.com/docs/graph-api/changelog */
+const FB = "v26.0";
 
 const CONFIG = {
   google: {
@@ -10,11 +15,11 @@ const CONFIG = {
   },
   facebook: {
     id: () => process.env.FACEBOOK_APP_ID, secret: () => process.env.FACEBOOK_APP_SECRET,
-    authUrl: "https://www.facebook.com/v19.0/dialog/oauth", scope: "email,public_profile",
+    authUrl: `https://www.facebook.com/${FB}/dialog/oauth`, scope: "email,public_profile",
   },
 } as const;
 
-export const isConfigured = (p: Provider) => Boolean(CONFIG[p].id() && CONFIG[p].secret());
+export const isConfigured = (p: Provider) => Boolean(CONFIG[p].id()?.trim() && CONFIG[p].secret()?.trim());
 
 export function authorizeUrl(p: Provider, redirectUri: string, state: string) {
   const u = new URL(CONFIG[p].authUrl);
@@ -28,7 +33,7 @@ export function authorizeUrl(p: Provider, redirectUri: string, state: string) {
 
 /** Exchanges the authorization code for the user's verified email and name. Returns null on any failure. */
 export async function fetchProfile(p: Provider, code: string, redirectUri: string): Promise<{ email: string; name: string } | { error: "no_email" } | null> {
-  const clientId = CONFIG[p].id()!, clientSecret = CONFIG[p].secret()!;
+  const clientId = CONFIG[p].id()!.trim(), clientSecret = CONFIG[p].secret()!.trim();
   try {
     if (p === "google") {
       const tok = await fetch("https://oauth2.googleapis.com/token", {
@@ -41,11 +46,13 @@ export async function fetchProfile(p: Provider, code: string, redirectUri: strin
       if (!info.email || info.email_verified !== true) return { error: "no_email" };
       return { email: info.email, name: info.name ?? "" };
     }
-    const tokUrl = new URL("https://graph.facebook.com/v19.0/oauth/access_token");
+    const tokUrl = new URL(`https://graph.facebook.com/${FB}/oauth/access_token`);
     for (const [k, v] of Object.entries({ client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, code })) tokUrl.searchParams.set(k, v);
     const tok = await fetch(tokUrl).then((r) => r.json());
     if (!tok.access_token) return null;
-    const info = await fetch(`https://graph.facebook.com/me?fields=id,name,email&access_token=${encodeURIComponent(tok.access_token)}`).then((r) => r.json());
+    // appsecret_proof proves the call comes from our server, so it still works if "Require app secret" is turned on.
+    const proof = createHmac("sha256", clientSecret).update(tok.access_token).digest("hex");
+    const info = await fetch(`https://graph.facebook.com/${FB}/me?fields=id,name,email&access_token=${encodeURIComponent(tok.access_token)}&appsecret_proof=${proof}`).then((r) => r.json());
     if (!info.email) return { error: "no_email" };
     return { email: info.email, name: info.name ?? "" };
   } catch {

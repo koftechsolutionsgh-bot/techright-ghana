@@ -1,5 +1,5 @@
 import { requireStaff } from "@/lib/admin/session";
-import { ROLE_LABEL } from "@/lib/admin/perms";
+import { PERM_LABEL } from "@/lib/admin/perms";
 import { Avatar, Card, Notice, PageHeader, btn, input, label, one, when } from "@/components/admin/ui";
 import { changePasswordAction } from "../auth-actions";
 
@@ -13,11 +13,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <PageHeader title="My account" sub="Your profile and password." />
       <Notice err={ERR[one(sp.err) ?? ""]} ok={one(sp.ok) ? "Password changed." : undefined} />
       <Card title="Profile">
-        <div className="mb-4 flex items-center gap-3"><Avatar name={staff.name} /><span className="text-sm"><b className="block">{staff.name}</b><span className="text-gray-500">{ROLE_LABEL[staff.role]}</span></span></div>
+        <div className="mb-4 flex items-center gap-3"><Avatar name={staff.name} /><span className="text-sm"><b className="block">{staff.name}</b><span className="text-gray-500">{staff.roleName}</span></span></div>
         <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-sm">
           <dt className="text-gray-500">Name</dt><dd className="font-semibold">{staff.name}</dd>
           <dt className="text-gray-500">Email</dt><dd className="font-semibold">{staff.email}</dd>
-          <dt className="text-gray-500">Role</dt><dd className="font-semibold">{ROLE_LABEL[staff.role]}</dd>
+          <dt className="text-gray-500">Role</dt><dd className="font-semibold">{staff.roleName}</dd>
+          <dt className="text-gray-500">Can</dt><dd>{staff.perms.length ? staff.perms.map((p) => PERM_LABEL[p]).join(" · ") : "Nothing yet. Ask the owner to give your role some permissions."}</dd>
           <dt className="text-gray-500">2FA</dt><dd className="font-semibold text-green-700">On</dd>
           {staff.lastLoginAt && (<><dt className="text-gray-500">Last sign-in</dt><dd>{when(staff.lastLoginAt)}</dd></>)}
         </dl>

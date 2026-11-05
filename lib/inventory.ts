@@ -2,7 +2,7 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
-import type { Product } from "./types";
+import { LOW_STOCK_DEFAULT, type Product } from "./types";
 import { DATA_DIR, writeData } from "./dataDir";
 import { sb, ok } from "./supabase";
 import { setFlag } from "./settings";
@@ -127,7 +127,7 @@ export async function editProduct(id: string, source: CatalogueSource, e: Produc
   };
   const before = await read();
   if (!before) return null;
-  const after = { price: e.price ?? before.price, oldPrice: e.oldPrice ?? before.oldPrice, lowStockThreshold: e.lowStockThreshold ?? before.lowStockThreshold ?? 5, left: e.stockSet ?? before.left, category: e.category ?? before.category };
+  const after = { price: e.price ?? before.price, oldPrice: e.oldPrice ?? before.oldPrice, lowStockThreshold: e.lowStockThreshold ?? before.lowStockThreshold ?? LOW_STOCK_DEFAULT, left: e.stockSet ?? before.left, category: e.category ?? before.category };
   if (sb && source === "sb") {
     ok(await sb.from("products").update({ price: after.price, old_price: after.oldPrice, low_stock_threshold: after.lowStockThreshold, stock_left: after.left, category: after.category }).eq("id", id).select("id"));
   } else {
@@ -138,9 +138,100 @@ export async function editProduct(id: string, source: CatalogueSource, e: Produc
   }
   if (after.left !== before.left) await logMove({ productId: id, delta: after.left - before.left, qtyAfter: after.left, reason: e.stockReason ?? "recount", actor });
   return {
-    before: { price: before.price, oldPrice: before.oldPrice, lowStockThreshold: before.lowStockThreshold ?? 5, stock: before.left, category: before.category },
+    before: { price: before.price, oldPrice: before.oldPrice, lowStockThreshold: before.lowStockThreshold ?? LOW_STOCK_DEFAULT, stock: before.left, category: before.category },
     after: { price: after.price, oldPrice: after.oldPrice, lowStockThreshold: after.lowStockThreshold, stock: after.left, category: after.category },
   };
+}
+
+/**
+ * Fills in prices from a price list, but only for products that still have none (0, "Ask for price"): a price someone
+ * has already set is never changed. The old price follows the new price, which is how "no discount" is stored.
+ */
+export async function fillMissingPrices(source: CatalogueSource, prices: Record<string, number>) {
+  if (source === "wc") throw new Error("managed_in_woocommerce");
+  const filled: { id: string; name: string; price: number }[] = [];
+  if (sb && source === "sb") {
+    const rows = ok(await sb.from("products").select("id, name, price, old_price").in("id", Object.keys(prices))) ?? [];
+    for (const r of rows) {
+      const v = prices[r.id];
+      if (!(v > 0) || Number(r.price) > 0) continue;
+      ok(await sb.from("products").update({ price: v, old_price: Math.max(Number(r.old_price) || 0, v) }).eq("id", r.id).select("id"));
+      filled.push({ id: r.id, name: r.name, price: v });
+    }
+    return filled;
+  }
+  const all = await readLocalProducts();
+  for (const p of all) {
+    const v = prices[p.id];
+    if (!(v > 0) || p.price > 0) continue;
+    p.price = v; p.oldPrice = Math.max(p.oldPrice || 0, v);
+    filled.push({ id: p.id, name: p.name, price: v });
+  }
+  if (filled.length) await writeLocalProducts(all);
+  return filled;
+}
+
+export interface StockTopUp { id: string; name: string; before: number; after: number }
+
+/**
+ * Brings stock up to `qty` for every product that has less: only those with none at all when `onlyEmpty` is set.
+ * Each change is a "restock" row in the stock ledger. With `dryRun` nothing is written; it only lists what would change.
+ */
+export async function topUpStock(source: CatalogueSource, qty: number, o: { onlyEmpty: boolean; dryRun: boolean; actor: string }) {
+  if (source === "wc") throw new Error("managed_in_woocommerce");
+  const due = (left: number) => (o.onlyEmpty ? left <= 0 : left < qty);
+  const changed: StockTopUp[] = [];
+  if (sb && source === "sb") {
+    const rows = ok(await sb.from("products").select("id, name, stock_left, stock_total")) ?? [];
+    for (const r of rows) {
+      const left = Number(r.stock_left) || 0;
+      if (!due(left)) continue;
+      changed.push({ id: r.id, name: r.name, before: left, after: qty });
+      if (o.dryRun) continue;
+      ok(await sb.from("products").update({ stock_left: qty, stock_total: Math.max(Number(r.stock_total) || 0, qty) }).eq("id", r.id).select("id"));
+      await logMove({ productId: r.id, delta: qty - left, qtyAfter: qty, reason: "restock", actor: o.actor });
+    }
+    return changed;
+  }
+  const all = await readLocalProducts();
+  for (const p of all) {
+    const left = p.left || 0;
+    if (!due(left)) continue;
+    changed.push({ id: p.id, name: p.name, before: left, after: qty });
+    if (o.dryRun) continue;
+    p.left = qty; p.stockTotal = Math.max(p.stockTotal || 0, qty);
+  }
+  if (!o.dryRun && changed.length) {
+    await writeLocalProducts(all);
+    for (const c of changed) await logMove({ productId: c.id, delta: c.after - c.before, qtyAfter: c.after, reason: "restock", actor: o.actor });
+  }
+  return changed;
+}
+
+/** A URL slug for a new product name, made unique against the existing catalogue (adds -2, -3, ... when taken). */
+export function productSlug(name: string, taken: Set<string>) {
+  const base = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72).replace(/-+$/, "") || "product";
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+/** Adds a new product at the end of the catalogue; opening stock goes into the stock ledger as a restock. */
+export async function createProduct(source: CatalogueSource, p: Product, actor: string) {
+  if (source === "wc") throw new Error("managed_in_woocommerce");
+  if (sb && source === "sb") {
+    const last = ok(await sb.from("products").select("position").order("position", { ascending: false }).limit(1).maybeSingle());
+    ok(await sb.from("products").insert({
+      id: p.id, slug: p.slug, name: p.name, brand: p.brand, category: p.category, price: p.price, old_price: p.oldPrice, rating: 0, reviews: 0,
+      stock_left: p.left, stock_total: p.stockTotal, flash: false, tags: p.tags, art: p.art, color: p.color, description: p.description,
+      specs: p.specs, images: [], low_stock_threshold: p.lowStockThreshold ?? LOW_STOCK_DEFAULT, position: (last?.position ?? 0) + 1,
+    }).select("id"));
+  } else {
+    const all = await readLocalProducts();
+    all.push(p);
+    await writeLocalProducts(all);
+  }
+  if (p.left > 0) await logMove({ productId: p.id, delta: p.left, qtyAfter: p.left, reason: "restock", ref: "new product", actor });
 }
 
 /** Replaces a product's description and specification table (shown under "Specifications" on the product page). */

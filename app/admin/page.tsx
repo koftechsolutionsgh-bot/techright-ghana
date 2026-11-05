@@ -2,6 +2,7 @@ import Link from "next/link";
 import { expireUnpaidOrders, getCatalogue, listOrders } from "@/lib/db";
 import { requireStaff } from "@/lib/admin/session";
 import { can } from "@/lib/admin/perms";
+import { LOW_STOCK_DEFAULT } from "@/lib/types";
 import { VIEWS } from "@/lib/admin/orderViews";
 import { Avatar, Card, METHOD_LABEL, PayPill, Progress, Stat, StatusPill, btn, btnGhost, money, one, when } from "@/components/admin/ui";
 import { MixBar, RevenueBars, type Day } from "@/components/admin/Charts";
@@ -18,7 +19,7 @@ const greet = () => { const h = new Date().getUTCHours(); return h < 12 ? "Good 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const staff = await requireStaff();
   const sp = await searchParams;
-  const canOrders = can(staff.role, "orders.view"), canStock = can(staff.role, "inventory.view");
+  const canOrders = can(staff, "orders.view"), canStock = can(staff, "inventory.view");
 
   const expired = canOrders ? await expireUnpaidOrders() : [];
   const orders = canOrders ? await listOrders() : [];
@@ -38,7 +39,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const recent = orders.slice(0, 6);
 
   const { products, source } = canStock ? await getCatalogue() : { products: [], source: "json" as const };
-  const low = products.filter((p) => p.left <= (p.lowStockThreshold ?? 5)).sort((a, b) => Number(b.flash) - Number(a.flash) || a.left - b.left);
+  const low = products.filter((p) => p.left <= (p.lowStockThreshold ?? LOW_STOCK_DEFAULT)).sort((a, b) => Number(b.flash) - Number(a.flash) || a.left - b.left);
 
   return (
     <div className="space-y-5">

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appOrigin } from "@/lib/appOrigin";
 import { fetchProfile, isConfigured, isProvider } from "@/lib/oauth";
 import { signInWithProvider } from "@/lib/auth";
 
 /** Step 2: Google/Facebook sends the visitor back here with a one-time code. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
+  const origin = appOrigin(req);
   const fail = (code: string) => {
     const r = NextResponse.redirect(`${origin}/signin?error=${code}`);
     r.cookies.delete("trg-oauth");

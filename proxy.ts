@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { maintenancePage } from "./lib/maintenancePage";
+import { maintenancePage, maintenanceOver, REOPEN_AT } from "./lib/maintenancePage";
 
 /**
- * Maintenance mode. In production this is ON by default; set MAINTENANCE_MODE=false and restart to reopen the store. It shows visitors a "back soon" page
- * (HTTP 503) instead of the store. Staff can still browse: open any page once with ?bypass=<ADMIN_KEY>
- * and a cookie lets that browser through. /api/admin stays reachable for curl-based staff actions.
+ * Maintenance mode. In production the shop shows visitors a "back soon" page (HTTP 503) until REOPEN_AT in
+ * lib/maintenancePage.ts, then goes live by itself. MAINTENANCE_MODE=false opens it early. Staff can still browse while it
+ * is closed: open any page once with ?bypass=<ADMIN_KEY> and a cookie lets that browser through. /api/admin stays
+ * reachable for curl-based staff actions.
  */
 const BYPASS_COOKIE = "trg_bypass";
 // Live site is in maintenance unless MAINTENANCE_MODE=false is set. Local dev is unaffected.
@@ -13,12 +14,17 @@ const MAINTENANCE_DEFAULT = process.env.NODE_ENV === "production";
 
 export function proxy(req: NextRequest) {
   const flag = process.env.MAINTENANCE_MODE;
-  const on = flag ? flag === "true" : MAINTENANCE_DEFAULT;
+  // Closed until the reopening time, then open with no restart. MAINTENANCE_MODE=false opens it early.
+  const on = flag !== "false" && (flag === "true" || MAINTENANCE_DEFAULT) && !maintenanceOver();
   if (!on) return NextResponse.next();
+  const retryAfter = String(Math.max(60, Math.ceil((Date.parse(REOPEN_AT) - Date.now()) / 1000)));
 
   const { pathname, searchParams } = req.nextUrl;
-  // Staff API and the maintenance page's own "notify me" form stay reachable.
-  if (pathname.startsWith("/api/admin") || pathname === "/api/notify-me") return NextResponse.next();
+  // Staff API and the maintenance page's own "notify me" form stay reachable, and so do the privacy, data-deletion,
+  // refund and terms pages (Facebook and payment providers check them), robots.txt and the sitemap, plus plain
+  // image/font files those pages show.
+  if (pathname.startsWith("/api/admin") || pathname === "/api/notify-me" || pathname === "/privacy" || pathname === "/data-deletion" || pathname === "/refund-policy" || pathname === "/terms" || pathname === "/robots.txt" || pathname === "/sitemap.xml") return NextResponse.next();
+  if (!pathname.startsWith("/api/") && /\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?)$/i.test(pathname)) return NextResponse.next();
 
   const key = process.env.ADMIN_KEY;
   if (key) {
@@ -33,9 +39,9 @@ export function proxy(req: NextRequest) {
   }
 
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Down for maintenance" }, { status: 503, headers: { "Retry-After": "3600" } });
+    return NextResponse.json({ error: "Down for maintenance" }, { status: 503, headers: { "Retry-After": retryAfter } });
   }
-  return new NextResponse(maintenancePage(), { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "3600", "Cache-Control": "no-store" } });
+  return new NextResponse(maintenancePage(), { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": retryAfter, "Cache-Control": "no-store" } });
 }
 
 export const config = {

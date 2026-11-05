@@ -2,42 +2,60 @@ import Link from "next/link";
 import { getCatalogue } from "@/lib/db";
 import { listCategories } from "@/lib/categoryStore";
 import { requireStaff } from "@/lib/admin/session";
-import { Card, Notice, PageHeader, Progress, btnDanger, input, label, money, one } from "@/components/admin/ui";
+import { Card, Notice, PageHeader, Progress, btn, btnDanger, input, label, money, one } from "@/components/admin/ui";
 import { ExternalIcon, SearchIcon, TrashIcon } from "@/components/admin/Icons";
 import { can } from "@/lib/admin/perms";
+import { LOW_STOCK_DEFAULT } from "@/lib/types";
 import { bulkProductsAction } from "../delete-actions";
+import { fillPricesAction } from "../inventory-actions";
+import PRICE_LIST from "@/lib/priceLists/2026-11-01.json";
 
 export const dynamic = "force-dynamic";
 
 export default async function InventoryPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const staff = await requireStaff("inventory.view");
   const sp = await searchParams;
-  const onlyLow = one(sp.view) === "low";
+  const view = ["in", "low"].includes(one(sp.view) ?? "") ? one(sp.view) : undefined; // in: has stock, low: at or under its alert level
+  const onlyLow = view === "low", onlyIn = view === "in";
   const cat = one(sp.cat) ?? "";
   const q = (one(sp.q) ?? "").trim().toLowerCase();
   const [{ products, source }, cats] = await Promise.all([getCatalogue(), listCategories()]);
   const catLabel = (slug: string) => cats.find((c) => c.slug === slug)?.label ?? slug;
   const inCat = (slug: string) => products.filter((p) => p.category === slug).length;
   const qs = (o: { view?: string; cat?: string; q?: string }) => { const u = new URLSearchParams(); if (o.view) u.set("view", o.view); if (o.cat) u.set("cat", o.cat); if (o.q) u.set("q", o.q); const s = u.toString(); return `/admin/inventory${s ? `?${s}` : ""}`; };
-  const isLow = (p: { left: number; lowStockThreshold?: number }) => p.left <= (p.lowStockThreshold ?? 5);
+  const isLow = (p: { left: number; lowStockThreshold?: number }) => p.left <= (p.lowStockThreshold ?? LOW_STOCK_DEFAULT);
+  const listPrices = PRICE_LIST.prices as Record<string, number>;
+  const toPrice = products.filter((p) => !(p.price > 0) && listPrices[p.id] > 0).length;
   const rows = products
-    .filter((p) => (!onlyLow || isLow(p)) && (!cat || p.category === cat) && (!q || `${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q)))
+    .filter((p) => (!onlyLow || isLow(p)) && (!onlyIn || p.left > 0) && (!cat || p.category === cat) && (!q || `${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q)))
     .sort((a, b) => Number(isLow(b)) - Number(isLow(a)) || a.left - b.left);
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Stock" sub={`${products.length} products. Low items are listed first.`} right={<a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 hover:bg-gray-50"><ExternalIcon className="h-4 w-4" />Open the live shop</a>} />
+      <PageHeader title="Stock" sub={`${products.length} products. Low items are listed first.`} right={
+        <div className="flex flex-wrap items-center gap-2">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 hover:bg-gray-50"><ExternalIcon className="h-4 w-4" />Open the live shop</a>
+          {can(staff, "inventory.edit") && source !== "wc" && <Link href={`/admin/inventory/new${cat ? `?cat=${encodeURIComponent(cat)}` : ""}`} className={btn}><span aria-hidden="true" className="-ms-0.5 text-lg leading-none">+</span>Add product</Link>}
+        </div>
+      } />
       <Notice ok={one(sp.ok)} err={one(sp.err)} />
       {source === "wc" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Products and stock are managed in WooCommerce right now, so editing is switched off here.</p>}
+      {can(staff, "inventory.edit") && source !== "wc" && toPrice > 0 && (
+        <form action={fillPricesAction} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-light px-4 py-3 ring-1 ring-brand/30">
+          <p className="text-sm text-ink"><b>{PRICE_LIST.title}:</b> {toPrice} product{toPrice === 1 ? "" : "s"} still showing “Ask for price” {toPrice === 1 ? "has a price" : "have prices"} on it ({PRICE_LIST.note.split(".")[0]}). Prices you&apos;ve already set won&apos;t change.</p>
+          <button className={btn}>Fill in {toPrice} price{toPrice === 1 ? "" : "s"}</button>
+        </form>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={qs({ cat })} className={`rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition hover:-translate-y-0.5 ${!onlyLow ? "bg-ink text-white shadow-lg shadow-ink/20 ring-ink" : "bg-white ring-black/10"}`}>All products <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[11px] ${!onlyLow ? "bg-white/20" : "bg-gray-100 text-gray-600"}`}>{products.length}</span></Link>
+        <Link href={qs({ cat })} className={`rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition hover:-translate-y-0.5 ${!view ? "bg-ink text-white shadow-lg shadow-ink/20 ring-ink" : "bg-white ring-black/10"}`}>All products <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[11px] ${!view ? "bg-white/20" : "bg-gray-100 text-gray-600"}`}>{products.length}</span></Link>
+        <Link href={qs({ view: "in", cat })} className={`rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition hover:-translate-y-0.5 ${onlyIn ? "bg-ink text-white shadow-lg shadow-ink/20 ring-ink" : "bg-white ring-black/10"}`}>In stock <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[11px] ${onlyIn ? "bg-white/20" : "bg-emerald-100 text-emerald-700"}`}>{products.filter((p) => p.left > 0).length}</span></Link>
         <Link href={qs({ view: "low", cat })} className={`rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition hover:-translate-y-0.5 ${onlyLow ? "bg-ink text-white shadow-lg shadow-ink/20 ring-ink" : "bg-white ring-black/10"}`}>Low stock <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[11px] ${onlyLow ? "bg-white/20" : "bg-amber-100 text-amber-800"}`}>{products.filter(isLow).length}</span></Link>
-        <form className="relative ml-auto"><SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" /><input name="q" defaultValue={q} placeholder="Search products" className="rounded-full border border-gray-200 bg-white py-2 pl-10 pr-4 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/25" />{onlyLow && <input type="hidden" name="view" value="low" />}{cat && <input type="hidden" name="cat" value={cat} />}</form>
+        <form className="relative ml-auto"><SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" /><input name="q" defaultValue={q} placeholder="Search products" className="rounded-full border border-gray-200 bg-white py-2 pl-10 pr-4 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/25" />{view && <input type="hidden" name="view" value={view} />}{cat && <input type="hidden" name="cat" value={cat} />}</form>
       </div>
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Filter by category">
-        <Link href={qs({ view: onlyLow ? "low" : undefined, q })} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 transition ${!cat ? "bg-brand text-ink ring-brand" : "bg-white text-gray-600 ring-black/10 hover:bg-gray-50"}`}>All categories</Link>
+        <Link href={qs({ view, q })} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 transition ${!cat ? "bg-brand text-ink ring-brand" : "bg-white text-gray-600 ring-black/10 hover:bg-gray-50"}`}>All categories</Link>
         {cats.filter((c) => inCat(c.slug) > 0 || c.slug === cat).map((c) => (
-          <Link key={c.slug} href={qs({ view: onlyLow ? "low" : undefined, cat: c.slug, q })} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 transition ${cat === c.slug ? "bg-brand text-ink ring-brand" : "bg-white text-gray-600 ring-black/10 hover:bg-gray-50"}`}>{c.label} <span className="opacity-60">{inCat(c.slug)}</span></Link>
+          <Link key={c.slug} href={qs({ view, cat: c.slug, q })} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 transition ${cat === c.slug ? "bg-brand text-ink ring-brand" : "bg-white text-gray-600 ring-black/10 hover:bg-gray-50"}`}>{c.label} <span className="opacity-60">{inCat(c.slug)}</span></Link>
         ))}
       </div>
       <Card>
@@ -56,7 +74,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         </ul>
       </Card>
 
-      {can(staff.role, "inventory.bulkdelete") && source !== "wc" && (
+      {can(staff, "inventory.bulkdelete") && source !== "wc" && (
         <Card title="Danger zone" className="ring-2 !ring-red-100">
           <p className="mb-4 text-sm text-gray-600">Only the Owner sees this. Deleted products disappear from the shop at once. Orders already placed keep their own record. A copy of everything deleted is saved in the audit log.</p>
           <div className="grid gap-4 md:grid-cols-2">

@@ -6,9 +6,8 @@ import { listCategories } from "@/lib/categoryStore";
 import { MAX_PER_PRODUCT, UPLOAD_URL } from "@/lib/uploads";
 import { requireStaff } from "@/lib/admin/session";
 import { can, STOCK_REASONS } from "@/lib/admin/perms";
-import { Card, Notice, PageHeader, btn, btnDanger, btnGhost, input, label, money, one, when } from "@/components/admin/ui";
-import { editProductAction, editSpecsAction } from "../../inventory-actions";
-import SpecsEditor from "@/components/admin/SpecsEditor";
+import { Card, Notice, PageHeader, btn, btnDanger, btnGhost, money, one, when } from "@/components/admin/ui";
+import { SpecsForm, StockForm } from "./ProductForms";
 import { imageOpAction, uploadImagesAction } from "../../image-actions";
 import { ExternalIcon, ImageIcon, TrashIcon, UploadIcon } from "@/components/admin/Icons";
 import { deleteProductAction } from "../../delete-actions";
@@ -26,10 +25,9 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
   const moves = await listMoves(id, 30);
   const cats = await listCategories();
   const images = p.images ?? [];
-  const canDelete = can(staff.role, "inventory.delete") && source !== "wc";
+  const canDelete = can(staff, "inventory.delete") && source !== "wc";
   const openOrders = canDelete ? (await listOrders()).filter((o) => o.status !== "delivered" && o.status !== "cancelled" && o.lines.some((l) => l.id === p.id)).length : 0;
-  const editable = can(staff.role, "inventory.edit") && source !== "wc";
-  const dis = !editable;
+  const editable = can(staff, "inventory.edit") && source !== "wc";
   // Names already used across the catalogue, most common first, so staff reuse "Memory" rather than inventing "RAM size".
   const nameCount = new Map<string, number>();
   for (const x of products) for (const k of Object.keys(x.specs ?? {})) nameCount.set(k, (nameCount.get(k) ?? 0) + 1);
@@ -40,36 +38,10 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
       <Link href="/admin/inventory" className="text-sm font-semibold text-gray-500 hover:text-ink">← Inventory</Link>
       <PageHeader title={p.name} sub={`${p.brand} · ${cats.find((c) => c.slug === p.category)?.label ?? p.category}`} right={<a href={`/product/${p.slug}`} target="_blank" rel="noopener noreferrer" className={`${btn} !bg-white !text-ink !shadow-none ring-1 ring-black/10 hover:!bg-gray-50 hover:!text-ink`}><ExternalIcon className="h-4 w-4" />View on live shop</a>} />
       <Notice ok={one(sp.ok)} err={one(sp.err)} />
-      {source === "wc" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">This product lives in WooCommerce. Edit it there.</p>}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {source === "wc" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">This product lives in WooCommerce. Edit it there.</p>}      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="Price and stock">
-          <form action={editProductAction} className="space-y-3">
-            <input type="hidden" name="id" value={p.id} />
-            <div className="grid grid-cols-2 gap-3">
-              <div><label className={label} htmlFor="price">Price (GH₵)</label><input id="price" name="price" type="number" step="0.01" min="0.01" defaultValue={p.price} disabled={dis} required className={input} /></div>
-              <div><label className={label} htmlFor="oldPrice">Old price (GH₵)</label><input id="oldPrice" name="oldPrice" type="number" step="0.01" min="0.01" defaultValue={p.oldPrice} disabled={dis} required className={input} /></div>
-              <div><label className={label} htmlFor="stock">Items in stock</label><input id="stock" name="stock" type="number" step="1" min="0" defaultValue={p.left} disabled={dis} required className={input} /></div>
-              <div><label className={label} htmlFor="threshold">Low-stock alert at</label><input id="threshold" name="threshold" type="number" step="1" min="0" defaultValue={p.lowStockThreshold ?? 5} disabled={dis} required className={input} /></div>
-            </div>
-            <div>
-              <label className={label} htmlFor="category">Category</label>
-              <select id="category" name="category" disabled={dis} defaultValue={p.category} className={input}>
-                {!cats.some((c) => c.slug === p.category) && <option value={p.category}>{p.category}</option>}
-                {cats.map((c) => <option key={c.slug} value={c.slug}>{c.label}{c.visible ? "" : " (hidden)"}</option>)}
-              </select>
-              <p className="mt-1 text-[12px] text-gray-500">Where customers find this product. <Link href="/admin/categories" className="font-semibold underline">Manage categories</Link></p>
-            </div>
-            <div>
-              <label className={label} htmlFor="reason">Reason for a stock change</label>
-              <select id="reason" name="reason" disabled={dis} className={input} defaultValue="">
-                <option value="">Not changing stock</option>
-                {STOCK_REASONS.map((r) => <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>)}
-              </select>
-              <p className="mt-1 text-[12px] text-gray-500">Required whenever the stock number changes. Every change is logged with your name.</p>
-            </div>
-            {editable && <button className={btn}>Save changes</button>}
-          </form>
-          <p className="mt-3 text-[12px] text-gray-500">Customers see {money(p.price)} and "{p.left} left" now.</p>
+          <StockForm id={p.id} price={p.price} oldPrice={p.oldPrice} left={p.left} threshold={p.lowStockThreshold} category={p.category} categories={cats.map(({ slug, label, visible }) => ({ slug, label, visible }))} reasons={STOCK_REASONS} editable={editable} />
+          <p className="mt-3 text-[12px] text-gray-500">Customers see {p.price > 0 ? money(p.price) : "“Ask for price”"} and &quot;{p.left} left&quot; now.</p>
         </Card>
         <Card title="Pictures" className="order-last lg:col-span-2" action={<span className="text-[12px] font-semibold text-gray-500">{images.length} of {MAX_PER_PRODUCT}</span>}>
           <div id="pictures" className="scroll-mt-24" />
@@ -109,20 +81,7 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
         </Card>
         <Card title="Product specification" className="lg:order-1 lg:col-span-2" action={<span className="text-[12px] font-semibold text-gray-500">{Object.keys(p.specs ?? {}).length} rows</span>}>
           <div id="specs" className="scroll-mt-24" />
-          <form action={editSpecsAction} className="space-y-4">
-            <input type="hidden" name="id" value={p.id} />
-            <div>
-              <label className={label} htmlFor="description">Description</label>
-              <textarea id="description" name="description" rows={3} maxLength={2000} defaultValue={p.description} disabled={dis} className={input} />
-              <p className="mt-1 text-[12px] text-gray-500">The short paragraph under the price on the product page.</p>
-            </div>
-            <div>
-              <span className={label}>Specifications</span>
-              <SpecsEditor initial={p.specs ?? {}} suggestions={specNames} disabled={dis} />
-              <p className="mt-2 text-[12px] text-gray-500">Shown as a table on the product page, in this order. Empty rows are skipped.</p>
-            </div>
-            {editable && <button className={btn}>Save specification</button>}
-          </form>
+          <SpecsForm id={p.id} description={p.description} specs={p.specs ?? {}} specNames={specNames} editable={editable} />
         </Card>
         <Card title="Stock history">
           {moves.length === 0 ? <p className="text-sm text-gray-500">No stock changes recorded yet.</p> : (

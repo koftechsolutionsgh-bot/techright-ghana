@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { currentStaff } from "@/lib/admin/session";
-import { updateStaff } from "@/lib/admin/staff";
+import { updateStaff, type Staff } from "@/lib/admin/staff";
 import { generateSecret, otpauthUri } from "@/lib/admin/totp";
 import { Card, Notice, btn, input, label, one } from "@/components/admin/ui";
 import { verifyTotpAction, logoutAction } from "../auth-actions";
@@ -13,7 +13,7 @@ export default async function TwoFactorPage({ searchParams }: { searchParams: Pr
   const cur = await currentStaff();
   if (!cur) redirect("/admin/login");
   if (cur.mfa && cur.staff.totpEnabled) redirect("/admin");
-  let staff = cur.staff;
+  let staff: Staff = cur.staff;
   const enrolling = !staff.totpEnabled;
   // First time: create the secret now and keep it unconfirmed until the first code is entered.
   if (enrolling && !staff.totpSecret) staff = (await updateStaff(staff.id, { totpSecret: generateSecret() }))!;

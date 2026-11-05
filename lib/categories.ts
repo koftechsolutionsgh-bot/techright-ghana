@@ -26,6 +26,7 @@ export const EXTRA_CATEGORIES: Category[] = [
   { slug: "new", label: "New Arrivals" },
   { slug: "student", label: "Student Laptops" },
   { slug: "office", label: "Office Setup" },
+  { slug: "gaming", label: "Gaming" },
   { slug: "all", label: "All Products" },
 ];
 
@@ -49,9 +50,8 @@ export const SUB_NAV = [
   { key: "cat.deals", href: "/category/deals" },
   { key: "cat.new", href: "/category/new" },
   { key: "cat.student", href: "/category/student" },
-  { key: "navGaming", href: "/search?q=gaming" },
+  { key: "navGaming", href: "/category/gaming" },
   { key: "cat.office", href: "/category/office" },
-  { key: "navRefurbished", href: "/category/open-box-laptops" },
 ];
 
 /** Home-page tiles. Tiles with a `key` are translated; the others show their English label in every language. */

@@ -3,6 +3,7 @@ import { createOrder, OutOfStockError } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import type { OrderInput } from "@/lib/types";
 import { countryOf, toE164 } from "@/lib/phone";
+import { paymentEnabled } from "@/lib/payments";
 
 const NETWORKS = ["MTN MoMo", "Telecel Cash", "AT Money"];
 
@@ -27,6 +28,7 @@ export async function POST(req: NextRequest) {
   if (payment?.method === "card" && !/^\d{4}$/.test(payment.last4 ?? ""))
     return NextResponse.json({ error: "invalid_card" }, { status: 400 });
   if (!["momo", "card", "pod"].includes(payment?.method)) return NextResponse.json({ error: "invalid_payment" }, { status: 400 });
+  if (!paymentEnabled(payment.method)) return NextResponse.json({ error: "payment_unavailable" }, { status: 400 });
 
   try {
     const order = await createOrder({ items, customer: { ...customer, phone }, payment: payment.method === "momo" ? { ...payment, number: momo! } : payment }, user.id);

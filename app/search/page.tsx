@@ -1,6 +1,9 @@
 import { searchProducts } from "@/lib/db";
 import ProductListing, { RawParams } from "@/components/ProductListing";
 import { T } from "@/components/I18n";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Search", robots: { index: false, follow: true } };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   const sp = await searchParams;

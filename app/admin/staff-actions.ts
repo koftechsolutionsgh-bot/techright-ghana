@@ -2,8 +2,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomBytes } from "crypto";
-import { createStaff, getStaff, hashPassword, listStaff, updateStaff } from "@/lib/admin/staff";
-import { isRole } from "@/lib/admin/perms";
+import { createStaff, deleteStaff, getStaff, hashPassword, listStaff, updateStaff } from "@/lib/admin/staff";
+import { getRole } from "@/lib/admin/roles";
 import { requireStaff, actorLabel } from "@/lib/admin/session";
 import { audit } from "@/lib/admin/audit";
 
@@ -21,14 +21,32 @@ async function otherActiveOwners(exceptId: string) {
 
 export async function createStaffAction(formData: FormData) {
   const me = await requireStaff("staff.manage");
-  const name = String(formData.get("name") ?? "").trim(), email = String(formData.get("email") ?? "").trim().toLowerCase(), role = String(formData.get("role") ?? "");
-  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !isRole(role)) back("err", "Enter a name, a valid email and a role");
+  const name = String(formData.get("name") ?? "").trim(), email = String(formData.get("email") ?? "").trim().toLowerCase(), role = await getRole(String(formData.get("role") ?? ""));
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !role) back("err", "Enter a name, a valid email and a role");
   const pw = tempPassword();
-  const s = await createStaff({ name, email, role: role as never, password: pw });
+  const s = await createStaff({ name, email, role: role!.id, password: pw });
   if (typeof s === "string") back("err", "That email already has an account");
-  await audit({ actorId: me.id, actorName: actorLabel(me), action: "staff.create", targetType: "staff", targetId: (s as { id: string }).id, after: { name, email, role } });
+  await audit({ actorId: me.id, actorName: actorLabel(me), action: "staff.create", targetType: "staff", targetId: (s as { id: string }).id, after: { name, email, role: role!.name } });
   await flashPassword(email, pw);
   back("ok", `Account created for ${email}`);
+}
+
+/** After a rename attempt: what went wrong, with the typed name kept (`n` re-mounts the form each time). */
+export type RenameState = { error: string; name: string; n: number } | null;
+
+/** Changes the name shown in the admin and on new audit entries; older entries keep the name they were made under. */
+export async function renameStaffAction(_prev: RenameState, formData: FormData): Promise<RenameState> {
+  const me = await requireStaff("staff.manage");
+  const id = String(formData.get("id") ?? ""), name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
+  const fail = (error: string): RenameState => ({ error, name, n: Date.now() });
+  if (name.length < 2 || name.length > 60) return fail("Enter a name between 2 and 60 letters long");
+  const t = await getStaff(id);
+  if (!t) return fail("This person's account no longer exists");
+  if (name !== t.name) {
+    await updateStaff(id, { name });
+    await audit({ actorId: me.id, actorName: actorLabel(me), action: "staff.rename", targetType: "staff", targetId: id, before: { name: t.name }, after: { name } });
+  }
+  return back("ok", name === t.name ? `${name}'s name is unchanged` : `${t.name} is now called ${name}`);
 }
 
 export async function staffOpAction(formData: FormData) {
@@ -51,12 +69,21 @@ export async function staffOpAction(formData: FormData) {
     back("ok", `${t.name} can sign in again`);
   }
   if (op === "role") {
-    const role = String(formData.get("role") ?? "");
-    if (!isRole(role)) back("err", "Choose a valid role");
-    if (t.role === "owner" && role !== "owner" && (await otherActiveOwners(t.id)) === 0) back("err", "There must be at least one owner");
-    await updateStaff(id, { role: role as never });
-    await audit({ actorId: me.id, actorName: actorLabel(me), action: "staff.role", targetType: "staff", targetId: id, before: { role: t.role }, after: { role } });
-    back("ok", `${t.name} is now ${role}`);
+    const role = await getRole(String(formData.get("role") ?? ""));
+    if (!role) back("err", "Choose a valid role");
+    const r = role!;
+    if (t.role === "owner" && r.id !== "owner" && (await otherActiveOwners(t.id)) === 0) back("err", "There must be at least one owner");
+    await updateStaff(id, { role: r.id });
+    await audit({ actorId: me.id, actorName: actorLabel(me), action: "staff.role", targetType: "staff", targetId: id, before: { role: (await getRole(t.role))?.name ?? t.role }, after: { role: r.name } });
+    back("ok", `${t.name} is now ${r.name}`);
+  }
+  if (op === "delete") {
+    if (isSelf) back("err", "You can't delete your own account");
+    if (t.role === "owner" && (await otherActiveOwners(t.id)) === 0) back("err", "There must be at least one active owner");
+    if (formData.get("confirm") !== "yes") back("err", "Tick the box to confirm the delete");
+    await deleteStaff(id);
+    await audit({ actorId: me.id, actorName: actorLabel(me), action: "staff.delete", targetType: "staff", targetId: id, before: { name: t.name, email: t.email, role: (await getRole(t.role))?.name ?? t.role, active: t.active } });
+    back("ok", `Deleted ${t.name}'s account. ${t.email} can be used for a new account.`);
   }
   if (op === "reset_2fa") {
     await updateStaff(id, { totpSecret: null, totpEnabled: false });

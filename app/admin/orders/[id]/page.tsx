@@ -41,10 +41,11 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
         ) : (
           <ol className="relative mt-6 grid grid-cols-5 gap-1.5" aria-label="Order progress">
             {ORDER_STEPS.map((s, i) => {
-              const at = ORDER_STEPS.indexOf(o.status as (typeof ORDER_STEPS)[number]), done = i <= at, current = i === at;
+              // Delivered means finished: every step turns green and nothing pulses.
+              const at = ORDER_STEPS.indexOf(o.status as (typeof ORDER_STEPS)[number]), done = i <= at, finished = o.status === "delivered", current = i === at && !finished;
               return (
                 <li key={s} className="min-w-0 text-center">
-                  <span className={`mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-full text-[12px] font-bold transition ${done ? "bg-brand text-ink" : "bg-white/10 text-white/50"} ${current ? "adm-anim [animation:ringPulse_1.8s_infinite] ring-4 ring-brand/30" : ""}`}>{done ? "✓" : i + 1}</span>
+                  <span className={`mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-full text-[12px] font-bold transition ${finished ? "bg-green-500 text-white" : done ? "bg-brand text-ink" : "bg-white/10 text-white/50"} ${current ? "adm-anim [animation:ringPulse_1.8s_infinite] ring-4 ring-brand/30" : ""}`}>{done ? "✓" : i + 1}</span>
                   <span className={`block truncate text-[10.5px] font-semibold sm:text-[11.5px] ${done ? "text-white" : "text-white/45"}`}>{STATUS_LABEL[s]}</span>
                 </li>
               );
@@ -88,7 +89,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <p className="mt-1 text-[13px] text-gray-600">{o.paymentStatus === "paid" ? `Paid ${o.paidAt ? when(o.paidAt) : ""}${o.paymentRef ? ` · Ref ${o.paymentRef}` : ""}` : "Not paid yet"}</p>
           </Card>
 
-          {can(staff.role, "orders.update") && !closed && (
+          {can(staff, "orders.update") && !closed && (
             <Card title="Move order forward">
               <form action={setStatusAction} className="space-y-3">
                 <input type="hidden" name="id" value={o.id} />
@@ -99,7 +100,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               </form>
             </Card>
           )}
-          {can(staff.role, "orders.markpaid") && o.paymentStatus !== "paid" && o.status !== "cancelled" && (
+          {can(staff, "orders.markpaid") && o.paymentStatus !== "paid" && o.status !== "cancelled" && (
             <Card title="Mark as paid (manual)">
               <form action={markPaidAction} className="space-y-3">
                 <input type="hidden" name="id" value={o.id} />
@@ -110,7 +111,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               </form>
             </Card>
           )}
-          {can(staff.role, "orders.cancel") && !closed && (
+          {can(staff, "orders.cancel") && !closed && (
             <Card title="Cancel order">
               <form action={cancelOrderAction} className="space-y-3">
                 <input type="hidden" name="id" value={o.id} />

@@ -100,7 +100,8 @@ create table if not exists subscribers (
 alter table subscribers enable row level security;
 
 -- ===== Admin dashboard (staff accounts, audit log, stock ledger) =====
-alter table products add column if not exists low_stock_threshold integer not null default 5;
+alter table products add column if not exists low_stock_threshold integer not null default 0;
+alter table products alter column low_stock_threshold set default 0;
 alter table orders add column if not exists source text not null default 'web';
 
 create table if not exists staff_users (

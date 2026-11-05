@@ -6,7 +6,7 @@ export const CONTACT = {
   phoneDisplay: "+233 24 098 6467",
   phoneLocal: "0240986467",
   email: "techrightcomputers@gmail.com",
-  address: "",
+  address: "Kokomlemle, Near City Light, Accra",
   hours: "",
 };
 

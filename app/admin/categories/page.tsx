@@ -72,7 +72,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
         </ul>
       </Card>
 
-      {can(staff.role, "inventory.bulkdelete") && cats.length + products.length > 0 && (
+      {can(staff, "inventory.bulkdelete") && cats.length + products.length > 0 && (
         <Card title="Danger zone" className="ring-2 !ring-red-100">
           <form action={purgeCategoriesAction} className="space-y-3">
             <p className="text-sm text-gray-600">Only the Owner sees this. A copy of everything deleted is saved in the audit log, and orders already placed keep their own record.</p>

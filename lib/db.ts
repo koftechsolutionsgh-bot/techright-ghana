@@ -1,10 +1,11 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { Product, OrderInput } from "./types";
+import { LOW_STOCK_DEFAULT, type Product, type OrderInput } from "./types";
 import { notify, type SystemCode } from "./inbox";
 import { sb, ok } from "./supabase";
 import { getFlag } from "./settings";
+import { COLLECTIONS, inCollection } from "./collections";
 import { readLocalProducts, catalogueStamp, reserveStock, releaseStock, OutOfStockError, type CatalogueSource } from "./inventory";
 import { wcEnabled, fetchWcProducts, pushOrderToWc } from "./woocommerce";
 
@@ -52,7 +53,7 @@ async function sbProducts(): Promise<Product[] | null> {
   return data.map((r): Product => ({
     id: r.id, slug: r.slug, name: r.name, brand: r.brand, category: r.category, price: Number(r.price), oldPrice: Number(r.old_price),
     rating: Number(r.rating), reviews: r.reviews, left: r.stock_left, stockTotal: r.stock_total, flash: r.flash, tags: r.tags ?? [],
-    art: r.art, color: r.color, description: r.description, specs: r.specs ?? {}, images: r.images ?? [], lowStockThreshold: r.low_stock_threshold ?? 5,
+    art: r.art, color: r.color, description: r.description, specs: r.specs ?? {}, images: r.images ?? [], lowStockThreshold: r.low_stock_threshold ?? LOW_STOCK_DEFAULT,
   }));
 }
 
@@ -157,15 +158,10 @@ export async function searchProducts(q: string, limit?: number) {
   return limit ? hits.slice(0, limit) : hits;
 }
 
-const COLLECTION_TAGS: Record<string, string> = {
-  deals: "deals", new: "new", student: "student", office: "office",
-};
-
 export async function getProductsByCategory(slug: string) {
   const all = await getAllProducts();
   if (slug === "all") return all;
-  if (slug === "deals") return all.filter((p) => p.flash || p.tags.includes("deals"));
-  if (COLLECTION_TAGS[slug]) return all.filter((p) => p.tags.includes(COLLECTION_TAGS[slug]));
+  if (COLLECTIONS[slug]) return all.filter((p) => inCollection(slug, p));
   return all.filter((p) => p.category === slug);
 }
 

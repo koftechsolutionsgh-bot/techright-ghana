@@ -20,7 +20,7 @@ const SIDEBAR = new Set(SIDEBAR_CATEGORIES.map((c) => c.slug));
 const SEED: Category[] = [...SIDEBAR_CATEGORIES, ...["webcams", "stands", "gift-cards"].map((s) => ALL_CATEGORIES.find((c) => c.slug === s)!)]
   .map((c, i) => ({ slug: c.slug, label: c.label, position: i, visible: SIDEBAR.has(c.slug) }));
 // Slugs that already mean something in the shop's URLs.
-const RESERVED = new Set(["all", "deals", "new", "student", "office"]);
+const RESERVED = new Set(["all", "laptops", "deals", "new", "student", "office", "gaming"]);
 
 async function readStored(): Promise<Category[] | null> {
   if (sb) {

@@ -2,6 +2,9 @@ export type ArtKind =
   | "laptop" | "gaming" | "headphones" | "keyboard" | "ssd" | "backpack" | "monitor"
   | "mouse" | "webcam" | "charger" | "dock" | "stand" | "tablet" | "giftcard" | "desktop" | "printer" | "box";
 
+/** Low-stock alert level for products that don't set their own: alert only when sold out. */
+export const LOW_STOCK_DEFAULT = 0;
+
 export interface Product {
   id: string;
   slug: string;
@@ -22,7 +25,7 @@ export interface Product {
   specs: Record<string, string>;
   /** Photo URLs under /products, filled in automatically by lib/db.ts. */
   images?: string[];
-  /** Low-stock alert level; staff can change it in the admin. Defaults to 5. */
+  /** Low-stock alert level; staff can change it in the admin. Defaults to LOW_STOCK_DEFAULT. */
   lowStockThreshold?: number;
   /** Transparent-background picture for the home-page hero (public/products/hero/<slug>.png), when one exists. */
   heroImage?: string;

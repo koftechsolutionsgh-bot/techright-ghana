@@ -6,6 +6,8 @@ import { useAuth } from "./Auth";
 import type { Message } from "@/lib/inboxTypes";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { whatsappLink } from "@/lib/whatsapp";
+import { useTypingSignal } from "@/lib/useTypingSignal";
+import { useStickToBottom } from "@/lib/useStickToBottom";
 
 interface Msg { role: "user" | "assistant"; text: string; by?: Message["by"]; needsHuman?: boolean; at?: string }
 const KEY = "trg_chat_v1";
@@ -100,10 +102,32 @@ export default function ChatWidget() {
   useEffect(() => {
     if (!open || !signedIn) return;
     loadThread();
-    const id = setInterval(loadThread, 8000);
+    const id = setInterval(loadThread, 30000); // slow safety net; the typing check below reloads as soon as something changes
     return () => clearInterval(id);
   }, [open, signedIn, loadThread]);
-  const end = useRef<HTMLDivElement>(null);
+  // While the chat is open: is the team typing, and has the conversation changed? (then reload it straight away)
+  const [staffTyping, setStaffTyping] = useState(false);
+  const stampRef = useRef("");
+  useEffect(() => {
+    if (!open || !signedIn) { setStaffTyping(false); return; }
+    let timer: ReturnType<typeof setTimeout>, stopped = false;
+    const tick = async () => {
+      if (!document.hidden) {
+        const d = await fetch("/api/inbox/typing", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (d) {
+          setStaffTyping(!!d.staffTyping);
+          if (stampRef.current && d.stamp !== stampRef.current) loadThread();
+          stampRef.current = d.stamp;
+        }
+      }
+      if (!stopped) timer = setTimeout(tick, 1500);
+    };
+    tick();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [open, signedIn, loadThread]);
+  // Tell the team while the customer is typing, and the moment they stop.
+  const typingPing = useTypingSignal("/api/inbox/typing", {}, signedIn);
+  const chatBox = useStickToBottom(); // the conversation stays on the newest message
   const field = useRef<HTMLInputElement>(null);
 
   // Only save after the saved chat has been read back, so the empty first render can't overwrite it.
@@ -112,7 +136,6 @@ export default function ChatWidget() {
   // /any-page?chat=open opens the conversation straight away (handy for links in emails or WhatsApp).
   useEffect(() => { if (new URLSearchParams(window.location.search).get("chat") === "open") { setOpen(true); setScreen("chat"); } }, []);
   useEffect(() => { if (!restored) return; try { sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-30))); } catch {} }, [msgs, restored]);
-  useEffect(() => { if (screen === "chat") end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, thread, busy, open, screen]);
 
   // When someone opens the site, the assistant speaks first: a bubble asks what they are looking for, with one-tap answers (once per visit).
   useEffect(() => {
@@ -131,6 +154,7 @@ export default function ChatWidget() {
   async function send(text: string) {
     const q = text.trim();
     if (!q || busy) return;
+    chatBox.toBottom();
     setInput(""); setNote(""); setScreen("chat");
     const now = new Date().toISOString();
     if (signedIn) {
@@ -272,7 +296,7 @@ export default function ChatWidget() {
         <button onClick={() => setOpen(false)} aria-label={t("chatClose")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(16,24,40,.12)] ring-1 ring-black/5 transition hover:bg-gray-50 active:scale-95"><Close /></button>
       </header>
 
-      <div className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-4 text-[15px] leading-relaxed">
+      <div ref={chatBox.ref} className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-4 text-[15px] leading-relaxed">
         <AgentCard who="ai" name={t("chatTitle")} label={t("chatAiAgent")}><p>{t("chatHello")}</p></AgentCard>
         {view.length === 0 && (
           <div className="flex flex-wrap gap-2 pt-1">
@@ -305,13 +329,13 @@ export default function ChatWidget() {
         })}
         {last?.role === "user" && last.at && !busy && <div className="-mt-1 text-end text-[11.5px] text-gray-400">{ago(last.at)}</div>}
         {busy && <AgentCard who="ai" name={t("chatTitle")} label={t("chatAiAgent")}><span className="flex gap-1 py-1.5">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-brand-dark" style={{ animationDelay: `${d * 0.15}s` }} />)}</span></AgentCard>}
+        {staffTyping && !busy && <AgentCard who="staff" name={t("staffName")} label={t("chatTyping")}><span className="flex gap-1 py-1.5">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-brand-dark" style={{ animationDelay: `${d * 0.15}s` }} />)}</span></AgentCard>}
         {note && <div className="rounded-xl bg-red-50 px-3 py-2 text-xs text-sale">{note}</div>}
-        <div ref={end} />
       </div>
 
       <div className="shrink-0 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pe-1.5 ps-4 shadow-[0_2px_12px_rgba(16,24,40,.06)] transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/20">
-          <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} maxLength={500} placeholder={t("chatPlaceholder")} aria-label={t("chatPlaceholder")} enterKeyHint="send" className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-gray-400 sm:text-[15px]" />
+          <input ref={field} value={input} onChange={(e) => { setInput(e.target.value); typingPing(e.target.value); }} maxLength={500} placeholder={t("chatPlaceholder")} aria-label={t("chatPlaceholder")} enterKeyHint="send" className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-gray-400 sm:text-[15px]" />
           <button disabled={busy || !input.trim()} aria-label={t("chatSend")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-brand shadow-md transition hover:scale-105 active:scale-90 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none"><svg viewBox="0 0 24 24" className="h-[18px] w-[18px] rtl:-scale-x-100" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z" /></svg></button>
         </form>
       </div>

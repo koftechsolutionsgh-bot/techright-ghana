@@ -8,10 +8,11 @@ type Row = { id: number; k: string; v: string };
  * Name/value rows for a product's specification table. Posts them as parallel `specKey` / `specVal` fields;
  * the server action drops blank rows and checks the rest. "Paste a list" turns lines like "Processor: Intel i5" into rows.
  */
-export default function SpecsEditor({ initial, suggestions, disabled }: { initial: Record<string, string>; suggestions: string[]; disabled?: boolean }) {
+export default function SpecsEditor({ initial, suggestions, disabled }: { initial: Record<string, string> | [string, string][]; suggestions: string[]; disabled?: boolean }) {
   const next = useRef(0);
   const row = (k = "", v = ""): Row => ({ id: next.current++, k, v });
-  const [rows, setRows] = useState<Row[]>(() => { const r = Object.entries(initial).map(([k, v]) => row(k, v)); return r.length ? r : [row(), row(), row()]; });
+  // Rows come back exactly as typed (half-filled ones too) when the form had a mistake.
+  const [rows, setRows] = useState<Row[]>(() => { const r = (Array.isArray(initial) ? initial : Object.entries(initial)).map(([k, v]) => row(k, v)); return r.length ? r : [row(), row(), row()]; });
   const [paste, setPaste] = useState<string | null>(null);
   const set = (id: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const field = "w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-sm outline-none transition placeholder:text-gray-400 focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-60";

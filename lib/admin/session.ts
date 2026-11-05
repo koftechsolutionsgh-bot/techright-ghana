@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createHmac, timingSafeEqual } from "crypto";
 import { getSecret } from "../auth";
 import { getStaff, type Staff } from "./staff";
+import { getRole } from "./roles";
 import { can, type Perm } from "./perms";
 
 /**
@@ -27,8 +28,11 @@ export async function startStaffSession(staffId: string, mfa: boolean) {
 }
 export async function endStaffSession() { (await cookies()).delete(STAFF_COOKIE); }
 
+/** A signed-in staff member plus their role's name and permissions, looked up on every request so a role change applies at once. */
+export type StaffMember = Staff & { roleName: string; perms: Perm[] };
+
 /** The signed-in staff member and whether they have passed 2FA, or null. */
-export async function currentStaff(): Promise<{ staff: Staff; mfa: boolean } | null> {
+export async function currentStaff(): Promise<{ staff: StaffMember; mfa: boolean } | null> {
   const raw = (await cookies()).get(STAFF_COOKIE)?.value;
   if (!raw) return null;
   const [payload, sig] = raw.split(".");
@@ -39,7 +43,9 @@ export async function currentStaff(): Promise<{ staff: Staff; mfa: boolean } | n
     const { sid, mfa, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (typeof exp !== "number" || exp < Date.now()) return null;
     const staff = await getStaff(sid);
-    return staff && staff.active ? { staff, mfa: !!mfa } : null;
+    if (!staff || !staff.active) return null;
+    const role = await getRole(staff.role);
+    return { staff: { ...staff, roleName: role?.name ?? "No role", perms: role?.perms ?? [] }, mfa: !!mfa };
   } catch { return null; }
 }
 
@@ -47,12 +53,12 @@ export async function currentStaff(): Promise<{ staff: Staff; mfa: boolean } | n
  * Gate for every admin page and server action: must be signed in, past 2FA, and (optionally) hold `perm`.
  * Anything that fails a step redirects (to sign-in, 2FA, or Today with a message), which also stops a server action.
  */
-export async function requireStaff(perm?: Perm): Promise<Staff> {
+export async function requireStaff(perm?: Perm): Promise<StaffMember> {
   const s = await currentStaff();
   if (!s) redirect("/admin/login");
   if (!s.mfa || !s.staff.totpEnabled) redirect("/admin/2fa");
-  if (perm && !can(s.staff.role, perm)) redirect("/admin?err=noaccess"); // also stops any server action
+  if (perm && !can(s.staff, perm)) redirect("/admin?err=noaccess"); // also stops any server action
   return s.staff;
 }
 
-export const actorLabel = (s: Staff) => `${s.name} (${s.role})`;
+export const actorLabel = (s: StaffMember) => `${s.name} (${s.roleName})`;

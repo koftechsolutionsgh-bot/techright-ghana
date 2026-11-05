@@ -2,11 +2,16 @@ import { CONTACT, SOCIALS } from "./contactInfo";
 import { WHATSAPP_NUMBER } from "./whatsapp";
 
 /**
- * The page visitors see while MAINTENANCE_MODE is on. One self-contained HTML string (no external files),
+ * The page visitors see while the shop is closed for maintenance. One self-contained HTML string (no external files),
  * so it loads instantly even when the rest of the app is unavailable.
- * Reopening date: MAINTENANCE_REOPEN_AT (ISO, e.g. 2026-11-16T09:00:00Z); Ghana is UTC+0.
  */
-const DEFAULT_REOPEN = "2026-11-16T09:00:00Z";
+
+/**
+ * When the shop opens by itself (ISO time; Ghana is UTC+0). Until then visitors get the maintenance page with a
+ * countdown; from this moment the store is live with no restart. Set a later time and redeploy to close it again.
+ */
+export const REOPEN_AT = "2026-11-05T11:00:00Z";
+export const maintenanceOver = (now = Date.now()) => now >= Date.parse(REOPEN_AT);
 
 const ICONS = {
   facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/>',
@@ -15,7 +20,7 @@ const ICONS = {
 } as const;
 
 export function maintenancePage(): string {
-  const reopen = process.env.MAINTENANCE_REOPEN_AT || DEFAULT_REOPEN;
+  const reopen = REOPEN_AT;
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello TechRight Computers, I'd like to place an order.")}`;
   const socials = (Object.keys(ICONS) as (keyof typeof ICONS)[])
     .filter((k) => SOCIALS[k])
@@ -89,16 +94,16 @@ form button:disabled{opacity:.6}
 <p class="msg" id="msg" role="status"></p>
 ${socials ? `<div class="socs">${socials}</div>` : ""}
 </section></main>
-<div class="tick"><div>Genuine laptops &nbsp;·&nbsp; Gaming gear &nbsp;·&nbsp; Accessories &nbsp;·&nbsp; Pay with MoMo, card or on delivery &nbsp;·&nbsp; Same-day delivery in Accra &nbsp;·&nbsp; Official warranty &nbsp;·&nbsp; Genuine laptops &nbsp;·&nbsp; Gaming gear &nbsp;·&nbsp; Accessories</div></div>
+<div class="tick"><div>Genuine laptops &nbsp;·&nbsp; Gaming gear &nbsp;·&nbsp; Accessories &nbsp;·&nbsp; Pay on delivery with cash or MoMo &nbsp;·&nbsp; Same-day delivery in Accra &nbsp;·&nbsp; Official warranty &nbsp;·&nbsp; Genuine laptops &nbsp;·&nbsp; Gaming gear &nbsp;·&nbsp; Accessories</div></div>
 <script>
 (function(){
-var end=new Date(${JSON.stringify(reopen)}).getTime();
+var end=new Date(${JSON.stringify(reopen)}).getTime(),skew=${Date.now()}-Date.now(),reloading=false;
 var ids=["d","h","m","s"].map(function(i){return document.getElementById(i)});
 function pad(n){return n<10?"0"+n:""+n}
 function tick(){
-  var t=end-Date.now();
+  var t=end-(Date.now()+skew);
   if(isNaN(end)){document.getElementById("cd").style.display="none";return}
-  if(t<=0){document.getElementById("cd").style.display="none";document.getElementById("live").style.display="block";return}
+  if(t<=0){document.getElementById("cd").style.display="none";document.getElementById("live").style.display="block";if(!reloading){reloading=true;setTimeout(function(){location.reload()},2500)}return}
   ids[0].textContent=pad(Math.floor(t/864e5));ids[1].textContent=pad(Math.floor(t%864e5/36e5));
   ids[2].textContent=pad(Math.floor(t%36e5/6e4));ids[3].textContent=pad(Math.floor(t%6e4/1e3));
 }

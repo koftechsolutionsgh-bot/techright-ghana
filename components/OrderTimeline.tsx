@@ -9,10 +9,11 @@ export default function OrderTimeline({ order }: { order: Pick<Order, "status" |
     return <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-sale"><T k="ordCancelled" /> · {fmtDate(order.history[order.history.length - 1].at, true)}</p>;
 
   const current = ORDER_STEPS.indexOf(order.status as (typeof ORDER_STEPS)[number]);
+  const complete = order.status === "delivered"; // once delivered, the last step is ticked too instead of "in progress"
   return (
     <ol className="grid gap-4 sm:grid-cols-5 sm:gap-2">
       {ORDER_STEPS.map((step, i) => {
-        const done = i < current, now = i === current;
+        const done = i < current || complete, now = i === current && !complete;
         const at = order.history.find((h) => h.status === step)?.at;
         return (
           <li key={step} className="relative flex items-start gap-3 sm:flex-col sm:items-center sm:text-center">

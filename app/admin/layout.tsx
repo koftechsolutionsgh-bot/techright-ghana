@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { currentStaff } from "@/lib/admin/session";
-import { can, ROLE_LABEL } from "@/lib/admin/perms";
+import { can } from "@/lib/admin/perms";
 import AdminNav, { type NavItem } from "@/components/admin/AdminNav";
 import { Avatar } from "@/components/admin/ui";
 import { LogoutIcon } from "@/components/admin/Icons";
@@ -14,16 +14,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const cur = await currentStaff();
   // Pages like sign-in and 2FA render without the menu until the person is fully signed in.
   const full = cur && cur.mfa && cur.staff.totpEnabled ? cur.staff : null;
-  const waiting = full && can(full.role, "messages.reply") ? await waitingThreadCount().catch(() => 0) : 0;
+  const waiting = full && can(full, "messages.reply") ? await waitingThreadCount().catch(() => 0) : 0;
   const items: NavItem[] = full ? [
     { href: "/admin", label: "Today", icon: "home" },
-    ...(can(full.role, "orders.view") ? [{ href: "/admin/orders", label: "Orders", icon: "orders" as const }] : []),
-    ...(can(full.role, "inventory.view") ? [{ href: "/admin/inventory", label: "Stock", icon: "stock" as const }] : []),
-    ...(can(full.role, "categories.manage") ? [{ href: "/admin/categories", label: "Categories", icon: "tag" as const }] : []),
-    ...(can(full.role, "messages.reply") ? [{ href: "/admin/messages", label: waiting ? `Messages (${waiting})` : "Messages", icon: "mail" as const }] : []),
-    ...(can(full.role, "chats.view") ? [{ href: "/admin/chats", label: "Chats", icon: "chat" as const }] : []),
-    ...(can(full.role, "audit.view") ? [{ href: "/admin/audit", label: "Audit", icon: "audit" as const }] : []),
-    ...(can(full.role, "staff.manage") ? [{ href: "/admin/staff", label: "Staff", icon: "staff" as const }] : []),
+    ...(can(full, "orders.view") ? [{ href: "/admin/orders", label: "Orders", icon: "orders" as const }] : []),
+    ...(can(full, "inventory.view") ? [{ href: "/admin/inventory", label: "Stock", icon: "stock" as const }] : []),
+    ...(can(full, "categories.manage") ? [{ href: "/admin/categories", label: "Categories", icon: "tag" as const }] : []),
+    ...(can(full, "messages.reply") ? [{ href: "/admin/messages", label: waiting ? `Messages (${waiting})` : "Messages", icon: "mail" as const }] : []),
+    ...(can(full, "chats.view") ? [{ href: "/admin/chats", label: "Chats", icon: "chat" as const }] : []),
+    ...(can(full, "audit.view") ? [{ href: "/admin/audit", label: "Audit", icon: "audit" as const }] : []),
+    ...(can(full, "staff.manage") ? [{ href: "/admin/staff", label: "Staff", icon: "staff" as const }] : []),
     { href: "/admin/account", label: "Account", icon: "account" },
   ] : [];
 
@@ -57,7 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="relative mt-auto rounded-2xl bg-white/6 p-3 ring-1 ring-white/10">
           <div className="flex items-center gap-3">
             <Avatar name={full.name} />
-            <span className="min-w-0 text-sm leading-tight"><b className="block truncate">{full.name}</b><span className="text-[12px] text-white/55">{ROLE_LABEL[full.role]}</span></span>
+            <span className="min-w-0 text-sm leading-tight"><b className="block truncate">{full.name}</b><span className="text-[12px] text-white/55">{full.roleName}</span></span>
           </div>
           <form action={logoutAction} className="mt-3"><button className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/8 py-2 text-[13px] font-semibold text-white/80 transition hover:bg-white/15"><LogoutIcon className="h-4 w-4" />Sign out</button></form>
         </div>

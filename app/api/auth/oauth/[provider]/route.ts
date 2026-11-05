@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appOrigin } from "@/lib/appOrigin";
 import { randomBytes } from "crypto";
 import { authorizeUrl, isConfigured, isProvider } from "@/lib/oauth";
 
@@ -7,7 +8,7 @@ const STATE_COOKIE = "trg-oauth";
 /** Step 1: send the visitor to Google/Facebook. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
+  const origin = appOrigin(req);
   if (!isProvider(provider)) return NextResponse.redirect(`${origin}/signin?error=oauth_failed`);
   if (!isConfigured(provider)) return NextResponse.redirect(`${origin}/signin?error=oauth_not_set`);
 

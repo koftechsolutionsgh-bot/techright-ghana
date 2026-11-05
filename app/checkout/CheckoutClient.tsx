@@ -12,8 +12,8 @@ import { useT } from "@/components/I18n";
 import { useAuth } from "@/components/Auth";
 import PhoneInput from "@/components/PhoneInput";
 import { isValidPhone } from "@/lib/phone";
+import { PAYMENT_METHODS, paymentEnabled, type PayMethod as Method } from "@/lib/payments";
 
-type Method = "momo" | "card" | "pod";
 const NETWORKS = ["MTN MoMo", "Telecel Cash", "AT Money"] as const;
 const FREE_MIN = 1000, FEE = 30;
 const field = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand";
@@ -23,7 +23,7 @@ export default function CheckoutClient() {
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
-  const [method, setMethod] = useState<Method>("momo");
+  const [method, setMethod] = useState<Method>(PAYMENT_METHODS[0]);
   const [network, setNetwork] = useState<(typeof NETWORKS)[number]>("MTN MoMo");
   const [f, setF] = useState({ name: "", phone: "", email: "", address: "", city: "Accra", momo: "", card: "", exp: "", cvv: "" });
   const [error, setError] = useState("");
@@ -90,7 +90,7 @@ export default function CheckoutClient() {
         <section className="rounded-card bg-white p-4 shadow-card md:p-6">
           <h2 className="mb-3 text-lg font-bold text-navy">{t("paymentMethod")}</h2>
           <div className="space-y-2">
-            {([["momo", "payMomo", "payMomoSub"], ["card", "payCard", "payCardSub"], ["pod", "payPod", "payPodSub"]] as const).map(([v, title, sub]) => (
+            {([["momo", "payMomo", "payMomoSub"], ["card", "payCard", "payCardSub"], ["pod", "payPod", "payPodSub"]] as const).filter(([v]) => paymentEnabled(v)).map(([v, title, sub]) => (
               <label key={v} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${method === v ? "border-brand bg-brand-light/50" : "border-gray-200"}`}>
                 <input type="radio" name="method" checked={method === v} onChange={() => setMethod(v)} className="mt-1 accent-[#FFC107]" />
                 <span><span className="block text-sm font-semibold text-ink">{t(title)}</span><span className="text-xs text-gray-500">{t(sub)}</span></span>
@@ -140,7 +140,7 @@ export default function CheckoutClient() {
           {busy ? t("placing") : method === "pod" ? t("placeOrder") : t("payAmount", { v: formatGHS(total + delivery) })}
         </button>
         <a href={whatsappLink(cartMessage(items, f))} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] py-3 font-semibold text-white hover:brightness-95"><WhatsAppIcon /> {t("whatsappInstead")}</a>
-        <p className="text-center text-[11px] text-gray-400">{t("demoNote")}</p>
+        {PAYMENT_METHODS.some((m) => m !== "pod") && <p className="text-center text-[11px] text-gray-400">{t("demoNote")}</p>}
       </aside>
     </form>
   );

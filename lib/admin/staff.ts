@@ -4,13 +4,12 @@ import path from "path";
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { DATA_DIR, writeData } from "../dataDir";
 import { sb, ok } from "../supabase";
-import type { Role } from "./perms";
 
 /** Staff accounts: Supabase `staff_users` when configured, otherwise staff.json in DATA_DIR. */
 const FILE = path.join(DATA_DIR, "staff.json");
 
 export interface Staff {
-  id: string; name: string; email: string; role: Role; passwordHash: string;
+  id: string; name: string; email: string; role: string; passwordHash: string; // role: a role id (lib/admin/roles.ts)
   totpSecret: string | null; totpEnabled: boolean; active: boolean; createdAt: string; lastLoginAt: string | null;
 }
 
@@ -54,7 +53,7 @@ export async function getStaffByEmail(email: string): Promise<Staff | null> {
   return (await readAll()).find((s) => s.email === e) ?? null;
 }
 
-export async function createStaff(input: { name: string; email: string; role: Role; password: string }): Promise<Staff | "email_taken"> {
+export async function createStaff(input: { name: string; email: string; role: string; password: string }): Promise<Staff | "email_taken"> {
   const s: Staff = {
     id: `st_${randomBytes(8).toString("hex")}`, name: input.name.trim(), email: input.email.trim().toLowerCase(), role: input.role,
     passwordHash: hashPassword(input.password), totpSecret: null, totpEnabled: false, active: true, createdAt: new Date().toISOString(), lastLoginAt: null,
@@ -78,4 +77,10 @@ export async function updateStaff(id: string, patch: Partial<Omit<Staff, "id" | 
   if (sb) ok(await sb.from("staff_users").update(toRow(next)).eq("id", id).select("id"));
   else await writeData(FILE, JSON.stringify((await readAll()).map((x) => (x.id === id ? next : x)), null, 2), { mode: 0o600 });
   return next;
+}
+
+/** Removes the account for good. The audit log keeps the person's name on everything they did. */
+export async function deleteStaff(id: string) {
+  if (sb) ok(await sb.from("staff_users").delete().eq("id", id).select("id"));
+  else await writeData(FILE, JSON.stringify((await readAll()).filter((x) => x.id !== id), null, 2), { mode: 0o600 });
 }

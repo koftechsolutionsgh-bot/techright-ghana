@@ -65,6 +65,26 @@ export function Notice({ ok, err }: { ok?: string; err?: string }) {
   return <p role={err ? "alert" : "status"} className={`mb-4 animate-[fadeUp_.35s_ease-out_both] rounded-2xl px-4 py-3 text-sm font-semibold ring-1 ${err ? "bg-red-50 text-red-700 ring-red-100" : "bg-green-50 text-green-800 ring-green-100"}`}>{err ?? ok}</p>;
 }
 
+/** Extra classes for an input whose value needs fixing. */
+export const inputBad = "!border-red-400 !bg-red-50/40 focus:!ring-red-200";
+
+/** The reason a field was not accepted, right under it. */
+export function FieldError({ id, msg }: { id: string; msg?: string }) {
+  return msg ? <p id={id} className="mt-1 text-[12px] font-medium text-red-600">{msg}</p> : null;
+}
+
+/** Above a form that came back with mistakes: says how many, and that nothing typed was thrown away. */
+export function FixNotice({ errors }: { errors?: Record<string, string> }) {
+  if (!errors) return null;
+  const n = Object.keys(errors).filter((k) => k !== "form").length;
+  return (
+    <div role="alert" className="mb-3 animate-[fadeUp_.35s_ease-out_both] rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-100">
+      {errors.form && <p className="font-semibold">{errors.form}</p>}
+      {n > 0 && <p><b>Not saved yet: {n === 1 ? "1 thing needs" : `${n} things need`} fixing</b> (marked in red below). Everything you typed is still here.</p>}
+    </div>
+  );
+}
+
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export function Stat({ label, value, sub, href, tone = "", icon, accent = "bg-gray-100 text-gray-600" }: { label: string; value: string | number; sub?: string; href?: string; tone?: string; icon?: React.ReactNode; accent?: string }) {

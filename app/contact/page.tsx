@@ -11,8 +11,21 @@ import FaqList from "@/components/FaqList";
 import { FacebookF } from "@/components/Icons";
 import { CONTACT, SOCIALS } from "@/lib/contactInfo";
 import { whatsappLink } from "@/lib/whatsapp";
+import JsonLd from "@/components/JsonLd";
+import en from "@/lib/i18n/en";
 
-export const metadata: Metadata = { title: "Contact us — TechRight Computers", description: "Call, WhatsApp or message TechRight Computers about orders, products and warranty." };
+export const metadata: Metadata = {
+  title: "Contact TechRight Computers – Kokomlemle, Accra",
+  description: `Call or WhatsApp ${CONTACT.phoneDisplay}, email ${CONTACT.email} or visit TechRight Computers at ${CONTACT.address}, Ghana. Help with orders, products, warranty and bulk orders.`,
+  alternates: { canonical: "/contact" },
+};
+
+// The FAQ on this page, as structured data (English, like the rest of the search data).
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: ([1, 2, 3, 4, 5, 6] as const).map((n) => ({ "@type": "Question", name: en[`faq${n}q`], acceptedAnswer: { "@type": "Answer", text: en[`faq${n}a`] } })),
+};
 
 const card = "group flex items-center gap-4 rounded-card bg-white p-4 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lg";
 
@@ -40,6 +53,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const { subject } = await searchParams;
   return (
     <div className="space-y-4">
+      <JsonLd data={faqLd} />
       <section className="relative overflow-hidden rounded-[28px] bg-ink p-6 text-white md:p-10">
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 animate-glow rounded-full bg-brand opacity-30 blur-[80px]" />
         <h1 className="relative text-3xl font-bold tracking-tight md:text-4xl"><T k="contactTitle" /></h1>

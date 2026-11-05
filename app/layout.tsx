@@ -19,12 +19,24 @@ import HideOnAuth from "@/components/HideOnAuth";
 import StorefrontMain from "@/components/StorefrontMain";
 import { CategoriesProvider } from "@/components/CategoriesProvider";
 import { getMenuCategories } from "@/lib/categoryStore";
+import JsonLd from "@/components/JsonLd";
+import { BRAND, storeLd, websiteLd } from "@/lib/seo";
+import { SITE_URL } from "@/lib/siteUrl";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins" });
 
+// Each page sets its own title, description and canonical address; these are the defaults and the shared settings.
+// No canonical here: a layout's canonical would be inherited by every page that doesn't set its own.
 export const metadata: Metadata = {
-  title: "TechRight Ghana — laptops & accessories marketplace",
-  description: "Genuine laptops, gaming gear and accessories in Ghana. Pay with MoMo, card or on delivery.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "TechRight Ghana – Laptops, Computers & Accessories in Accra", template: `%s | ${BRAND}` },
+  description: "Buy genuine HP, Dell, Lenovo and Apple laptops, desktops, printers, toners, UPS and accessories at TechRight Computers, Kokomlemle, Accra. Official warranty, fast delivery and pay on delivery in Ghana.",
+  applicationName: BRAND,
+  keywords: ["laptops in Ghana", "laptop prices in Ghana", "buy laptop Accra", "HP laptops Ghana", "Dell laptops Ghana", "Lenovo ThinkPad Ghana", "computer shop Accra", "Kokomlemle", "printers and toners Ghana", "UPS Ghana", "TechRight Computers"],
+  openGraph: { type: "website", siteName: BRAND, locale: "en_GH" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -34,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dirOf(locale)} className={poppins.variable}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
+        <JsonLd data={[storeLd(), websiteLd()]} />
         <I18nProvider initial={locale}>
           <AuthProvider>
             <CategoriesProvider categories={categories}>

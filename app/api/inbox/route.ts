@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { listMessages, sendSupport } from "@/lib/inbox";
 import { replyToCustomer, resumeStale } from "@/lib/ai/inboxAgent";
 import { checkLimits } from "@/lib/ai/limits";
+import { clearTyping, setTyping } from "@/lib/typing";
 
 const noStore = { "Cache-Control": "no-store" };
 
@@ -21,7 +22,14 @@ export async function POST(req: NextRequest) {
   const { text } = await req.json().catch(() => ({}));
   const msg = typeof text === "string" ? await sendSupport(user.id, text) : null;
   if (!msg) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  await clearTyping(user.id, "customer");
   // Shares the chat's cost guards; when limited, the message simply waits for the team.
-  const ai = checkLimits(`u:${user.id}`) === "ok" ? await replyToCustomer(user).catch(() => null) : null;
+  // Staff watching the conversation see "AI assistant is typing…" while it writes (it clears at once if the AI stays out).
+  let ai = null;
+  if (checkLimits(`u:${user.id}`) === "ok") {
+    await setTyping(user.id, "ai");
+    ai = await replyToCustomer(user).catch(() => null);
+    await clearTyping(user.id, "ai");
+  }
   return NextResponse.json({ message: msg, ai });
 }
