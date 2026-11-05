@@ -7,6 +7,7 @@ import { can } from "@/lib/admin/perms";
 import Link from "next/link";
 import { createCategoryAction, categoryOpAction } from "../category-actions";
 import { purgeCategoriesAction } from "../delete-actions";
+import { DEPARTMENTS, getDepartment, groupByDept, guessDept } from "@/lib/departments";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const [cats, { products, source }] = await Promise.all([listCategories(), getCatalogue()]);
   const count = (slug: string) => products.filter((p) => p.category === slug).length;
+  const groups = groupByDept(cats);
   const op = (slug: string, name: string, text: string, danger = false, disabled = false) => (
     <form action={categoryOpAction}>
       <input type="hidden" name="slug" value={slug} /><input type="hidden" name="op" value={name} />
@@ -24,23 +26,31 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Categories" sub={`${cats.length} categories. These are the groups customers browse and the ones you file products under.`} />
+      <PageHeader title="Categories" sub={`${cats.length} categories in ${groups.length} departments. Customers pick a department first, then a category inside it. You file products under categories.`} />
       <Notice ok={one(sp.ok)} err={one(sp.err)} />
       {source === "wc" && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-100">Products come from WooCommerce right now, so a product's category is set there. You can still manage the menu list here.</p>}
 
       <Card title="Add a category">
-        <form action={createCategoryAction} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+        <form action={createCategoryAction} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
           <div><label className={label} htmlFor="new-label">Category name</label><input id="new-label" name="label" required minLength={2} maxLength={40} placeholder="e.g. Printers & Scanners" className={input} /></div>
+          <div>
+            <label className={label} htmlFor="new-dept">Department</label>
+            <select id="new-dept" name="dept" defaultValue="" className={input}>
+              <option value="">Automatic (from the name)</option>
+              {DEPARTMENTS.map((d) => <option key={d.slug} value={d.slug}>{d.label}</option>)}
+            </select>
+          </div>
           <label className="flex items-center gap-2 pb-2.5 text-sm font-medium"><input type="checkbox" name="visible" defaultChecked className="h-4 w-4 accent-[#FFC107]" />Show in shop menus</label>
           <button className={btn}>Create category</button>
         </form>
-        <p className="mt-2 text-[12px] text-gray-500">The web address is made from the name and can&apos;t be changed later, so renaming never breaks a link.</p>
+        <p className="mt-2 text-[12px] text-gray-500">The web address is made from the name and can&apos;t be changed later, so renaming never breaks a link. &ldquo;Automatic&rdquo; puts the category in the department its name suggests (a name with &ldquo;UPS&rdquo; goes to Power &amp; UPS); you can change it below at any time.</p>
       </Card>
 
-      <Card title="All categories">
+      {groups.map(({ dept, cats: group }) => (
+      <Card key={dept.slug} title={`${dept.label} · ${group.length}`}>
         <ul className="divide-y divide-gray-100">
-          {cats.map((c, i) => {
-            const n = count(c.slug);
+          {group.map((c, i) => {
+            const n = count(c.slug), guess = getDepartment(guessDept(c.slug, c.label))!;
             return (
               <li key={c.slug} className="space-y-3 py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -61,8 +71,16 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                     <button className={`${btnGhost} !px-3.5 !py-1.5 text-[13px]`}>Rename</button>
                   </form>
                   {op(c.slug, c.visible ? "hide" : "show", c.visible ? "Hide from menus" : "Show in menus")}
+                  <form action={categoryOpAction} className="flex items-center gap-2">
+                    <input type="hidden" name="slug" value={c.slug} /><input type="hidden" name="op" value="dept" />
+                    <select name="dept" defaultValue={c.dept && getDepartment(c.dept) ? c.dept : ""} aria-label={`Department for ${c.label}`} className="w-56 rounded-full border border-gray-200 bg-gray-50/70 px-3.5 py-1.5 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/25">
+                      <option value="">Automatic: {guess.label}</option>
+                      {DEPARTMENTS.map((d) => <option key={d.slug} value={d.slug}>{d.label}</option>)}
+                    </select>
+                    <button className={`${btnGhost} !px-3.5 !py-1.5 text-[13px]`}>Move</button>
+                  </form>
                   {op(c.slug, "up", "↑ Up", false, i === 0)}
-                  {op(c.slug, "down", "↓ Down", false, i === cats.length - 1)}
+                  {op(c.slug, "down", "↓ Down", false, i === group.length - 1)}
                   {op(c.slug, "delete", "Delete", true, n > 0)}
                 </div>
                 {n > 0 && <p className="text-[12px] text-gray-500">To delete this category, first move its {n} product{n === 1 ? "" : "s"} to another category.</p>}
@@ -71,6 +89,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           })}
         </ul>
       </Card>
+      ))}
 
       {can(staff, "inventory.bulkdelete") && cats.length + products.length > 0 && (
         <Card title="Danger zone" className="ring-2 !ring-red-100">

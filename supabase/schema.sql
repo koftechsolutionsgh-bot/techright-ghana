@@ -174,6 +174,8 @@ create table if not exists categories (
   visible boolean not null default true
 );
 alter table categories enable row level security;
+-- The department staff picked (laptops, printers, ...). Empty = guessed from the name, see lib/departments.ts.
+alter table categories add column if not exists dept text;
 
 -- ===== App settings (small flags) =====
 -- Remembers that the catalogue / categories are now managed in Supabase, so an empty table means "empty",

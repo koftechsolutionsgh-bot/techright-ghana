@@ -20,6 +20,7 @@ const config: Config = {
         pop: { "0%": { transform: "scale(0.6)" }, "60%": { transform: "scale(1.3)" }, "100%": { transform: "scale(1)" } },
         marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         shimmer: { from: { backgroundPosition: "0 0" }, to: { backgroundPosition: "40px 0" } },
+        drop: { from: { opacity: "0", transform: "translateY(-6px)" }, to: { opacity: "1", transform: "translateY(0)" } },
       },
       animation: {
         float: "float 6s ease-in-out infinite",
@@ -28,6 +29,7 @@ const config: Config = {
         pop: "pop .35s ease-out",
         marquee: "marquee 30s linear infinite",
         shimmer: "shimmer 1s linear infinite",
+        drop: "drop .2s ease-out",
       },
       boxShadow: { card: "0 1px 2px rgba(0,0,0,0.05)" },
     },

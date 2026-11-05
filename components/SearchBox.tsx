@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, Chevron } from "./Icons";
 import { catName } from "@/lib/categories";
+import { deptName, groupByDept } from "@/lib/departments";
 import { useCategories } from "./CategoriesProvider";
 import { formatGHS } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -50,7 +51,11 @@ export default function SearchBox() {
         <span className="sr-only">{t("categories")}</span>
         <select value={cat} onChange={(e) => setCat(e.target.value)} className="h-full appearance-none bg-transparent py-2 pl-3 pr-7 text-[13px] text-gray-700 outline-none">
           <option value="">{t("allCategoriesOpt")}</option>
-          {categories.map((c) => <option key={c.slug} value={c.slug}>{catName(c.slug, c.label, t)}</option>)}
+          {groupByDept(categories).map(({ dept, cats }) => (
+            <optgroup key={dept.slug} label={deptName(dept, t)}>
+              {cats.map((c) => <option key={c.slug} value={c.slug}>{catName(c.slug, c.label, t)}</option>)}
+            </optgroup>
+          ))}
         </select>
         <Chevron className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-gray-500" />
       </label>

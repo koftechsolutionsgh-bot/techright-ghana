@@ -12,6 +12,7 @@ import { COLLECTIONS, STUDENT_BUDGET } from "@/lib/collections";
 import { formatGHS } from "@/lib/format";
 import JsonLd from "@/components/JsonLd";
 import { BUSINESS, breadcrumbLd, itemListLd, priceRange } from "@/lib/seo";
+import { getDepartment } from "@/lib/departments";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -34,10 +35,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   // Collections open in the order that suits them (biggest savings, cheapest first) until the shopper picks another.
   const sort = COLLECTIONS[slug]?.sort;
   const listParams = sort && !raw.sort ? { ...raw, sort } : raw;
+  const dept = cat.dept ? getDepartment(cat.dept) : undefined;
   return (
     <div>
-      <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: cat.label, path: `/category/${slug}` }]), itemListLd(cat.label, products)]} />
-      <nav className="mb-3 text-xs text-gray-500"><Link href="/" className="hover:underline"><T k="home" /></Link> / <span className="text-gray-800"><CatName slug={cat.slug} label={cat.label} /></span></nav>
+      <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, ...(dept ? [{ name: dept.label, path: `/department/${dept.slug}` }] : []), { name: cat.label, path: `/category/${slug}` }]), itemListLd(cat.label, products)]} />
+      <nav className="mb-3 text-xs text-gray-500"><Link href="/" className="hover:underline"><T k="home" /></Link> / {dept && <><Link href={`/department/${dept.slug}`} className="hover:underline"><T k={`dept.${dept.slug}`} /></Link> / </>}<span className="text-gray-800"><CatName slug={cat.slug} label={cat.label} /></span></nav>
       <h1 className={`${COLLECTIONS[slug] ? "mb-1" : "mb-4"} text-2xl font-bold text-ink`}><CatName slug={cat.slug} label={cat.label} /></h1>
       {COLLECTIONS[slug] && <p className="mb-4 max-w-3xl text-sm text-gray-500"><T k={`colSub.${slug}`} vars={{ budget: formatGHS(STUDENT_BUDGET) }} /></p>}
       <BudgetChips path={`/category/${slug}`} prices={products.map((p) => p.price)} params={raw} />

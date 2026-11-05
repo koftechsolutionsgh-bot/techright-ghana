@@ -2,7 +2,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCatalogue } from "@/lib/db";
-import { createCategory, deleteCategory, listCategories, moveCategory, renameCategory, setCategoryVisible } from "@/lib/categoryStore";
+import { createCategory, deleteCategory, listCategories, moveCategory, renameCategory, setCategoryDept, setCategoryVisible } from "@/lib/categoryStore";
+import { deptOf, getDepartment } from "@/lib/departments";
 import { requireStaff, actorLabel } from "@/lib/admin/session";
 import { audit } from "@/lib/admin/audit";
 
@@ -12,13 +13,13 @@ const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/", 
 
 export async function createCategoryAction(formData: FormData) {
   const staff = await requireStaff("categories.manage");
-  const label = str(formData.get("label")), visible = formData.get("visible") === "on";
-  const c = await createCategory(label, visible);
+  const label = str(formData.get("label")), visible = formData.get("visible") === "on", dept = str(formData.get("dept"));
+  const c = await createCategory(label, visible, dept || undefined);
   if (c === "invalid") back("err", "Give the category a name of at least 2 letters or numbers");
   const made = c as Exclude<typeof c, "invalid">;
-  await audit({ actorId: staff.id, actorName: actorLabel(staff), action: "category.create", targetType: "category", targetId: made.slug, after: { label: made.label, visible: made.visible } });
+  await audit({ actorId: staff.id, actorName: actorLabel(staff), action: "category.create", targetType: "category", targetId: made.slug, after: { label: made.label, visible: made.visible, department: deptOf(made) } });
   refresh();
-  back("ok", `“${made.label}” created. Open a product in Stock to file it under this category.`);
+  back("ok", `“${made.label}” created in ${getDepartment(deptOf(made))!.label}. Open a product in Stock to file it under this category.`);
 }
 
 export async function categoryOpAction(formData: FormData) {
@@ -42,6 +43,20 @@ export async function categoryOpAction(formData: FormData) {
     await setCategoryVisible(slug, visible);
     await audit({ ...who, action: "category.visibility", before: { visible: c.visible }, after: { visible } });
     refresh(); back("ok", visible ? `“${c.label}” now shows in the shop menus` : `“${c.label}” is hidden from the shop menus (its page still works)`);
+  }
+  if (op === "dept") {
+    const want = str(formData.get("dept")) || null;
+    if (want && !getDepartment(want)) back("err", "Choose a department from the list");
+    const before = { chosen: c.dept ?? null, department: deptOf(c) };
+    try {
+      await setCategoryDept(slug, want);
+    } catch (e) {
+      console.error("Saving category department failed:", e);
+      back("err", "Couldn't save the department. If the shop uses Supabase, run supabase/schema.sql again to add the categories.dept column.");
+    }
+    const now = deptOf({ ...c, dept: want });
+    await audit({ ...who, action: "category.department", before, after: { chosen: want, department: now } });
+    refresh(); back("ok", `“${c.label}” is now in ${getDepartment(now)!.label}${want ? "" : " (automatic)"}`);
   }
   if (op === "up" || op === "down") {
     await moveCategory(slug, op);

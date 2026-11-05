@@ -1,46 +1,73 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { useT } from "./I18n";
 import { catName } from "@/lib/categories";
+import { deptName, groupByDept } from "@/lib/departments";
 import { useCategories } from "./CategoriesProvider";
-import type { ArtKind } from "@/lib/types";
+import { Chevron } from "./Icons";
 import ProductArt from "./ProductArt";
 
-const ART: Record<string, [ArtKind, string]> = {
-  laptops: ["laptop", "#9AA5B8"], "gaming-laptops": ["gaming", "#7c3aed"], tablets: ["tablet", "#A06CD5"],
-  monitors: ["monitor", "#4C6FBF"], "keyboards-mice": ["keyboard", "#3B4252"], audio: ["headphones", "#E8742A"],
-  bags: ["backpack", "#1F6F5C"], chargers: ["charger", "#F2C94C"], storage: ["ssd", "#4C6FBF"],
-  docks: ["dock", "#7F8C9B"], refurbished: ["laptop", "#8D99AE"], bulk: ["laptop", "#4A5568"],
-  "hp-laptops": ["laptop", "#9AA5B8"], "lenovo-laptops": ["laptop", "#3B4252"], "dell-laptops": ["laptop", "#4C6FBF"], "open-box-laptops": ["laptop", "#8D99AE"],
-  "microsoft-software": ["giftcard", "#4C6FBF"], antivirus: ["giftcard", "#1F6F5C"], "hp-desktops": ["desktop", "#4C6FBF"], "dell-desktops": ["desktop", "#5A6B7E"],
-  apple: ["desktop", "#7F8C9B"], "hp-aio": ["monitor", "#9AA5B8"], "lenovo-aio": ["monitor", "#3B4252"],
-  "epson-printers": ["printer", "#4C6FBF"], "hp-printers": ["printer", "#5A6B7E"], "hp-toners": ["printer", "#E8742A"], "hp-ink": ["printer", "#F2C94C"],
-  canon: ["printer", "#B8372E"], scanner: ["printer", "#7F8C9B"], projectors: ["monitor", "#2D3436"], "racks-cabinets": ["box", "#5A6B7E"],
-  accessories: ["mouse", "#3B4252"], "dlink-tplink": ["dock", "#4C6FBF"], fortinet: ["dock", "#B8372E"], "face-plates": ["dock", "#7F8C9B"],
-  pendrives: ["ssd", "#E8742A"], "counting-machines": ["box", "#1F6F5C"], "solid-ups": ["charger", "#F2C94C"], "evi-ups": ["charger", "#E8742A"], "apc-ups": ["charger", "#B8372E"],
-  "external-storage": ["ssd", "#4C6FBF"], "internal-ssd": ["ssd", "#5A6B7E"], "laptop-ram": ["ssd", "#1F6F5C"], "desktop-ram": ["ssd", "#7c3aed"], starlink: ["dock", "#2D3436"],
-};
+const tile = "group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center md:w-auto md:min-w-0 md:flex-1";
+const circle = "grid aspect-square w-full max-w-[92px] place-items-center rounded-full p-3 ring-2 transition duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-hover:ring-brand";
 
-/** Story-style horizontal category row; replaces the old sidebar on the home page. */
+/** The name with a small arrow glued to its last word (last character in languages without spaces), so it never wraps alone. */
+function WithChevron({ text, on }: { text: string; on: boolean }) {
+  const cut = text.includes(" ") ? text.lastIndexOf(" ") + 1 : text.length - 1;
+  return (
+    <>
+      {text.slice(0, cut)}
+      <span className="whitespace-nowrap">{text.slice(cut)}<Chevron className={`ml-0.5 inline h-3 w-3 align-[-2px] transition ${on ? "rotate-180" : ""}`} /></span>
+    </>
+  );
+}
+
+/**
+ * Home-page "shop by department" row. Each tile is a department; tapping it opens a panel with just that department's
+ * categories and a link to see everything in it. A department with a single category links straight to it.
+ */
 export default function CategoryRail() {
   const t = useT();
-  const categories = useCategories();
+  const groups = groupByDept(useCategories());
+  const [open, setOpen] = useState<string | null>(null);
+  const current = groups.find((g) => g.dept.slug === open);
   return (
     <section aria-label={t("categories")}>
-      <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:gap-3 md:overflow-visible md:px-0 lg:grid-cols-12">
-        {categories.map((c) => {
-          const art = ART[c.slug];
-          const [kind, color] = art ?? ["laptop", "#9AA5B8"];
-          return (
-            <Link key={c.slug} href={`/category/${c.slug}`} className="group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center md:w-auto">
-              <span className="grid aspect-square w-full place-items-center rounded-full p-3 ring-2 ring-transparent transition duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-hover:ring-brand" style={{ backgroundColor: `${color}2b` }}>
-                {art ? <ProductArt kind={kind} color={color} className="w-full" /> : <span className="text-2xl font-extrabold text-ink/70">{c.label[0]?.toUpperCase()}</span>}
+      <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:gap-3 md:overflow-visible md:px-0">
+        {groups.map(({ dept, cats }) => {
+          const on = dept.slug === open;
+          const face = (
+            <>
+              <span className={`${circle} ${on ? "ring-brand" : "ring-transparent"}`} style={{ backgroundColor: `${dept.color}2b` }}>
+                <ProductArt kind={dept.art} color={dept.color} className="w-full" />
               </span>
-              <span className="text-[11px] font-medium leading-tight text-gray-700 group-hover:text-ink">{catName(c.slug, c.label, t)}</span>
-            </Link>
+              <span className={`text-[11px] font-medium leading-tight group-hover:text-ink ${on ? "text-ink" : "text-gray-700"}`}>
+                {cats.length > 1 ? <WithChevron text={deptName(dept, t)} on={on} /> : deptName(dept, t)}
+              </span>
+            </>
+          );
+          return cats.length === 1 ? (
+            <Link key={dept.slug} href={`/category/${cats[0].slug}`} className={tile}>{face}</Link>
+          ) : (
+            <button key={dept.slug} type="button" onClick={() => setOpen(on ? null : dept.slug)} aria-expanded={on} aria-controls="dept-panel" className={tile}>{face}</button>
           );
         })}
       </div>
+      {current && (
+        <div id="dept-panel" key={current.dept.slug} className="mt-3 rounded-card bg-white p-4 shadow-card motion-safe:animate-drop">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-ink">{deptName(current.dept, t)}</h2>
+            <Link href={`/department/${current.dept.slug}`} className="shrink-0 text-[13px] font-semibold text-brand-dark hover:underline">{t("viewAll")}</Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {current.cats.map((c) => (
+              <Link key={c.slug} href={`/category/${c.slug}`} className="rounded-full bg-page px-3.5 py-2 text-[13px] text-gray-700 ring-1 ring-black/5 transition hover:bg-brand-light hover:text-brand-dark hover:ring-brand">
+                {catName(c.slug, c.label, t)}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

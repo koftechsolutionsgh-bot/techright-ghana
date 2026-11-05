@@ -52,6 +52,18 @@ const en = {
   budgetRange: "{a} – {b}",
   budgetCount: "{n} laptops",
   "cat.all": "All Products",
+  // departments (groups of categories)
+  "dept.laptops": "Laptops",
+  "dept.desktops": "Desktops & All-in-Ones",
+  "dept.monitors": "Monitors & Projectors",
+  "dept.printers": "Printers & Ink",
+  "dept.networking": "Networking",
+  "dept.power": "Power & UPS",
+  "dept.storage": "Storage & Memory",
+  "dept.accessories": "Accessories & Cables",
+  "dept.software": "Software & Security",
+  "dept.office": "Office Machines",
+  "dept.other": "More",
 
   // hero + promos
   heroTag1: "BACK-TO-SCHOOL SALE",

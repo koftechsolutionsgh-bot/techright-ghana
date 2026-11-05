@@ -11,6 +11,7 @@ import ProductPurchase from "@/components/ProductPurchase";
 import ProductCard from "@/components/ProductCard";
 import { T } from "@/components/I18n";
 import CatName from "@/components/CatName";
+import { getDepartment } from "@/lib/departments";
 import BrandLogo from "@/components/BrandLogo";
 import { logoFor } from "@/lib/brands";
 import { findCategory } from "@/lib/categoryStore";
@@ -35,16 +36,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
   const related = await getRelated(p);
   const cat = await findCategory(p.category);
+  const dept = cat?.dept ? getDepartment(cat.dept) : undefined;
   const off = p.oldPrice > p.price ? discountPct(p.price, p.oldPrice) : 0;
 
   return (
     <div className="space-y-4">
       <JsonLd data={[
         productLd(p, cat?.label ?? p.category, { fee: DELIVERY_FEE, freeFrom: FREE_DELIVERY_MIN }),
-        breadcrumbLd([{ name: "Home", path: "/" }, { name: cat?.label ?? p.category, path: `/category/${p.category}` }, { name: p.name, path: `/product/${p.slug}` }]),
+        breadcrumbLd([{ name: "Home", path: "/" }, ...(dept ? [{ name: dept.label, path: `/department/${dept.slug}` }] : []), { name: cat?.label ?? p.category, path: `/category/${p.category}` }, { name: p.name, path: `/product/${p.slug}` }]),
       ]} />
       <nav className="text-xs text-gray-500">
-        <Link href="/" className="hover:underline"><T k="home" /></Link> / <Link href={`/category/${p.category}`} className="hover:underline"><CatName slug={p.category} label={cat?.label ?? p.category} /></Link> / <span className="text-gray-800">{p.name}</span>
+        <Link href="/" className="hover:underline"><T k="home" /></Link> / {dept && <><Link href={`/department/${dept.slug}`} className="hover:underline"><T k={`dept.${dept.slug}`} /></Link> / </>}<Link href={`/category/${p.category}`} className="hover:underline"><CatName slug={p.category} label={cat?.label ?? p.category} /></Link> / <span className="text-gray-800">{p.name}</span>
       </nav>
       <div className="grid gap-6 rounded-card bg-white p-4 shadow-card md:grid-cols-2 md:p-6">
         <ProductGallery product={p} />
