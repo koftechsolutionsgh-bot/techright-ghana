@@ -20,10 +20,12 @@ export function proxy(req: NextRequest) {
   const retryAfter = String(Math.max(60, Math.ceil((Date.parse(REOPEN_AT) - Date.now()) / 1000)));
 
   const { pathname, searchParams } = req.nextUrl;
-  // Staff API and the maintenance page's own "notify me" form stay reachable, and so do the privacy, data-deletion,
-  // refund and terms pages (Facebook and payment providers check them), robots.txt and the sitemap, plus plain
+  // Staff API, Paystack's webhook and return link (payments can finish while the shop is closed), the maintenance
+  // page's own "notify me" form stay reachable, and so do the privacy, data-deletion,
+  // refund and terms pages (Facebook and payment providers check them), robots.txt, the sitemap, llms.txt and the MCP
+  // server card (the MCP server itself answers 503 like the rest of /api), plus plain
   // image/font files those pages show.
-  if (pathname.startsWith("/api/admin") || pathname === "/api/notify-me" || pathname === "/privacy" || pathname === "/data-deletion" || pathname === "/refund-policy" || pathname === "/terms" || pathname === "/robots.txt" || pathname === "/sitemap.xml") return NextResponse.next();
+  if (pathname.startsWith("/api/admin") || pathname.startsWith("/api/paystack/") || pathname === "/api/notify-me" || pathname === "/privacy" || pathname === "/data-deletion" || pathname === "/refund-policy" || pathname === "/terms" || pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/llms.txt" || pathname === "/.well-known/mcp/server-card.json") return NextResponse.next();
   if (!pathname.startsWith("/api/") && /\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?)$/i.test(pathname)) return NextResponse.next();
 
   const key = process.env.ADMIN_KEY;

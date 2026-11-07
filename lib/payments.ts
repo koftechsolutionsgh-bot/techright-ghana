@@ -1,11 +1,10 @@
 import type { OrderInput } from "./types";
 
+/** Every payment method an order can have, including the old demo ones (momo, card) that older orders still show. */
 export type PayMethod = OrderInput["payment"]["method"];
 
 /**
- * The ways customers can pay at checkout, in the order they're shown. Pay on delivery only for now (1 November 2026):
- * add "momo" and/or "card" back here to switch online payment on again. The order API refuses any method not listed.
+ * The methods a customer can choose at checkout. Which ones are switched on is decided on the server
+ * (checkoutMethods() in lib/paystack.ts): Paystack appears once PAYSTACK_SECRET_KEY is set; pay on delivery is always on.
  */
-export const PAYMENT_METHODS: readonly PayMethod[] = ["pod"];
-
-export const paymentEnabled = (m: unknown): m is PayMethod => (PAYMENT_METHODS as readonly unknown[]).includes(m);
+export type CheckoutMethod = "paystack" | "pod";

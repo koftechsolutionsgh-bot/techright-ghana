@@ -48,5 +48,10 @@ export interface OrderInput {
   payment:
     | { method: "momo"; network: "MTN MoMo" | "Telecel Cash" | "AT Money"; number: string }
     | { method: "card"; last4: string; brand: string }
-    | { method: "pod" };
+    | { method: "pod" }
+    /**
+     * Paid online through Paystack (Mobile Money or card on Paystack's own page). The customer only sends the method;
+     * the server fills in the latest Paystack reference, and the channel and a readable label once Paystack confirms.
+     */
+    | { method: "paystack"; reference?: string; channel?: string; detail?: string };
 }

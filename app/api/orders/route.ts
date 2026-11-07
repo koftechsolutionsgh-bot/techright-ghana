@@ -2,11 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { createOrder, OutOfStockError } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import type { OrderInput } from "@/lib/types";
-import { countryOf, toE164 } from "@/lib/phone";
-import { paymentEnabled } from "@/lib/payments";
+import { toE164 } from "@/lib/phone";
+import { checkoutMethods, startPaystackPayment } from "@/lib/paystack";
+import { appOrigin } from "@/lib/appOrigin";
 
-const NETWORKS = ["MTN MoMo", "Telecel Cash", "AT Money"];
+const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
+/**
+ * Places an order. For pay on delivery that's all; for Paystack the order is saved first (stock held, payment pending),
+ * then a Paystack payment page is opened and its address returned as `payUrl`. If Paystack can't be reached the order is
+ * still saved and `payError` tells the checkout to send the customer to the order page, where "Pay now" tries again.
+ */
 export async function POST(req: NextRequest) {
   // Enforced here, not just in the UI: only signed-in customers can place orders.
   const user = await getCurrentUser();
@@ -21,20 +27,26 @@ export async function POST(req: NextRequest) {
   const phone = toE164(customer?.phone ?? "");
   if (!customer?.name?.trim() || !customer?.address?.trim() || !customer?.city?.trim()) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
   if (!phone) return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
-  // Mobile Money (MTN, Telecel, AT) only works with Ghana numbers.
-  const momo = payment?.method === "momo" ? toE164(payment.number ?? "") : null;
-  if (payment?.method === "momo" && (!NETWORKS.includes(payment.network) || !momo || countryOf(momo) !== "GH"))
-    return NextResponse.json({ error: "invalid_momo" }, { status: 400 });
-  if (payment?.method === "card" && !/^\d{4}$/.test(payment.last4 ?? ""))
-    return NextResponse.json({ error: "invalid_card" }, { status: 400 });
-  if (!["momo", "card", "pod"].includes(payment?.method)) return NextResponse.json({ error: "invalid_payment" }, { status: 400 });
-  if (!paymentEnabled(payment.method)) return NextResponse.json({ error: "payment_unavailable" }, { status: 400 });
+  // Only the methods switched on for checkout are accepted (Paystack needs its key on the server).
+  const method = payment?.method;
+  if (method !== "paystack" && method !== "pod") return NextResponse.json({ error: "invalid_payment" }, { status: 400 });
+  if (!checkoutMethods().includes(method)) return NextResponse.json({ error: "payment_unavailable" }, { status: 400 });
 
+  let order;
   try {
-    const order = await createOrder({ items, customer: { ...customer, phone }, payment: payment.method === "momo" ? { ...payment, number: momo! } : payment }, user.id);
-    return NextResponse.json({ id: order.id });
+    order = await createOrder({ items, customer: { ...customer, phone }, payment: { method } }, user.id);
   } catch (e) {
     if (e instanceof OutOfStockError) return NextResponse.json({ error: "out_of_stock", product: e.productName }, { status: 409 });
     return NextResponse.json({ error: "order_failed" }, { status: 400 });
+  }
+  if (method !== "paystack") return NextResponse.json({ id: order.id });
+
+  // Paystack sends its receipt to this address: the one typed at checkout, else the account's.
+  const email = customer.email?.trim() && emailOk(customer.email.trim()) ? customer.email.trim() : user.email;
+  try {
+    return NextResponse.json({ id: order.id, payUrl: await startPaystackPayment(order, email, appOrigin(req)) });
+  } catch (e) {
+    console.error(`Could not open Paystack for order ${order.id}:`, e);
+    return NextResponse.json({ id: order.id, payError: true });
   }
 }

@@ -18,27 +18,37 @@ const ADDRESS = { "@type": "PostalAddress", streetAddress: "Near City Light, Kok
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const hhmm = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
-/** The shop as a local business: name, address, phone, email, opening hours, social profiles. */
-export function storeLd() {
+/** One line on what the shop is, shared by the structured data, llms.txt and the MCP server card. */
+export const SHOP_SUMMARY = "Computer shop near City Light, Kokomlemle, Accra, selling genuine laptops, desktops, monitors, printers and ink, networking gear, UPS and power, storage and memory, software and accessories, with delivery and pay on delivery in Ghana.";
+
+/**
+ * The shop as a local business (ComputerStore is the schema.org kind of LocalBusiness that fits; both types are listed so
+ * readers that only know LocalBusiness still recognise it): name, address, phone, email, opening hours, social profiles.
+ */
+export function storeLd(cardsAccepted = false) {
   const sameAs = Object.values(SOCIALS).filter(Boolean);
+  const telephone = CONTACT.phoneDisplay.replace(/\s/g, "");
   return {
     "@context": "https://schema.org",
-    "@type": "ComputerStore",
+    "@type": ["ComputerStore", "LocalBusiness"],
     "@id": `${SITE_URL}/#store`,
     name: BUSINESS,
     alternateName: BRAND,
+    description: SHOP_SUMMARY,
     slogan: "Technology Done Right",
     url: `${SITE_URL}/`,
     logo: abs("/icon.png"),
     image: abs("/icon.png"),
-    telephone: CONTACT.phoneDisplay.replace(/\s/g, ""),
+    telephone,
     email: CONTACT.email,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone, email: CONTACT.email, areaServed: "GH", url: abs("/contact") },
     address: ADDRESS,
     hasMap: MAPS_URL,
     areaServed: { "@type": "Country", name: "Ghana" },
     currenciesAccepted: "GHS",
-    paymentAccepted: "Cash, Mobile Money, Bank transfer",
+    paymentAccepted: `Cash, Mobile Money, Bank transfer${cardsAccepted ? ", Credit card, Debit card" : ""}`,
     openingHoursSpecification: Object.entries(SCHEDULE).filter(([, h]) => h).map(([d, h]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DAY[+d], opens: hhmm(h![0]), closes: hhmm(h![1]) })),
+    hasOfferCatalog: { "@id": `${SITE_URL}/#catalog` },
     ...(sameAs.length && { sameAs }),
   };
 }
@@ -76,6 +86,69 @@ export function itemListLd(name: string, products: Product[]) {
   };
 }
 
+const availability = (p: Product) => (p.left > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock");
+
+/** A product inside a list: name, picture, brand and, when it has a price, its offer (price in GHS and stock). */
+function productEntryLd(p: Product) {
+  const url = abs(`/product/${p.slug}`);
+  return {
+    "@type": "Product",
+    "@id": `${url}#product`,
+    name: p.name,
+    url,
+    sku: p.id,
+    ...(p.images?.length && { image: abs(p.images[0]) }),
+    ...(p.brand && { brand: { "@type": "Brand", name: p.brand } }),
+    ...(p.price > 0 && { offers: { "@type": "Offer", url, priceCurrency: "GHS", price: p.price.toFixed(2), availability: availability(p), seller: { "@id": `${SITE_URL}/#store` } } }),
+  };
+}
+
+/** A list of products with their prices, e.g. the home page's featured products. */
+export function productListLd(name: string, path: string, products: Product[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    url: abs(path),
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: productEntryLd(p) })),
+  };
+}
+
+export interface CatalogDept { name: string; path: string; products: number; categories: { name: string; path: string; products: number }[] }
+
+/** What the shop sells: one catalogue per department, each listing its categories and how many products they hold. */
+export function catalogLd(departments: CatalogDept[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    "@id": `${SITE_URL}/#catalog`,
+    name: `${BUSINESS} catalogue`,
+    url: `${SITE_URL}/`,
+    numberOfItems: departments.length,
+    itemListElement: departments.map((d) => ({
+      "@type": "OfferCatalog",
+      name: d.name,
+      url: abs(d.path),
+      numberOfItems: d.products,
+      itemListElement: d.categories.map((c) => ({ "@type": "OfferCatalog", name: c.name, url: abs(c.path), numberOfItems: c.products })),
+    })),
+  };
+}
+
+/** A page about the shop itself (the About page). */
+export function aboutPageLd(path: string, name: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${abs(path)}#webpage`,
+    url: abs(path),
+    name,
+    about: { "@id": `${SITE_URL}/#store` },
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+}
+
 /** One product with its price, stock, delivery charge and return terms (from the checkout and the return policy). */
 export function productLd(p: Product, categoryName: string, delivery: { fee: number; freeFrom: number }) {
   const url = abs(`/product/${p.slug}`);
@@ -98,7 +171,7 @@ export function productLd(p: Product, categoryName: string, delivery: { fee: num
         url,
         priceCurrency: "GHS",
         price: p.price.toFixed(2),
-        availability: p.left > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        availability: availability(p),
         seller: { "@id": `${SITE_URL}/#store` },
         shippingDetails: {
           "@type": "OfferShippingDetails",

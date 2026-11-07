@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { LegalSection, InfoGrid, Callout } from "@/components/LegalPage";
+import { PAGE_UPDATED, longDate } from "@/lib/pageDates";
 
 export const metadata: Metadata = { title: "Privacy policy", description: "What TechRight Computers collects when you use techrightghana.com, why, who it is shared with, and your rights under Ghana's Data Protection Act.", alternates: { canonical: "/privacy" } };
 
@@ -19,7 +20,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="31 October 2026"
+      updated={longDate(PAGE_UPDATED.privacy)}
       intro={<>TechRight Computers (&ldquo;TechRight&rdquo;, &ldquo;we&rdquo;) runs techrightghana.com, an online shop for laptops and accessories in Ghana. This page explains what we collect when you use the site, why we collect it, and the choices you have.</>}
       badges={["We don't sell your information", "No advertising or tracking cookies", "Your rights under Ghana's Act 843"]}
       toc={Object.values(S)}

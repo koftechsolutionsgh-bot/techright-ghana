@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ORDER_STEPS, getOrder, updateOrder, type OrderStatus } from "@/lib/db";
 import { requireStaff, actorLabel } from "@/lib/admin/session";
 import { audit } from "@/lib/admin/audit";
+import { confirmPaystackPayment } from "@/lib/paystack";
 
 const back = (id: string, kind: "ok" | "err", msg: string) => redirect(`/admin/orders/${id}?${kind}=${encodeURIComponent(msg)}`);
 const clean = (v: FormDataEntryValue | null, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -36,6 +37,31 @@ export async function markPaidAction(formData: FormData) {
   await audit({ actorId: staff.id, actorName: actorLabel(staff), action: "order.mark_paid", targetType: "order", targetId: id, reason, before: { paymentStatus: "pending" }, after: { paymentStatus: "paid", paymentRef: ref || null } });
   revalidatePath("/admin", "layout");
   back(id, "ok", "Marked as paid");
+}
+
+/** Asks Paystack about the order's latest payment attempt (e.g. a customer says they paid) and records it if paid. */
+export async function checkPaystackAction(formData: FormData) {
+  await requireStaff("orders.markpaid");
+  const id = clean(formData.get("id"));
+  const order = await getOrder(id);
+  if (!order) back(id, "err", "Order not found");
+  const pay = order!.payment;
+  if (pay.method !== "paystack" || !pay.reference) back(id, "err", "This order has no Paystack payment to check");
+  let message = "";
+  try {
+    const r = await confirmPaystackPayment((pay as { reference: string }).reference, "staff");
+    message = r.state === "paid" ? "Paystack confirmed the payment: order marked as paid"
+      : r.state === "already_paid" ? "Already paid"
+      : r.state === "pending" ? `Not paid yet: Paystack says "${r.paystackStatus}". The customer may still be approving it.`
+      : r.state === "mismatch" ? "Paystack shows a payment with a different amount or currency: not marked paid. See the audit log and the Paystack dashboard."
+      : r.state === "failed" ? `Not paid: Paystack says "${r.paystackStatus}". The customer can try again with "Pay now" on their order page.`
+      : "Paystack doesn't know this payment";
+  } catch (e) {
+    console.error("Paystack check failed:", e);
+    back(id, "err", "Couldn't reach Paystack just now. Try again in a minute.");
+  }
+  revalidatePath("/admin", "layout");
+  back(id, message.startsWith("Paystack confirmed") || message === "Already paid" ? "ok" : "err", message);
 }
 
 export async function cancelOrderAction(formData: FormData) {

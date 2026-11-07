@@ -5,6 +5,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Reveal from "@/components/Reveal";
 import { CONTACT } from "@/lib/contactInfo";
 import { whatsappLink } from "@/lib/whatsapp";
+import { PAGE_UPDATED, longDate } from "@/lib/pageDates";
 
 export const metadata: Metadata = { title: "Delete my data", description: "How to have your TechRight account and personal information deleted, including accounts created with Facebook or Google.", alternates: { canonical: "/data-deletion" } };
 
@@ -40,7 +41,7 @@ export default function DataDeletionPage() {
   return (
     <LegalPage
       title="Delete my data"
-      updated="31 October 2026"
+      updated={longDate(PAGE_UPDATED.dataDeletion)}
       intro="You can ask us to delete your TechRight account and the personal information that comes with it at any time. This includes accounts you created by signing in with Facebook or Google."
       badges={["We reply within 2 working days", "Deleted within 30 days"]}
       toc={Object.values(S)}

@@ -12,7 +12,7 @@ export const label = "mb-1.5 block text-[13px] font-medium text-gray-700";
 export const money = (n: number) => `GH₵ ${n.toLocaleString("en-GH", { maximumFractionDigits: 2 })}`;
 export const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
 export const STATUS_LABEL: Record<OrderStatus, string> = { placed: "Placed", confirmed: "Confirmed", packed: "Packed", out_for_delivery: "Out for delivery", delivered: "Delivered", cancelled: "Cancelled" };
-export const METHOD_LABEL = { momo: "Mobile Money", card: "Card", pod: "Pay on delivery" } as const;
+export const METHOD_LABEL = { paystack: "Paystack", pod: "Pay on delivery", momo: "Mobile Money (old demo)", card: "Card (old demo)" } as const;
 
 export function Card({ title, children, className = "", action }: { title?: string; children: React.ReactNode; className?: string; action?: React.ReactNode }) {
   return (

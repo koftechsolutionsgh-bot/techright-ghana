@@ -9,6 +9,7 @@ import { MixBar, RevenueBars, type Day } from "@/components/admin/Charts";
 import CountUp from "@/components/admin/CountUp";
 import LiveClock from "@/components/admin/LiveClock";
 import { AlertIcon, ArrowIcon, BoxIcon, ClockIcon, TrendDownIcon, TrendUpIcon, TruckIcon } from "@/components/admin/Icons";
+import { stillUnpaid } from "@/lib/paystack";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const canOrders = can(staff, "orders.view"), canStock = can(staff, "inventory.view");
 
-  const expired = canOrders ? await expireUnpaidOrders() : [];
+  const expired = canOrders ? await expireUnpaidOrders(stillUnpaid) : [];
   const orders = canOrders ? await listOrders() : [];
 
   // Paid revenue per day (UTC = Ghana time) for the last 7 days.
@@ -34,7 +35,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const today = days[6], yesterday = days[5];
   const delta = yesterday.total > 0 ? ((today.total - yesterday.total) / yesterday.total) * 100 : null;
   const paidToday = orders.filter((o) => o.paidAt?.startsWith(today.date));
-  const byMethod = (m: "momo" | "card" | "pod") => paidToday.filter((o) => o.payment.method === m).reduce((s, o) => s + o.total, 0);
+  const byMethod = (m: keyof typeof METHOD_LABEL) => paidToday.filter((o) => o.payment.method === m).reduce((s, o) => s + o.total, 0);
   const count = (k: keyof typeof VIEWS) => orders.filter(VIEWS[k].test).length;
   const recent = orders.slice(0, 6);
 
@@ -90,9 +91,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             <div className="animate-[fadeUp_.55s_.05s_ease-out_both]"><RevenueBars days={days} /></div>
             <div className="animate-[fadeUp_.55s_.1s_ease-out_both]">
               <MixBar slices={[
-                { key: "momo", label: METHOD_LABEL.momo, total: byMethod("momo"), color: "#2a78d6" },
-                { key: "card", label: METHOD_LABEL.card, total: byMethod("card"), color: "#eb6834" },
+                { key: "paystack", label: METHOD_LABEL.paystack, total: byMethod("paystack"), color: "#2a78d6" },
                 { key: "pod", label: METHOD_LABEL.pod, total: byMethod("pod"), color: "#1baf7a" },
+                // Orders from the old demo checkout only show up if one was paid today.
+                ...(["momo", "card"] as const).filter((m) => byMethod(m) > 0).map((m) => ({ key: m, label: METHOD_LABEL[m], total: byMethod(m), color: "#eb6834" })),
               ]} />
             </div>
           </section>

@@ -11,6 +11,7 @@ const date = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "nume
 function paymentLabel(p: Order["payment"]) {
   if (p.method === "momo") { const n = p.number.replace(/\s/g, ""); return `${p.network} (${n.slice(0, 4)}•••${n.slice(-3)})`; }
   if (p.method === "card") return `${p.brand} card ending ${p.last4}`;
+  if (p.method === "paystack") return `Paystack${p.detail ? `: ${p.detail}` : ""}`;
   return "Pay on delivery";
 }
 
@@ -44,7 +45,7 @@ export function buildReceipt(o: Order): Promise<Buffer> {
     kv("Payment method", paymentLabel(o.payment), left + 270, y);
     y += 40;
     if (o.paymentRef) {
-      kv(o.payment.method === "momo" ? "MoMo transaction ID" : "Payment reference", o.paymentRef, left, y);
+      kv(o.payment.method === "momo" ? "MoMo transaction ID" : o.payment.method === "paystack" ? "Paystack reference" : "Payment reference", o.paymentRef, left, y);
       y += 40;
     }
     kv("Billed to", `${o.customer.name}\n${formatIntl(o.customer.phone)}`, left, y);

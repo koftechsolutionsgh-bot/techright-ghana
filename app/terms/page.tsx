@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { LegalSection, InfoGrid, Callout } from "@/components/LegalPage";
+import { PAGE_UPDATED, longDate } from "@/lib/pageDates";
 
 export const metadata: Metadata = { title: "Terms & Conditions", alternates: { canonical: "/terms" }, description: "The terms that apply to purchases, orders and services from TechRight Computers." };
 
@@ -37,7 +38,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms & Conditions"
-      updated="4 November 2026"
+      updated={longDate(PAGE_UPDATED.terms)}
       eyebrow="💡 Technology Done Right"
       intro="These Terms & Conditions govern purchases, orders and services provided by TechRight Computers. By placing an order, making a payment or engaging our services, you agree to the applicable terms below."
       badges={["Governed by the laws of Ghana", "Quotations valid for 3 calendar days", "Your consumer rights still apply"]}

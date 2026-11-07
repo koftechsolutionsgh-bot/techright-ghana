@@ -20,8 +20,14 @@ import StorefrontMain from "@/components/StorefrontMain";
 import { CategoriesProvider } from "@/components/CategoriesProvider";
 import { getMenuCategories } from "@/lib/categoryStore";
 import JsonLd from "@/components/JsonLd";
+import AgentTools from "@/components/AgentTools";
+import { paystackEnabled } from "@/lib/paystack";
 import { BRAND, storeLd, websiteLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
+
+// Google Search Console ownership check (the "HTML tag" method): Google reads it from the home page's <head>, so it is
+// public by design. Setting GOOGLE_SITE_VERIFICATION on the server replaces it, e.g. after re-verifying with a new code.
+const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION?.trim() || "I0tWNr8vZAXi2Dc9hszzbumpxlKdaELLibgCHeNYVkc";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins" });
 
@@ -36,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: BRAND, locale: "en_GH" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
-  ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
+  verification: { google: GOOGLE_SITE_VERIFICATION },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -46,15 +52,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dirOf(locale)} className={poppins.variable}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <JsonLd data={[storeLd(), websiteLd()]} />
+        <JsonLd data={[storeLd(paystackEnabled()), websiteLd()]} />
         <I18nProvider initial={locale}>
           <AuthProvider>
             <CategoriesProvider categories={categories}>
             <Providers>
               <HideOnAuth><TopStrip /><Header /></HideOnAuth>
               <StorefrontMain>{children}</StorefrontMain>
-              <HideOnAuth><Footer /><MenuDrawer /><CartDrawer /><MobileTabBar /><WhatsAppFloat /></HideOnAuth>
+              <HideOnAuth><Footer online={paystackEnabled()} /><MenuDrawer /><CartDrawer /><MobileTabBar /><WhatsAppFloat /></HideOnAuth>
               {aiEnabled() && <ChatWidget />}
+              <AgentTools />
             </Providers>
             </CategoriesProvider>
           </AuthProvider>

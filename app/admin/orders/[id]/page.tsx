@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/admin/session";
 import { can } from "@/lib/admin/perms";
 import { listAudit } from "@/lib/admin/audit";
 import { Avatar, Card, METHOD_LABEL, Notice, PayPill, STATUS_LABEL, StatusPill, btn, btnDanger, input, label, money, one, when } from "@/components/admin/ui";
-import { cancelOrderAction, markPaidAction, setStatusAction } from "../../order-actions";
+import { cancelOrderAction, checkPaystackAction, markPaidAction, setStatusAction } from "../../order-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -85,8 +85,20 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <p className="mt-2 text-[12px] text-gray-500">Tracking: {o.trackingNumber}</p>
           </Card>
           <Card title="Payment">
-            <p className="text-sm"><b>{METHOD_LABEL[pay.method]}</b>{pay.method === "momo" && <> · {pay.network} · {pay.number}</>}{pay.method === "card" && <> · {pay.brand} ending {pay.last4}</>}</p>
-            <p className="mt-1 text-[13px] text-gray-600">{o.paymentStatus === "paid" ? `Paid ${o.paidAt ? when(o.paidAt) : ""}${o.paymentRef ? ` · Ref ${o.paymentRef}` : ""}` : "Not paid yet"}</p>
+            <p className="text-sm"><b>{METHOD_LABEL[pay.method]}</b>{pay.method === "momo" && <> · {pay.network} · {pay.number}</>}{pay.method === "card" && <> · {pay.brand} ending {pay.last4}</>}{pay.method === "paystack" && pay.detail && <> · {pay.detail}</>}</p>
+            <p className="mt-1 break-all text-[13px] text-gray-600">{o.paymentStatus === "paid" ? `Paid ${o.paidAt ? when(o.paidAt) : ""}${o.paymentRef ? ` · Ref ${o.paymentRef}` : ""}` : "Not paid yet"}</p>
+            {o.testPayment && <p className="mt-2 rounded-lg bg-brand-light px-3 py-1.5 text-[12px] font-medium text-ink">Test payment: no real money was charged.</p>}
+            {pay.method === "paystack" && o.paymentStatus !== "paid" && (
+              <>
+                <p className="mt-2 text-[12px] text-gray-500">{pay.reference ? <>Last Paystack attempt: <span className="font-mono">{pay.reference}</span></> : "The customer hasn't opened Paystack's payment page yet."}</p>
+                {pay.reference && can(staff, "orders.markpaid") && (
+                  <form action={checkPaystackAction} className="mt-3">
+                    <input type="hidden" name="id" value={o.id} />
+                    <button className={btn}>Check with Paystack</button>
+                  </form>
+                )}
+              </>
+            )}
           </Card>
 
           {can(staff, "orders.update") && !closed && (

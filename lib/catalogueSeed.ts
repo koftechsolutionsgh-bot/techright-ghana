@@ -10,6 +10,14 @@ import { DATA_DIR, writeData } from "./dataDir";
  * next to them as *.before-<version>-<time>.bak. Bump the version only when you want to replace the live catalogue again.
  */
 const SHIPPED = path.join(process.cwd(), "data");
+
+/** The date the shipped catalogue was imported, from its version name ("2026-10-18-stock-list" -> "2026-10-18"), or null. */
+export async function catalogueImportDate(): Promise<string | null> {
+  try {
+    const v = String(JSON.parse(await fs.readFile(path.join(SHIPPED, "catalogue-version.json"), "utf8")).version);
+    return /^\d{4}-\d{2}-\d{2}/.exec(v)?.[0] ?? null;
+  } catch { return null; }
+}
 let pending: Promise<void> | null = null;
 export const ensureCatalogueSeed = () => (pending ??= run().catch((e) => { pending = null; console.error("Catalogue seed failed:", e); }));
 

@@ -1,4 +1,8 @@
-/** Payment brand marks shown in the footer. Visa and Mastercard are the vector marks; MoMo is a yellow MTN-style badge. */
+/**
+ * Payment brand marks for the footer and checkout. Visa and Mastercard are the vector marks. The Paystack mark, the
+ * "Secured by paystack" badges and the MTN MoMo tile are Paystack's own artwork, taken from its official WooCommerce
+ * plugin (wordpress.org/plugins/woo-paystack, assets/images) into public/payments.
+ */
 const pill = "grid h-8 w-[52px] place-items-center rounded-md bg-white px-1.5";
 
 export const VisaLogo = () => (
@@ -19,13 +23,36 @@ export const MastercardLogo = () => (
   </span>
 );
 
-/** Recreated MTN-style MoMo badge (yellow with dark-blue lettering), not the official artwork file. */
+/** MTN MoMo tile (from Paystack's Ghana payment badge). */
 export const MoMoLogo = () => (
-  <span className="grid h-8 w-[60px] place-items-center" role="img" aria-label="MTN MoMo" title="MTN MoMo">
-    <svg viewBox="0 0 60 32" className="h-8 w-full" aria-hidden>
-      <rect x="1" y="2" width="58" height="28" rx="14" fill="#FFCB05" />
-      <text x="30" y="18" textAnchor="middle" fontFamily="Poppins, Arial, sans-serif" fontWeight="800" fontSize="14" fill="#004F71">MoMo</text>
-      <text x="30" y="26" textAnchor="middle" fontFamily="Poppins, Arial, sans-serif" fontWeight="600" fontSize="5.5" letterSpacing=".4" fill="#004F71">MOBILE MONEY</text>
-    </svg>
+  <span className={`${pill} !w-[56px] !px-1`} role="img" aria-label="MTN MoMo" title="MTN MoMo">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/payments/mtn-momo.png" alt="" className="h-6 w-auto" />
   </span>
+);
+
+/** A wallet without usable artwork (Paystack's badge still shows the old Vodafone / AirtelTigo names): its name in a pill. */
+const WalletName = ({ name }: { name: string }) => (
+  <span className={`${pill} !w-auto px-2 text-[10px] font-bold leading-none text-ink ring-1 ring-black/10`} title={name}>{name}</span>
+);
+
+/** Every way to pay through Paystack in Ghana, as shown under the checkout's Paystack option. */
+export const PaystackMethods = () => (
+  <span className="flex flex-wrap items-center gap-1.5" aria-label="Visa, Mastercard, MTN MoMo, Telecel Cash, AT Money">
+    <span className="contents [&>span]:ring-1 [&>span]:ring-black/10"><VisaLogo /><MastercardLogo /><MoMoLogo /></span>
+    <WalletName name="Telecel Cash" />
+    <WalletName name="AT Money" />
+  </span>
+);
+
+/** Paystack's mark (the blue bars). */
+export const PaystackMark = ({ className = "h-5 w-5" }: { className?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/payments/paystack-mark.png" alt="Paystack" className={`object-contain ${className}`} />
+);
+
+/** Paystack's official "Secured by paystack" badge: dark text for light backgrounds, or the dark tile for dark ones. */
+export const SecuredByPaystack = ({ dark = false, className = "h-7" }: { dark?: boolean; className?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={dark ? "/payments/secured-by-paystack-dark.png" : "/payments/secured-by-paystack.png"} alt="Secured by Paystack" className={`w-auto ${className}`} />
 );

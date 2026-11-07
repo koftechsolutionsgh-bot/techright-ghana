@@ -10,18 +10,42 @@ import OrderTimeline from "@/components/OrderTimeline";
 import CopyButton from "@/components/CopyButton";
 import ReceiptButton from "@/components/ReceiptButton";
 import StatusBadge from "@/components/StatusBadge";
+import PayNowButton from "@/components/PayNowButton";
+import { paystackEnabled } from "@/lib/paystack";
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+/** Messages after coming back from Paystack (?payment=...), by outcome: translation key and colour. */
+const OUTCOME: Record<string, [string, string]> = {
+  paid: ["payResultPaid", "bg-green-50 text-green-800 ring-green-200"],
+  pending: ["payResultPending", "bg-brand-light text-ink ring-brand/40"],
+  failed: ["payResultFailed", "bg-red-50 text-sale ring-red-200"],
+  cancelled: ["payResultCancelled", "bg-brand-light text-ink ring-brand/40"],
+  retry: ["payStartError", "bg-red-50 text-sale ring-red-200"],
+};
+
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ payment?: string | string[] }> }) {
   const { id } = await params;
+  const outcome = String((await searchParams).payment ?? "");
   const [o, user] = await Promise.all([getOrder(id), getCurrentUser()]);
   if (!user) redirect(`/signin?next=${encodeURIComponent(`/order/${id}`)}`);
   // Orders hold addresses and phone numbers, so only their owner can open them.
   if (!o || o.userId !== user.id) notFound();
   const paid = o.paymentStatus === "paid";
+  const pay = o.payment;
+  // A Paystack order not paid yet can be paid from here (until it is cancelled).
+  const canPay = pay.method === "paystack" && !paid && o.status !== "cancelled" && paystackEnabled();
+  // Once paid, only the good news is worth showing; before that, whatever happened on Paystack.
+  const notice = paid ? (outcome === "paid" ? OUTCOME.paid : undefined) : pay.method === "paystack" && outcome !== "paid" ? OUTCOME[outcome] : undefined;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <Link href="/account/orders" className="text-sm font-semibold text-brand-dark hover:underline"><T k="backToDashboard" /></Link>
+      {notice && <p role="status" className={`rounded-card px-4 py-3 text-sm font-medium ring-1 ${notice[1]}`}><T k={notice[0]} /></p>}
+      {canPay && (
+        <div className="flex flex-col gap-3 rounded-card bg-white p-5 shadow-card ring-2 ring-brand sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-gray-700"><T k="payAwaiting" vars={{ v: formatGHS(o.total) }} /></p>
+          <PayNowButton orderId={o.id} amount={formatGHS(o.total)} />
+        </div>
+      )}
 
       <div className="rounded-card bg-ink p-6 text-white shadow-card">
         <div className="text-3xl">🎉</div>
@@ -53,13 +77,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <h2 className="font-bold text-ink"><T k="payStatusLabel" /></h2>
           <p className="mt-2 text-sm">
             <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${paid ? "bg-green-100 text-green-700" : "bg-brand-light text-brand-dark"}`}>
-              <T k={paid ? "payPaid" : o.payment.method === "pod" ? "payOnDelivery" : "payPending"} />
+              <T k={paid ? "payPaid" : pay.method === "pod" ? "payOnDelivery" : "payPending"} />
             </span>
             <span className="ms-2 text-gray-500">
-              {o.payment.method === "momo" ? o.payment.network : o.payment.method === "card" ? `${o.payment.brand} •••• ${o.payment.last4}` : <T k="payOnDelivery" />}
+              {pay.method === "momo" ? pay.network : pay.method === "card" ? `${pay.brand} •••• ${pay.last4}` : pay.method === "paystack" ? (pay.detail ? `Paystack · ${pay.detail}` : "Paystack") : <T k="payOnDelivery" />}
             </span>
           </p>
-          {o.paymentRef && <p className="mt-2 text-[13px] text-gray-600"><T k={o.payment.method === "momo" ? "momoTxnId" : "paymentRefLabel"} />: <b className="font-mono text-ink">{o.paymentRef}</b></p>}
+          {o.paymentRef && <p className="mt-2 text-[13px] text-gray-600"><T k={pay.method === "momo" ? "momoTxnId" : "paymentRefLabel"} />: <b className="break-all font-mono text-ink">{o.paymentRef}</b></p>}
           {o.testPayment && <p className="mt-2 rounded-lg bg-brand-light px-3 py-2 text-[12px] text-ink"><T k="testPayNote" /></p>}
           <div className="mt-4"><ReceiptButton order={o} /></div>
         </div>

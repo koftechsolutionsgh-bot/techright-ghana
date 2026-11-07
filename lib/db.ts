@@ -240,10 +240,10 @@ export async function createOrder(input: OrderInput, userId: string): Promise<Or
   const delivery = subtotal >= FREE_DELIVERY_MIN ? 0 : DELIVERY_FEE;
   const orders = sb ? null : await readOrders();
   const now = new Date().toISOString();
-  // There is no payment gateway yet. Outside production, MoMo/card orders are marked paid as a clearly
-  // labelled test payment so receipts can be tried; in production they stay "pending" until a gateway
-  // (or the admin API) confirms payment. Pay-on-delivery orders are paid when delivered.
-  const testPaid = process.env.NODE_ENV !== "production" && input.payment.method !== "pod";
+  // The old demo MoMo/card methods had no gateway: outside production they were marked paid as a clearly labelled
+  // test payment so receipts could be tried. Paystack orders stay "pending" until Paystack confirms the payment
+  // (lib/paystack.ts), and pay-on-delivery orders are paid when delivered.
+  const testPaid = process.env.NODE_ENV !== "production" && (input.payment.method === "momo" || input.payment.method === "card");
   const id = `TRG-${Date.now().toString(36).toUpperCase()}`;
   // Take the stock first (all or nothing). If anything is short, no order is created.
   await reserveStock(lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty })), source, id);
@@ -272,7 +272,7 @@ export async function createOrder(input: OrderInput, userId: string): Promise<Or
   }
   await pushOrderToWc({
     id: order.id, trackingNumber: order.trackingNumber, paid: order.paymentStatus === "paid",
-    paymentLabel: input.payment.method === "momo" ? input.payment.network : input.payment.method === "card" ? "Card" : "Pay on delivery",
+    paymentLabel: input.payment.method === "momo" ? input.payment.network : input.payment.method === "card" ? "Card" : input.payment.method === "paystack" ? "Paystack (Mobile Money or card)" : "Pay on delivery",
     lines: lines.map((l) => ({ id: l.id, qty: l.qty })), customer: input.customer,
   });
   await notify(userId, "order_placed", { id: order.id, tracking: order.trackingNumber }, order.id);
@@ -299,8 +299,14 @@ export async function getOrderByTracking(code: string) {
   return (await readOrders()).find((o) => o.trackingNumber === c || o.id === c) ?? null;
 }
 
-/** Used by the admin API (and later a payment webhook) to move an order forward. */
-export async function updateOrder(id: string, change: { status?: OrderStatus; paymentStatus?: PaymentStatus; paymentRef?: string; note?: string; by?: string }) {
+/**
+ * Moves an order forward: used by the admin, the staff API and Paystack (lib/paystack.ts). `paymentInfo` adds the
+ * Paystack reference / channel / label to a Paystack order; `testPayment` marks a payment made with Paystack test keys.
+ */
+export async function updateOrder(id: string, change: {
+  status?: OrderStatus; paymentStatus?: PaymentStatus; paymentRef?: string; note?: string; by?: string;
+  paymentInfo?: { reference?: string; channel?: string; detail?: string }; testPayment?: boolean;
+}) {
   const orders = sb ? null : await readOrders();
   const o = sb ? await getOrder(id) : orders!.find((x) => x.id === id);
   if (!o) return null;
@@ -315,6 +321,8 @@ export async function updateOrder(id: string, change: { status?: OrderStatus; pa
   if (change.paymentStatus === "paid" && o.paymentStatus !== "paid") { o.paymentStatus = "paid"; o.paidAt = now; delete o.testPayment; }
   // A real transaction ID replaces any test one.
   if (change.paymentRef && o.paymentStatus === "paid") { o.paymentRef = change.paymentRef; delete o.testPayment; }
+  if (change.paymentInfo && o.payment.method === "paystack") o.payment = { ...o.payment, ...change.paymentInfo };
+  if (change.testPayment && o.paymentStatus === "paid") o.testPayment = true;
   if (sb) ok(await sb.from("orders").update(orderToRow(o)).eq("id", o.id).select("id"));
   else await writeOrders(orders!);
   // A cancelled order gives its stock back.
@@ -337,12 +345,18 @@ export async function listOrders(limit = 1000): Promise<Order[]> {
 export { OutOfStockError };
 
 /**
- * Cancels MoMo/card orders that are still unpaid after `hours` and gives their stock back, so unpaid carts can't
- * hold flash-sale stock forever. Pay-on-delivery orders are never expired. Returns the order ids it cancelled.
+ * Cancels online-payment orders that are still unpaid after `hours` and gives their stock back, so unpaid carts can't
+ * hold flash-sale stock forever. Pay-on-delivery orders are never expired. `stillUnpaid` gets the last word on each
+ * order (lib/paystack.ts asks Paystack first, so a payment approved late is kept). Returns the ids it cancelled.
  */
-export async function expireUnpaidOrders(hours = Number(process.env.UNPAID_EXPIRY_HOURS ?? 24)) {
+export async function expireUnpaidOrders(stillUnpaid: (o: Order) => Promise<boolean> = async () => true, hours = Number(process.env.UNPAID_EXPIRY_HOURS ?? 24)) {
   const cutoff = Date.now() - hours * 3600_000;
   const stale = (await listOrders()).filter((o) => o.paymentStatus === "pending" && o.payment.method !== "pod" && o.status === "placed" && new Date(o.createdAt).getTime() < cutoff);
-  for (const o of stale) await updateOrder(o.id, { status: "cancelled", note: `Expired: unpaid after ${hours} hours`, by: "system" });
-  return stale.map((o) => o.id);
+  const cancelled: string[] = [];
+  for (const o of stale) {
+    if (!(await stillUnpaid(o))) continue;
+    await updateOrder(o.id, { status: "cancelled", note: `Expired: unpaid after ${hours} hours`, by: "system" });
+    cancelled.push(o.id);
+  }
+  return cancelled;
 }

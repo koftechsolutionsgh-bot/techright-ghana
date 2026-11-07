@@ -12,20 +12,25 @@ import { useT } from "@/components/I18n";
 import { useAuth } from "@/components/Auth";
 import PhoneInput from "@/components/PhoneInput";
 import { isValidPhone } from "@/lib/phone";
-import { PAYMENT_METHODS, paymentEnabled, type PayMethod as Method } from "@/lib/payments";
+import type { CheckoutMethod as Method } from "@/lib/payments";
+import { PaystackMark, PaystackMethods, SecuredByPaystack } from "@/components/PaymentLogos";
 
-const NETWORKS = ["MTN MoMo", "Telecel Cash", "AT Money"] as const;
 const FREE_MIN = 1000, FEE = 30;
+/** Each checkout choice: its title and the line under it (translation keys). */
+const CHOICES: Record<Method, [string, string]> = { paystack: ["payPaystack", "payPaystackSub"], pod: ["payPod", "payPodSub"] };
 const field = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand";
 
-export default function CheckoutClient() {
+/**
+ * `methods` comes from the server: Paystack is listed only when its key is set there. With Paystack the order is saved,
+ * then the customer is sent to Paystack's secure page to pay with Mobile Money or a card (no card details on this site).
+ */
+export default function CheckoutClient({ methods, testMode = false }: { methods: Method[]; testMode?: boolean }) {
   const { items, total, clear } = useStore();
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
-  const [method, setMethod] = useState<Method>(PAYMENT_METHODS[0]);
-  const [network, setNetwork] = useState<(typeof NETWORKS)[number]>("MTN MoMo");
-  const [f, setF] = useState({ name: "", phone: "", email: "", address: "", city: "Accra", momo: "", card: "", exp: "", cvv: "" });
+  const [method, setMethod] = useState<Method>(methods[0] ?? "pod");
+  const [f, setF] = useState({ name: "", phone: "", email: "", address: "", city: "Accra" });
   const [error, setError] = useState("");
   const [tried, setTried] = useState(false);
   // Prefill delivery details from the signed-in account (only fills empty fields).
@@ -33,6 +38,8 @@ export default function CheckoutClient() {
     if (user) setF((p) => ({ ...p, name: p.name || user.name, phone: p.phone || user.phone, email: p.email || user.email }));
   }, [user]);
   const [busy, setBusy] = useState(false);
+  // Set once the order is saved, so emptying the cart doesn't flash "your cart is empty" while we move on.
+  const [leaving, setLeaving] = useState<"" | "paystack" | "order">("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const delivery = total >= FREE_MIN || total === 0 ? 0 : FEE;
@@ -42,16 +49,7 @@ export default function CheckoutClient() {
     setError("");
     setTried(true);
     if (!isValidPhone(f.phone)) return setError(t("errPhone"));
-    if (method === "momo" && !isValidPhone(f.momo)) return setError(t("errPhone"));
-    const digits = f.card.replace(/\s/g, "");
-    if (method === "card" && (!/^\d{13,19}$/.test(digits) || !/^\d{2}\/\d{2}$/.test(f.exp) || !/^\d{3,4}$/.test(f.cvv))) {
-      return setError(t("errCard"));
-    }
-    // Full card details never leave the browser; only the last 4 digits and brand are sent.
-    const payment: OrderInput["payment"] =
-      method === "momo" ? { method, network, number: f.momo }
-      : method === "card" ? { method, last4: digits.slice(-4), brand: digits.startsWith("4") ? "Visa" : "Mastercard" }
-      : { method };
+    const payment: OrderInput["payment"] = { method };
     setBusy(true);
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -59,17 +57,23 @@ export default function CheckoutClient() {
       body: JSON.stringify({ items: items.map((i) => ({ id: i.id, qty: i.qty })), customer: { name: f.name, phone: f.phone, email: f.email, address: f.address, city: f.city }, payment } satisfies OrderInput),
     }).catch(() => null);
     const data = await res?.json().catch(() => null);
-    setBusy(false);
-    if (res?.status === 401) return router.replace("/signin?next=/checkout&reason=checkout");
+    if (res?.status === 401) { setBusy(false); return router.replace("/signin?next=/checkout&reason=checkout"); }
     if (!res?.ok) {
-      const known: Record<string, string> = { invalid_phone: "errPhone", invalid_momo: "errPhone", invalid_details: "errInvalid", empty_cart: "cartEmpty", invalid_card: "errCard" };
+      setBusy(false);
+      const known: Record<string, string> = { invalid_phone: "errPhone", invalid_details: "errInvalid", empty_cart: "cartEmpty" };
       if (data?.error === "out_of_stock") return setError(t("errOutOfStock", { product: String(data.product ?? "") }));
       return setError(t(known[data?.error] ?? "errGeneric"));
     }
+    // The order is saved either way, so the cart can go.
+    setLeaving(data.payUrl ? "paystack" : "order");
     clear();
-    router.push(`/order/${data.id}`);
+    // Paystack: off to its secure payment page.
+    if (data.payUrl) { window.location.assign(data.payUrl); return; }
+    router.push(`/order/${data.id}${data.payError ? "?payment=retry" : ""}`);
   }
 
+  if (leaving)
+    return <div role="status" className="rounded-card bg-white p-10 text-center shadow-card"><p className="font-semibold text-ink">{t(leaving === "paystack" ? "payOpening" : "placing")}</p></div>;
   if (items.length === 0)
     return <div className="rounded-card bg-white p-10 text-center shadow-card"><p className="text-gray-600">{t("cartEmpty")}</p><Link href="/" className="mt-3 inline-block font-semibold text-brand-dark">{t("continueShopping")}</Link></div>;
 
@@ -90,31 +94,25 @@ export default function CheckoutClient() {
         <section className="rounded-card bg-white p-4 shadow-card md:p-6">
           <h2 className="mb-3 text-lg font-bold text-navy">{t("paymentMethod")}</h2>
           <div className="space-y-2">
-            {([["momo", "payMomo", "payMomoSub"], ["card", "payCard", "payCardSub"], ["pod", "payPod", "payPodSub"]] as const).filter(([v]) => paymentEnabled(v)).map(([v, title, sub]) => (
+            {methods.map((v) => [v, ...CHOICES[v]] as const).map(([v, title, sub]) => (
               <label key={v} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${method === v ? "border-brand bg-brand-light/50" : "border-gray-200"}`}>
                 <input type="radio" name="method" checked={method === v} onChange={() => setMethod(v)} className="mt-1 accent-[#FFC107]" />
-                <span><span className="block text-sm font-semibold text-ink">{t(title)}</span><span className="text-xs text-gray-500">{t(sub)}</span></span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-ink">{t(title)}</span>{v === "paystack" && <PaystackMark />}</span>
+                  <span className="block text-xs text-gray-500">{t(sub)}</span>
+                  {v === "paystack" && <span className="mt-2 block"><PaystackMethods /></span>}
+                </span>
               </label>
             ))}
           </div>
 
-          {method === "momo" && (
-            <div className="mt-4 space-y-3">
-              <div className="grid grid-cols-3 gap-2">
-                {NETWORKS.map((n) => (
-                  <button type="button" key={n} onClick={() => setNetwork(n)} className={`rounded-lg border px-2 py-2 text-xs font-semibold ${network === n ? "border-brand bg-brand text-ink" : "border-gray-200 text-gray-700"}`}>{n}</button>
-                ))}
+          {method === "paystack" && (
+            <div className="mt-4 space-y-2">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <p className="flex min-w-0 flex-1 items-start gap-2 text-xs text-gray-500"><span aria-hidden>🔒</span><span>{t("paystackNote")}</span></p>
+                <SecuredByPaystack className="h-7" />
               </div>
-              <PhoneInput lockCountry="GH" value={f.momo} onChange={(v) => setF((x) => ({ ...x, momo: v }))} invalid={tried && !isValidPhone(f.momo)} />
-              <p className="text-xs text-gray-500">{t("numberPh", { n: network })}</p>
-              <p className="text-xs text-gray-500">{t("momoNote")}</p>
-            </div>
-          )}
-          {method === "card" && (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <input required inputMode="numeric" autoComplete="cc-number" placeholder={t("cardNumber")} value={f.card} onChange={set("card")} className={`${field} sm:col-span-2`} />
-              <input required autoComplete="cc-exp" placeholder="MM/YY" value={f.exp} onChange={set("exp")} className={field} />
-              <input required inputMode="numeric" autoComplete="cc-csc" placeholder="CVV" value={f.cvv} onChange={set("cvv")} className={field} />
+              {testMode && <p className="rounded-lg bg-brand-light px-3 py-2 text-xs font-medium text-ink">{t("payTestMode")}</p>}
             </div>
           )}
           {method === "pod" && <p className="mt-4 text-xs text-gray-500">{t("podNote")}</p>}
@@ -137,10 +135,9 @@ export default function CheckoutClient() {
         <div className="flex justify-between border-t pt-3 text-lg font-bold text-navy"><span>{t("total")}</span><span>{formatGHS(total + delivery)}</span></div>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-xs text-sale">{error}</p>}
         <button disabled={busy} className="w-full rounded-lg bg-brand py-3 font-semibold text-ink hover:bg-brand-dark disabled:opacity-60">
-          {busy ? t("placing") : method === "pod" ? t("placeOrder") : t("payAmount", { v: formatGHS(total + delivery) })}
+          {busy ? t(method === "paystack" ? "payOpening" : "placing") : method === "pod" ? t("placeOrder") : t("payAmount", { v: formatGHS(total + delivery) })}
         </button>
         <a href={whatsappLink(cartMessage(items, f))} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] py-3 font-semibold text-white hover:brightness-95"><WhatsAppIcon /> {t("whatsappInstead")}</a>
-        {PAYMENT_METHODS.some((m) => m !== "pod") && <p className="text-center text-[11px] text-gray-400">{t("demoNote")}</p>}
       </aside>
     </form>
   );

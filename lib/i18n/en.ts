@@ -64,6 +64,9 @@ const en = {
   "dept.software": "Software & Security",
   "dept.office": "Office Machines",
   "dept.other": "More",
+  // home page heading and footer link
+  homeTitle: "TechRight Computers: laptops, desktops, printers and computer accessories in Accra, Ghana",
+  aboutTitle: "About us",
 
   // hero + promos
   heroTag1: "BACK-TO-SCHOOL SALE",
@@ -204,6 +207,18 @@ const en = {
   placing: "Placing order…",
   placeOrder: "Place order",
   payAmount: "Pay {v}",
+  // Paystack (online payment)
+  payPaystack: "Pay now: Mobile Money or card",
+  payPaystackSub: "MTN MoMo, Telecel Cash, AT Money, Visa or Mastercard, through Paystack",
+  paystackNote: "You'll pay on Paystack's secure page, then come straight back here. TechRight never sees your card details or PIN.",
+  payTestMode: "Test mode: no real money is charged.",
+  payOpening: "Opening Paystack…",
+  payStartError: "We couldn't open the payment page. Your order is saved: please try again in a moment.",
+  payResultPaid: "Payment received. Thank you!",
+  payResultPending: "Your payment isn't confirmed yet. If you approved it on your phone, refresh this page in a minute.",
+  payResultFailed: "The payment didn't go through. You can try again below, or contact us.",
+  payResultCancelled: "You cancelled the payment. Your order is saved: pay below when you're ready.",
+  payAwaiting: "Your order is saved. Pay {v} now to confirm it.",
   whatsappInstead: "Order via WhatsApp instead",
   demoNote: "Demo checkout: no real payment is taken yet.",
   errCard: "Please check your card number, expiry (MM/YY) and CVV.",

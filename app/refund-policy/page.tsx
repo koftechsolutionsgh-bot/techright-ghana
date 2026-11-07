@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { LegalSection, InfoGrid, Callout, Steps, MarkList } from "@/components/LegalPage";
+import { PAGE_UPDATED, longDate } from "@/lib/pageDates";
 
 export const metadata: Metadata = { title: "Return & refund policy", alternates: { canonical: "/refund-policy" }, description: "Returns, exchanges and refunds at TechRight Computers: change-of-mind returns within 2 calendar days, faulty products, warranty, refunds and how to return an item." };
 
@@ -20,7 +21,7 @@ export default function RefundPolicyPage() {
   return (
     <LegalPage
       title="Refund policy"
-      updated="1 November 2026"
+      updated={longDate(PAGE_UPDATED.refund)}
       eyebrow="🤝 Returns, exchanges & refunds"
       intro="At TechRight Computers, we aim to provide quality products and reliable service. To protect both our customers and our business, the following terms apply to returns, exchanges and refunds."
       badges={["2 calendar days for change-of-mind returns", "Defects remedied under the product's warranty", "Your consumer rights under Ghana's laws still apply"]}

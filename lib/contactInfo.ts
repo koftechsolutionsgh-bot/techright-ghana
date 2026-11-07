@@ -30,3 +30,20 @@ export const SOCIALS = {
   instagram: "https://www.instagram.com/techrightcomputers",
   tiktok: "",
 };
+
+const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const span = (h: [number, number] | null) => (h ? `${String(h[0]).padStart(2, "0")}:00–${String(h[1]).padStart(2, "0")}:00` : "closed");
+
+/** Opening hours from SCHEDULE as short lines, Monday first, days with the same hours joined: ["Mon–Fri 08:00–18:00", ...]. */
+export function openingHoursLines(): string[] {
+  const week = [1, 2, 3, 4, 5, 6, 0];
+  const out: string[] = [];
+  for (let i = 0; i < week.length; ) {
+    let j = i;
+    while (j + 1 < week.length && span(SCHEDULE[week[j + 1]]) === span(SCHEDULE[week[i]])) j++;
+    const days = i === j ? DAY_SHORT[week[i]] : `${DAY_SHORT[week[i]]}–${DAY_SHORT[week[j]]}`;
+    out.push(`${days} ${span(SCHEDULE[week[i]])}`);
+    i = j + 1;
+  }
+  return out;
+}

@@ -57,11 +57,15 @@ function summary(p: Product, catLabel: string) {
   return { name: shortName(p), slug: p.slug, link: `/product/${p.slug}`, brand: p.brand || undefined, category: catLabel, price: p.price > 0 ? formatGHS(p.price) : "ask for price", availability: availability(p) };
 }
 
-export async function searchProducts(query: string) {
+/**
+ * Catalogue products matching a shopper's words, best match first (also used by the MCP and in-browser agent tools).
+ * `usable` is false when the query had no keywords left after dropping filler words.
+ */
+export async function matchProducts(query: string): Promise<{ usable: boolean; ranked: Product[]; label: Map<string, string> }> {
   const [all, cats] = await Promise.all([getAllProducts(), listCategories()]);
   const label = new Map(cats.map((c) => [c.slug, c.label]));
   const tokens = [...new Set(query.toLowerCase().replace(/[^a-z0-9.\-\s]/g, " ").split(/\s+/).map(stem).filter((t) => t.length >= 2 && !STOP.has(t)))];
-  if (!tokens.length) return { results: [], note: "No usable keywords in the query." };
+  if (!tokens.length) return { usable: false, ranked: [], label };
   const scored = all.map((p) => {
     const name = p.name.toLowerCase(), hay = `${name} ${p.brand} ${label.get(p.category) ?? p.category} ${p.tags.join(" ")} ${Object.values(p.specs).join(" ")}`.toLowerCase();
     let score = 0;
@@ -74,8 +78,14 @@ export async function searchProducts(query: string) {
     }
     return { p, score: score + (p.images?.length ? 0.2 : 0) };
   }).filter((x) => x.score >= Math.max(1, tokens.length * 0.8)).sort((a, b) => b.score - a.score);
-  const results = scored.slice(0, 6).map(({ p }) => summary(p, label.get(p.category) ?? p.category));
-  return { results, total_matches: scored.length, note: results.length ? undefined : "Nothing matched. Try other words, or offer to pass the request to the team." };
+  return { usable: true, ranked: scored.map((x) => x.p), label };
+}
+
+export async function searchProducts(query: string) {
+  const { usable, ranked, label } = await matchProducts(query);
+  if (!usable) return { results: [], note: "No usable keywords in the query." };
+  const results = ranked.slice(0, 6).map((p) => summary(p, label.get(p.category) ?? p.category));
+  return { results, total_matches: ranked.length, note: results.length ? undefined : "Nothing matched. Try other words, or offer to pass the request to the team." };
 }
 
 export async function getProduct(slug: string) {
