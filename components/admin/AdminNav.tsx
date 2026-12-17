@@ -10,7 +10,7 @@ export interface NavItem { href: string; label: string; icon: keyof typeof ICONS
 /** Sidebar on wide screens, app-style bottom tab bar on phones. */
 export default function AdminNav({ items, variant }: { items: NavItem[]; variant: "side" | "tabs" }) {
   const path = usePathname();
-  const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
+  const active = (href: string) => (href === "/suntech" ? path === "/suntech" : path.startsWith(href));
   if (variant === "tabs") return <Tabs items={items} active={active} path={path} />;
   return (
     <nav aria-label="Admin" className="flex flex-col gap-1">
@@ -29,7 +29,7 @@ export default function AdminNav({ items, variant }: { items: NavItem[]; variant
 
 /** "Messages (3)" -> label "Messages" with a badge of 3. */
 const split = (label: string) => { const m = label.match(/^(.*?)\s*\((\d+)\)$/); return m ? { text: m[1], n: m[2] } : { text: label, n: "" }; };
-const MAIN = ["/admin", "/admin/orders", "/admin/inventory", "/admin/messages"];
+const MAIN = ["/suntech", "/suntech/orders", "/suntech/inventory", "/suntech/messages"];
 
 /** Phone tab bar: four main tabs and a "More" sheet for the rest, so every label fits the screen. */
 function Tabs({ items, active, path }: { items: NavItem[]; active: (href: string) => boolean; path: string }) {

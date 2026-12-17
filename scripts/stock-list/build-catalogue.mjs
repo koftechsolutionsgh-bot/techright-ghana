@@ -5,7 +5,7 @@
 //
 // Writes data/categories.json, data/products.json (the copy that ships with the code) and data/products-live.json
 // (the copy the running site edits). The old files are copied to data/backup-<timestamp>/ first.
-// The PDF has no prices or stock counts, so every product gets price 0 and stock 0 until staff fill them in at /admin/inventory.
+// The PDF has no prices or stock counts, so every product gets price 0 and stock 0 until staff fill them in at /suntech/inventory.
 import { readFile, writeFile, mkdir, copyFile, access, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

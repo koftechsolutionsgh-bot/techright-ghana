@@ -180,7 +180,7 @@ export default function ChatWidget() {
   }
 
   // No floating bubble in the admin area or the customer dashboard (the dashboard has its own assistant card and Support chat).
-  if (path.startsWith("/admin") || path.startsWith("/account")) return null;
+  if (path.startsWith("/suntech") || path.startsWith("/account")) return null;
   const view: Msg[] = signedIn ? thread.map((m) => ({ role: m.dir === "out" ? "user" : "assistant", text: m.text ?? "", by: m.by, needsHuman: m.needsHuman, at: m.createdAt })) : msgs;
   const chips = onAuth ? (["chatSA", "chatSB", "chatS3"] as const) : (["chatS1", "chatS2", "chatS3"] as const);
   const firstName = user?.name?.trim().split(/\s+/)[0];

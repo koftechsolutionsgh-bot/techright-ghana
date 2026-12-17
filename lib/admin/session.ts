@@ -14,10 +14,15 @@ import { can, type Perm } from "./perms";
  */
 export const STAFF_COOKIE = "trg-staff";
 const HOURS = 8;
+/**
+ * Part of every session's signature. Changing it signs every staff member out at once (their cookies stop verifying).
+ * Changed on 2026-12-04 when the admin moved from /admin to /suntech, so everyone signed in at the old address was logged out.
+ */
+const SESSION_GENERATION = "2026-12-04-suntech";
 
 const b64 = (s: string) => Buffer.from(s).toString("base64url");
 async function sign(payload: string) {
-  return createHmac("sha256", `staff:${await getSecret()}`).update(payload).digest("base64url");
+  return createHmac("sha256", `staff:${SESSION_GENERATION}:${await getSecret()}`).update(payload).digest("base64url");
 }
 
 export async function startStaffSession(staffId: string, mfa: boolean) {
@@ -55,9 +60,9 @@ export async function currentStaff(): Promise<{ staff: StaffMember; mfa: boolean
  */
 export async function requireStaff(perm?: Perm): Promise<StaffMember> {
   const s = await currentStaff();
-  if (!s) redirect("/admin/login");
-  if (!s.mfa || !s.staff.totpEnabled) redirect("/admin/2fa");
-  if (perm && !can(s.staff, perm)) redirect("/admin?err=noaccess"); // also stops any server action
+  if (!s) redirect("/suntech/login");
+  if (!s.mfa || !s.staff.totpEnabled) redirect("/suntech/2fa");
+  if (perm && !can(s.staff, perm)) redirect("/suntech?err=noaccess"); // also stops any server action
   return s.staff;
 }
 
