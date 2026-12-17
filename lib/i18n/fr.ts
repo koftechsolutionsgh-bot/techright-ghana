@@ -459,5 +459,24 @@ const fr: Dict = {
   chatStart: "Envoyez-nous un message",
   chatStartSub: "Notre assistant IA répond tout de suite, et notre équipe peut prendre le relais",
   chatTyping: "écrit…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "Idées cadeaux",
+  "colSub.gifts": "Ordinateurs portables, casques, disques et autres produits tech qu'on aime recevoir, du moins cher au plus cher.",
+  festEyebrow: "Meilleurs vœux · Afehyia pa !",
+  festTitleXmas: "Des cadeaux de Noël vraiment utiles",
+  festTitleNY: "Nouvelle année, nouvelle tech",
+  festSub: "Ordinateurs portables, casques, disques et plus, à partir de {price}.",
+  festSubNoPrice: "Ordinateurs portables, casques, disques et plus.",
+  festCta: "Voir les idées cadeaux",
+  festCtaNY: "Trouvez votre nouvelle tech",
+  festDaysXmas: "Noël dans {n} jours",
+  festXmasEve: "C'est le réveillon de Noël",
+  festMerry: "Joyeux Noël !",
+  festDaysNY: "{year} dans {n} jours",
+  festNYEve: "C'est la Saint-Sylvestre",
+  festHappyNY: "Bonne année {year} !",
+  festTicker: "Joyeux Noël et bonne année",
+  festTickerS: "de toute l'équipe TechRight",
 };
 export default fr;

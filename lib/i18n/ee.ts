@@ -460,5 +460,24 @@ const ee: Dict = {
   chatStart: "Ŋlɔ gbedasi ɖo ɖe mí",
   chatStartSub: "Míaƒe AI kpeɖeŋutɔ ɖoa eŋu enumake, eye míaƒe ƒuƒoƒoa ate ŋu akpe ɖe eŋu",
   chatTyping: "le nu ŋlɔm…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "Nunanawo",
+  "colSub.gifts": "Laptop, headset, drive kple mɔ̃ bubu siwo amewo lɔ̃na be yewoaxɔ, esi asi le bɔbɔe wu gbã.",
+  festEyebrow: "Azãɖuɖu nyuie · Afehyia pa!",
+  festTitleXmas: "Blunya nunana siwo woazã vavã",
+  festTitleNY: "Ƒe yeye, mɔ̃ yeyewo",
+  festSub: "Laptop, headset, drive kple bubuwo, tso {price}.",
+  festSubNoPrice: "Laptop, headset, drive kple bubuwo.",
+  festCta: "Kpɔ nunanawo",
+  festCtaNY: "Di wò mɔ̃ yeye",
+  festDaysXmas: "Ŋkeke {n} susɔ na Blunya",
+  festXmasEve: "Egbe nye Blunya fiẽ",
+  festMerry: "Blunya nyuie!",
+  festDaysNY: "Ŋkeke {n} susɔ na {year}",
+  festNYEve: "Egbe nye ƒe la ƒe ŋkeke mamlɛtɔ",
+  festHappyNY: "Ƒe yeye nyuie {year}!",
+  festTicker: "Blunya nyuie kple Ƒe yeye nyuie",
+  festTickerS: "tso TechRight ƒe dɔwɔla katã gbɔ",
 };
 export default ee;

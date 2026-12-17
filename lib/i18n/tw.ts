@@ -460,5 +460,24 @@ const tw: Dict = {
   chatStart: "Kyerɛw nkra brɛ yɛn",
   chatStartSub: "Yɛn AI boafo bua ntɛm, na yɛn kuw no betumi aboa",
   chatTyping: "rekyerɛw…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "Akyɛdeɛ",
+  "colSub.gifts": "Laptop, headset, drive ne mfiri afoforo a nnipa pɛ sɛ wɔde kyɛ wɔn, nea ne boɔ yɛ fo di kan.",
+  festEyebrow: "Afehyia pa!",
+  festTitleXmas: "Bronya akyɛdeɛ a wɔde bedi dwuma ankasa",
+  festTitleNY: "Afe foforo, mfiri foforo",
+  festSub: "Laptop, headset, drive ne nea ɛkeka ho, efi {price}.",
+  festSubNoPrice: "Laptop, headset, drive ne nea ɛkeka ho.",
+  festCta: "Hwɛ akyɛdeɛ",
+  festCtaNY: "Hwehwɛ wo mfiri foforo",
+  festDaysXmas: "Nnafua {n} na Bronya adu",
+  festXmasEve: "Ɛnnɛ yɛ Bronya anadwo",
+  festMerry: "Bronya pa!",
+  festDaysNY: "Nnafua {n} na {year} adu",
+  festNYEve: "Ɛnnɛ ne afe no da a ɛtwa toɔ",
+  festHappyNY: "Afehyia pa {year}!",
+  festTicker: "Bronya pa ne Afehyia pa",
+  festTickerS: "efi TechRight kuw no nyinaa hɔ",
 };
 export default tw;

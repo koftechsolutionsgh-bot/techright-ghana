@@ -482,6 +482,25 @@ const en = {
   chatStart: "Send us a message",
   chatStartSub: "Our AI assistant replies instantly, and our team can step in",
   chatTyping: "typing…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "Gift Ideas",
+  "colSub.gifts": "Laptops, headsets, drives and other tech people love to receive, cheapest first.",
+  festEyebrow: "Season's greetings · Afehyia pa!",
+  festTitleXmas: "Christmas gifts they'll actually use",
+  festTitleNY: "New year, new tech",
+  festSub: "Laptops, headsets, drives and more, from {price}.",
+  festSubNoPrice: "Laptops, headsets, drives and more.",
+  festCta: "Shop gift ideas",
+  festCtaNY: "Find your new tech",
+  festDaysXmas: "{n} days to Christmas",
+  festXmasEve: "It's Christmas Eve",
+  festMerry: "Merry Christmas!",
+  festDaysNY: "{n} days to {year}",
+  festNYEve: "It's New Year's Eve",
+  festHappyNY: "Happy New Year {year}!",
+  festTicker: "Merry Christmas & a happy New Year",
+  festTickerS: "from all of us at TechRight",
 };
 export default en;
 export type Key = keyof typeof en;

@@ -27,6 +27,7 @@ export const EXTRA_CATEGORIES: Category[] = [
   { slug: "student", label: "Student Laptops" },
   { slug: "office", label: "Office Setup" },
   { slug: "gaming", label: "Gaming" },
+  { slug: "gifts", label: "Gift Ideas" },
   { slug: "all", label: "All Products" },
 ];
 

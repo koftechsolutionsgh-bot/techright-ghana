@@ -52,7 +52,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: "list_products",
     title: "List products in a category or department",
-    description: "Products in one category (e.g. 'hp-laptops', 'apc-ups'), one department (e.g. 'printers', 'networking') or a collection ('deals', 'new', 'student', 'office', 'gaming', 'all'), sorted and paged. Get slugs from list_departments.",
+    description: "Products in one category (e.g. 'hp-laptops', 'apc-ups'), one department (e.g. 'printers', 'networking') or a collection ('deals', 'new', 'student', 'office', 'gaming', 'gifts', 'all'), sorted and paged. Get slugs from list_departments.",
     inputSchema: {
       type: "object",
       properties: {

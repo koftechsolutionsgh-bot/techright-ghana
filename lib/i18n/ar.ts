@@ -459,5 +459,24 @@ const ar: Dict = {
   chatStart: "أرسل لنا رسالة",
   chatStartSub: "يرد مساعدنا الذكي فوراً، ويمكن لفريقنا التدخل",
   chatTyping: "يكتب…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "أفكار هدايا",
+  "colSub.gifts": "حواسيب محمولة وسماعات وأقراص وغيرها من التقنيات التي يحب الجميع تلقيها، من الأرخص إلى الأغلى.",
+  festEyebrow: "تهاني الموسم · Afehyia pa!",
+  festTitleXmas: "هدايا عيد الميلاد التي سيستخدمونها فعلًا",
+  festTitleNY: "عام جديد، تقنية جديدة",
+  festSub: "حواسيب محمولة وسماعات وأقراص والمزيد، بدءًا من {price}.",
+  festSubNoPrice: "حواسيب محمولة وسماعات وأقراص والمزيد.",
+  festCta: "تسوّق أفكار الهدايا",
+  festCtaNY: "اعثر على تقنيتك الجديدة",
+  festDaysXmas: "الأيام المتبقية حتى عيد الميلاد: {n}",
+  festXmasEve: "إنها ليلة عيد الميلاد",
+  festMerry: "عيد ميلاد مجيد!",
+  festDaysNY: "الأيام المتبقية حتى {year}: {n}",
+  festNYEve: "إنها ليلة رأس السنة",
+  festHappyNY: "سنة جديدة سعيدة {year}!",
+  festTicker: "عيد ميلاد مجيد وسنة جديدة سعيدة",
+  festTickerS: "من فريق TechRight بأكمله",
 };
 export default ar;

@@ -19,6 +19,8 @@ const BUSINESS = /probook|elitebook|elitedesk|prodesk|latitude|optiplex|vostro|t
 const OFFICE_CATEGORIES = /^(monitors|scanner|projectors|dlink-tplink|tp-link|microsoft-software|docking-station)$|counting-machine|printers$|-ups$|-(desktops|aio)$/;
 // Intel Core Ultra 200 series (225U, 255H, 258V...), AMD Ryzen 200 series, and machines sold as AI PCs.
 const NEWEST_CPU = /\b2\d\d[UVH]\b|ryzen\W*(?:\d\s*)?(?:pro\s*)?2\d\d\b/i;
+// Things people give as presents: computers and personal gadgets, not office supplies (toner, UPS, racks, cabling).
+const GIFT = /head(?:set|phone)|earbud|earphone|speaker|airpods|\bmouse\b|keyboard|webcam|\bbag\b|back ?pack|sleeve|pen ?drive|flash ?drive|external (?:hdd|ssd)|portable (?:drive|ssd)|power ?bank|smart ?watch|tablet|ipad|mini kit|monitor/i;
 
 export interface Collection {
   test: (p: Product) => boolean;
@@ -33,6 +35,8 @@ export const COLLECTIONS: Record<string, Collection> = {
   student: { test: (p) => isLaptop(p) && p.price > 0 && p.price <= STUDENT_BUDGET, sort: "price-asc" },
   gaming: { test: (p) => isComputer(p) && GAMING.test(text(p)) },
   office: { test: (p) => (isComputer(p) && BUSINESS.test(p.name)) || OFFICE_CATEGORIES.test(p.category) },
+  // Only priced products, so every gift idea can be bought straight away.
+  gifts: { test: (p) => p.price > 0 && (isLaptop(p) || GIFT.test(p.name)), sort: "price-asc" },
 };
 
 export const inCollection = (slug: string, p: Product) => p.tags.includes(slug) || !!COLLECTIONS[slug]?.test(p);

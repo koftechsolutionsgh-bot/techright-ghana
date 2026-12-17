@@ -41,7 +41,7 @@ ${departments.join("\n")}
 
 - [Search](${abs("/search?q=hp+laptop")}): put keywords in the q parameter
 - [All products](${abs("/category/all")})
-- [Today's deals](${abs("/category/deals")}), [New arrivals](${abs("/category/new")}), [Student laptops](${abs("/category/student")}), [Office setup](${abs("/category/office")}), [Gaming](${abs("/category/gaming")})
+- [Today's deals](${abs("/category/deals")}), [New arrivals](${abs("/category/new")}), [Student laptops](${abs("/category/student")}), [Office setup](${abs("/category/office")}), [Gaming](${abs("/category/gaming")}), [Gift ideas](${abs("/category/gifts")})
 - [Sitemap](${abs("/sitemap.xml")}): every product, category and department page with its last-changed date
 
 ## For AI agents

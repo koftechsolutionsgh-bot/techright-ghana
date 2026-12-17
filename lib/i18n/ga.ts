@@ -460,5 +460,24 @@ const ga: Dict = {
   chatStart: "Ŋmala sane kɛha wɔ",
   chatStartSub: "Wɔ AI sɔmɔlɔ lɛ hãa hetoo oya, ni wɔ kuu lɛ baanyɛ aye abua",
   chatTyping: "miŋmaa…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "Nikeenii",
+  "colSub.gifts": "Laptop, headset, drive kɛ tɛknoloji nii krokomɛi ni mɛi sumɔɔ ni amɛnine ashɛ nɔ, ni ajara le ba shi lɛ klɛŋklɛŋ.",
+  festEyebrow: "Afi oo afi · Afehyia pa!",
+  festTitleXmas: "Blonya nikeenii ni amɛkɛ baatsu nii",
+  festTitleNY: "Afi hee, tɛknoloji hee",
+  festSub: "Laptop, headset, drive kɛ nɔ ni fata he, kɛjɛ {price}.",
+  festSubNoPrice: "Laptop, headset, drive kɛ nɔ ni fata he.",
+  festCta: "Kwɛmɔ nikeenii",
+  festCtaNY: "Taomɔ otɛknoloji hee",
+  festDaysXmas: "Gbii {n} kɛ Blonya",
+  festXmasEve: "Ŋmɛnɛ ji Blonya gbɛkɛ",
+  festMerry: "Blonya ehe jogbaŋŋ!",
+  festDaysNY: "Gbii {n} kɛ {year}",
+  festNYEve: "Ŋmɛnɛ ji afi lɛ gbi naagbee",
+  festHappyNY: "Afi ehe jogbaŋŋ {year}!",
+  festTicker: "Blonya kɛ Afi Hee ehe jogbaŋŋ",
+  festTickerS: "kɛjɛ TechRight kuu lɛ fɛɛ ŋɔɔ",
 };
 export default ga;

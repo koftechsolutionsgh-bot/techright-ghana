@@ -459,5 +459,24 @@ const ha: Dict = {
   chatStart: "Aiko mana da saƙo",
   chatStartSub: "Mataimakin AI ɗinmu yana amsawa nan take, kuma ƙungiyarmu na iya shiga",
   chatTyping: "yana rubutu…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "Ra'ayoyin Kyauta",
+  "colSub.gifts": "Kwamfutoci, belun kunne, faifan ajiya da sauran kayan fasaha da mutane ke son karɓa, daga mafi araha.",
+  festEyebrow: "Barka da bukukuwa · Afehyia pa!",
+  festTitleXmas: "Kyaututtukan Kirsimeti masu amfani",
+  festTitleNY: "Sabuwar shekara, sabbin kayan fasaha",
+  festSub: "Kwamfutoci, belun kunne, faifan ajiya da ƙari, daga {price}.",
+  festSubNoPrice: "Kwamfutoci, belun kunne, faifan ajiya da ƙari.",
+  festCta: "Duba ra'ayoyin kyauta",
+  festCtaNY: "Nemo sabbin kayan fasaharka",
+  festDaysXmas: "Kwanaki {n} kafin Kirsimeti",
+  festXmasEve: "Jajibirin Kirsimeti ne",
+  festMerry: "Barka da Kirsimeti!",
+  festDaysNY: "Kwanaki {n} kafin {year}",
+  festNYEve: "Jajibirin Sabuwar Shekara ne",
+  festHappyNY: "Barka da Sabuwar Shekara {year}!",
+  festTicker: "Barka da Kirsimeti da Sabuwar Shekara",
+  festTickerS: "daga dukan ma'aikatan TechRight",
 };
 export default ha;

@@ -459,5 +459,24 @@ const zh: Dict = {
   chatStart: "给我们发消息",
   chatStartSub: "AI 助手即时回复，必要时我们的团队会接手",
   chatTyping: "正在输入…",
+
+  // festive season (December to early January, see lib/festive.ts)
+  "cat.gifts": "礼物精选",
+  "colSub.gifts": "笔记本电脑、耳机、硬盘等大家都喜欢收到的数码好礼，按价格从低到高排列。",
+  festEyebrow: "节日快乐 · Afehyia pa！",
+  festTitleXmas: "真正实用的圣诞礼物",
+  festTitleNY: "新年新装备",
+  festSub: "笔记本电脑、耳机、硬盘等，{price} 起。",
+  festSubNoPrice: "笔记本电脑、耳机、硬盘等。",
+  festCta: "选购礼物",
+  festCtaNY: "挑选新装备",
+  festDaysXmas: "距圣诞节还有 {n} 天",
+  festXmasEve: "今天是平安夜",
+  festMerry: "圣诞快乐！",
+  festDaysNY: "距 {year} 年还有 {n} 天",
+  festNYEve: "今晚跨年",
+  festHappyNY: "{year} 新年快乐！",
+  festTicker: "圣诞快乐，新年快乐",
+  festTickerS: "TechRight 全体同仁敬上",
 };
 export default zh;

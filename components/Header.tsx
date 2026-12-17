@@ -8,12 +8,17 @@ import { SUB_NAV } from "@/lib/categories";
 import { formatGHS } from "@/lib/format";
 import { useT } from "./I18n";
 import { useAuth } from "./Auth";
+import { FestiveLights, SantaHat } from "./Festive";
+import type { Season } from "@/lib/festive";
 
-export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
+export function Logo({ tone = "light", hat = false }: { tone?: "light" | "dark"; hat?: boolean }) {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="TechRight Computers home">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-mark.png" alt="" className="h-10 w-auto" />
+      <span className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-mark.png" alt="" className="h-10 w-auto" />
+        {hat && <SantaHat className="absolute -left-2 -top-3.5 w-8 -rotate-[18deg] drop-shadow" />}
+      </span>
       <span className={`font-extrabold uppercase leading-[1.05] tracking-tight ${tone === "light" ? "text-white" : "text-ink"}`}>
         <span className="block text-lg">TechRight</span>
         <span className="block text-[10px] tracking-[0.2em]">Computers</span>
@@ -24,7 +29,8 @@ export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 const iconBtn = "relative grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20";
 
-export default function Header() {
+/** `festive` is the season from lib/festive.ts (null outside it): lights under the header, a Santa hat at Christmas and a Gift Ideas link. */
+export default function Header({ festive = null }: { festive?: Season | null }) {
   const { count, total, setDrawerOpen, setMenuOpen, wishlist } = useStore();
   const t = useT();
   const { user, unread } = useAuth();
@@ -34,7 +40,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-ink/85 text-white backdrop-blur-lg">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-3 lg:gap-6">
-        <Logo />
+        <Logo hat={festive === "christmas"} />
         <div className="order-last hidden w-full md:order-none md:block md:flex-1"><SearchBox /></div>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <Link href={user ? "/account" : "/signin"} className={`${iconBtn} hidden md:grid`} aria-label={user ? t("myAccount") : t("signIn")} title={user ? t("helloUser", { name: user.name.split(" ")[0] }) : t("signIn")}>
@@ -63,9 +69,11 @@ export default function Header() {
       <div className="hidden border-t border-white/10 lg:block">
         <nav className="mx-auto flex max-w-[1240px] items-center gap-1 px-4 py-2 text-[13px]">
           <button onClick={() => setMenuOpen(true)} className="mr-2 flex items-center gap-2 rounded-full bg-brand px-4 py-1.5 font-bold text-ink hover:bg-brand-dark hover:text-white"><Menu className="h-4 w-4" /> {t("allCategories")}</button>
+          {festive && <Link href="/category/gifts" className="rounded-full bg-sale px-3 py-1.5 font-semibold text-white transition hover:bg-white hover:text-sale">🎁 {t("cat.gifts")}</Link>}
           {SUB_NAV.map((l) => <Link key={l.href} href={l.href} className="rounded-full px-3 py-1.5 text-white/70 transition hover:bg-white/10 hover:text-brand">{t(l.key)}</Link>)}
         </nav>
       </div>
+      {festive && <FestiveLights />}
     </header>
   );
 }

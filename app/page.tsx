@@ -5,6 +5,8 @@ import { catalogLd, productListLd } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { T } from "@/components/I18n";
 import { budgetBands, inBand } from "@/lib/collections";
+import { festiveNow } from "@/lib/festive";
+import FestiveBanner from "@/components/FestiveBanner";
 import HeroBanner from "@/components/HeroBanner";
 import Ticker from "@/components/Ticker";
 import CategoryRail from "@/components/CategoryRail";
@@ -23,7 +25,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [flash, featured, gaming, audio, monitor, laptops, all, categories] = await Promise.all([getFlashSaleProducts(), getFeaturedProducts(), getGamingProducts(), getAudioProduct(), getMonitorProduct(), getProductsByCategory("laptops"), getAllProducts(), getMenuCategories()]);
+  const festive = festiveNow();
+  const [flash, featured, gaming, audio, monitor, laptops, all, categories, gifts] = await Promise.all([getFlashSaleProducts(), getFeaturedProducts(), getGamingProducts(), getAudioProduct(), getMonitorProduct(), getProductsByCategory("laptops"), getAllProducts(), getMenuCategories(), festive ? getProductsByCategory("gifts") : []]);
+  // Festive banner: the cheapest gift idea and "Under X" gift budgets, each shown only when at least 3 gift ideas fit it.
+  const giftPrices = gifts.map((p) => p.price).filter((v) => v > 0);
+  const giftBudgets = [200, 1000, 5000].filter((v) => giftPrices.filter((p) => p <= v).length >= 3);
   // Four laptop budgets from today's prices, so each card always opens laptops that are actually in that range.
   const budgets = budgetBands(laptops.map((p) => p.price), 4).map((b) => ({ ...b, count: laptops.filter((p) => inBand(p.price, b)).length }));
   // What the shop sells and the featured products with their prices, as structured data for search engines and agents.
@@ -37,8 +43,9 @@ export default async function Home() {
       <JsonLd data={[productListLd("Featured products", "/", featured), catalogLd(catalog)]} />
       {/* The page's one main heading, for screen readers, search engines and agents; the hero banners carry the visible headlines. */}
       <h1 className="sr-only"><T k="homeTitle" /></h1>
+      {festive && <FestiveBanner festive={festive} from={giftPrices.length ? Math.min(...giftPrices) : null} budgets={giftBudgets} />}
       <HeroBanner gaming={gaming} />
-      <Ticker />
+      <Ticker festive={!!festive} />
       <Reveal><CategoryRail /></Reveal>
       <Reveal><Perks /></Reveal>
       <Reveal><FeaturedProducts products={featured} /></Reveal>

@@ -45,3 +45,12 @@ body { background: #F1F2F6; color: #1c2434; }
 @keyframes ripple { 0% { transform: translate(-50%, -50%) scale(.55); opacity: .55; } 100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; } }
 @keyframes noteRise { 0% { transform: translateY(14px) rotate(-8deg) scale(.7); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-64px) rotate(12deg) scale(1.15); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .audio-motion * { animation: none !important; } }
+
+/* Festive season (lib/festive.ts): twinkling header lights, swinging baubles, falling snow and confetti, fireworks */
+@keyframes twinkle { 0%, 100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .4; filter: brightness(.75); } }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes snowfall { 0% { transform: translate3d(0, -12px, 0); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate3d(18px, 330px, 0); opacity: 0; } }
+@keyframes confetti { 0% { transform: translate3d(0, -12px, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate3d(-16px, 330px, 0) rotate(540deg); opacity: 0; } }
+@keyframes burst { 0% { transform: translate(-50%, -50%) scale(.15); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
+.fest-bulb { animation: twinkle 1.6s ease-in-out infinite; }
+.fest-sway { transform-origin: top center; animation: sway 4s ease-in-out infinite; }

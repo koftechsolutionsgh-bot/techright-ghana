@@ -93,7 +93,7 @@ async function listDepartments() {
       product_count: list.reduce((n, c) => n + count(c.slug), 0),
       categories: list.map((c) => ({ slug: c.slug, name: c.label, url: abs(`/category/${c.slug}`), product_count: count(c.slug) })),
     })),
-    collections: ["deals", "new", "student", "office", "gaming", "all"].map((s) => ({ slug: s, url: abs(`/category/${s}`) })),
+    collections: ["deals", "new", "student", "office", "gaming", "gifts", "all"].map((s) => ({ slug: s, url: abs(`/category/${s}`) })),
   };
 }
 
