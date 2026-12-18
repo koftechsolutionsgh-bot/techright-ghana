@@ -4,6 +4,7 @@ import { listMessages, sendSupport } from "@/lib/inbox";
 import { replyToCustomer, resumeStale } from "@/lib/ai/inboxAgent";
 import { checkLimits } from "@/lib/ai/limits";
 import { clearTyping, setTyping } from "@/lib/typing";
+import { allowHit } from "@/lib/rateLimit";
 
 const noStore = { "Cache-Control": "no-store" };
 
@@ -19,6 +20,8 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "auth_required" }, { status: 401 });
+  // 20 messages per 10 minutes per customer keeps the staff inbox from being flooded.
+  if (!allowHit(`inbox|${user.id}`, 20, 10 * 60_000)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const { text } = await req.json().catch(() => ({}));
   const msg = typeof text === "string" ? await sendSupport(user.id, text) : null;
   if (!msg) return NextResponse.json({ error: "invalid" }, { status: 400 });

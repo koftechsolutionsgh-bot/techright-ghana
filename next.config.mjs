@@ -6,8 +6,28 @@
 // Each admin save logs "failed to get redirect response"; that line is expected.
 process.env.__NEXT_PRIVATE_ORIGIN = "http://127.0.0.1:0";
 
+const isProd = process.env.NODE_ENV === "production";
+
+/**
+ * Sent with every page and API answer. The site can't be shown inside another site's frame (stops clickjacking),
+ * browsers don't guess file types, links to other sites only learn the domain, camera/mic/location are off, and the
+ * live site is HTTPS-only. The policy below doesn't restrict scripts, so nothing on the site needs changing for it.
+ */
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", ...(isProd ? ["upgrade-insecure-requests"] : [])].join("; ") },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  // One year. Only in production: localhost and the Wi-Fi test address are plain http.
+  ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Don't tell visitors (or attackers) which framework runs the site.
+  poweredByHeader: false,
   // pdfkit loads its font files from disk at runtime, so it must not be bundled.
   serverExternalPackages: ["pdfkit"],
   // Lets a phone or tablet on the same Wi-Fi open the dev server at http://<this computer's IP>:3000 (dev only; has no effect in production).
@@ -15,7 +35,7 @@ const nextConfig = {
   // Product photos, hero cut-outs and brand logos rarely change: let browsers and the host's cache keep them instead of asking again on every view.
   async headers() {
     const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
-    return [{ source: "/products/:path*", headers: cache }, { source: "/brands/:path*", headers: cache }];
+    return [{ source: "/:path*", headers: securityHeaders }, { source: "/products/:path*", headers: cache }, { source: "/brands/:path*", headers: cache }];
   },
   experimental: {
     // The shared host reports many CPU cores but little memory; 55 build workers got killed (SIGABRT) while generating pages, so cap them.

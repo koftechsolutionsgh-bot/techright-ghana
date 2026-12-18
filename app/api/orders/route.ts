@@ -5,6 +5,7 @@ import type { OrderInput } from "@/lib/types";
 import { toE164 } from "@/lib/phone";
 import { checkoutMethods, startPaystackPayment } from "@/lib/paystack";
 import { appOrigin } from "@/lib/appOrigin";
+import { countHit, overLimit } from "@/lib/rateLimit";
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
@@ -17,15 +18,23 @@ export async function POST(req: NextRequest) {
   // Enforced here, not just in the UI: only signed-in customers can place orders.
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "auth_required" }, { status: 401 });
+  // Each order holds stock until it's paid or expires, so one account can't place more than 10 an hour.
+  if (overLimit(`order|${user.id}`, 10)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
   let body: OrderInput;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "invalid_request" }, { status: 400 }); }
 
-  const { items, customer, payment } = body ?? {};
+  const { items, payment } = body ?? {};
   if (!Array.isArray(items) || items.length === 0) return NextResponse.json({ error: "empty_cart" }, { status: 400 });
+  if (items.length > 50 || !items.every((i) => i && typeof i.id === "string" && Number.isFinite(i.qty))) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  // Only the expected fields, as trimmed text of a sensible length.
+  const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim() : "").slice(0, max);
+  const c = body?.customer;
+  const typedEmail = text(c?.email, 120);
+  const customer = { name: text(c?.name, 80), phone: text(c?.phone, 30), ...(typedEmail ? { email: typedEmail } : {}), address: text(c?.address, 300), city: text(c?.city, 80) };
   // Delivery phone can be from any country; it is stored in international format.
-  const phone = toE164(customer?.phone ?? "");
-  if (!customer?.name?.trim() || !customer?.address?.trim() || !customer?.city?.trim()) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
+  const phone = toE164(customer.phone);
+  if (!customer.name || !customer.address || !customer.city) return NextResponse.json({ error: "invalid_details" }, { status: 400 });
   if (!phone) return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
   // Only the methods switched on for checkout are accepted (Paystack needs its key on the server).
   const method = payment?.method;
@@ -39,6 +48,7 @@ export async function POST(req: NextRequest) {
     if (e instanceof OutOfStockError) return NextResponse.json({ error: "out_of_stock", product: e.productName }, { status: 409 });
     return NextResponse.json({ error: "order_failed" }, { status: 400 });
   }
+  countHit(`order|${user.id}`, 3600_000);
   if (method !== "paystack") return NextResponse.json({ id: order.id });
 
   // Paystack sends its receipt to this address: the one typed at checkout, else the account's.

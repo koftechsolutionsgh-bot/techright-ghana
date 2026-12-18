@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { appOrigin } from "@/lib/appOrigin";
 import { randomBytes } from "crypto";
 import { authorizeUrl, isConfigured, isProvider } from "@/lib/oauth";
+import { safeNext } from "@/lib/safeNext";
 
 const STATE_COOKIE = "trg-oauth";
 
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   if (!isConfigured(provider)) return NextResponse.redirect(`${origin}/signin?error=oauth_not_set`);
 
   const n = req.nextUrl.searchParams.get("next") ?? "/";
-  const next = n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  const next = safeNext(n);
   const state = randomBytes(16).toString("hex");
 
   const res = NextResponse.redirect(authorizeUrl(provider, `${origin}/api/auth/oauth/${provider}/callback`, state));

@@ -7,6 +7,7 @@ import { notify } from "./inbox";
 import { toE164 } from "./phone";
 import { DATA_DIR, writeData } from "./dataDir";
 import { sb, ok } from "./supabase";
+import { clearHits, countHit, overLimit } from "./rateLimit";
 
 /**
  * Minimal auth: scrypt-hashed passwords, HMAC-signed session cookie, users in data/users.json.
@@ -121,7 +122,9 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
 export async function signUp(input: { name?: string; email?: string; phone?: string; password?: string }): Promise<{ user: PublicUser } | { error: AuthError }> {
-  const name = input.name?.trim() ?? "", email = input.email?.trim().toLowerCase() ?? "", phone = input.phone?.trim() ?? "", password = input.password ?? "";
+  const s = (v: unknown) => (typeof v === "string" ? v : "");
+  const name = s(input.name).trim(), email = s(input.email).trim().toLowerCase(), phone = s(input.phone).trim(), password = s(input.password);
+  if (email.length > 120 || phone.length > 30) return { error: "invalid" };
   // Every field is required: a first and last name, a valid email and Ghana phone, and a password with a letter and a number.
   if (name.split(/\s+/).filter(Boolean).length < 2 || name.length > 80 || !emailOk(email) || !toE164(phone)) return { error: "invalid" };
   if (password.length < 8 || password.length > 200 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return { error: "weak_password" };
@@ -132,22 +135,23 @@ export async function signUp(input: { name?: string; email?: string; phone?: str
   return { user: toPublic(user) };
 }
 
-// Simple in-memory throttle (per server process): 8 failed sign-ins per 15 minutes per key.
-const fails = new Map<string, { n: number; reset: number }>();
+// Failed sign-ins: 8 per 15 minutes per IP+email, and 30 per 15 minutes per email from anywhere (so changing IPs
+// doesn't allow guessing one account's password).
+const FAIL_WINDOW = 15 * 60_000;
 
 export async function signIn(emailRaw: string | undefined, password: string | undefined, throttleKey: string): Promise<{ user: PublicUser } | { error: AuthError }> {
-  const email = emailRaw?.trim().toLowerCase() ?? "";
-  const key = `${throttleKey}|${email}`;
-  const f = fails.get(key);
-  if (f && f.reset > Date.now() && f.n >= 8) return { error: "rate_limited" };
+  const email = (typeof emailRaw === "string" ? emailRaw : "").trim().toLowerCase().slice(0, 200);
+  const pw = typeof password === "string" ? password.slice(0, 200) : "";
+  const key = `signin|${throttleKey}|${email}`, emailKey = `signin|*|${email}`;
+  if (overLimit(key, 8) || overLimit(emailKey, 30)) return { error: "rate_limited" };
   const u = await userByEmail(email);
   // Always run a hash check so response time doesn't reveal whether the email exists.
-  const ok = u ? verifyPassword(password ?? "", u.passwordHash) : (verifyPassword(password ?? "", `${"00".repeat(16)}:${"00".repeat(64)}`), false);
+  const ok = u ? verifyPassword(pw, u.passwordHash) : (verifyPassword(pw, `${"00".repeat(16)}:${"00".repeat(64)}`), false);
   if (!u || !ok) {
-    fails.set(key, { n: f && f.reset > Date.now() ? f.n + 1 : 1, reset: f && f.reset > Date.now() ? f.reset : Date.now() + 15 * 60_000 });
+    countHit(key, FAIL_WINDOW); countHit(emailKey, FAIL_WINDOW);
     return { error: "bad_login" };
   }
-  fails.delete(key);
+  clearHits(key);
   await startSession(u.id);
   return { user: toPublic(u) };
 }
@@ -171,7 +175,7 @@ export async function signInWithProvider(profile: { email: string; name: string 
 
 /** Lets a signed-in customer update their name and phone (same rules as sign-up). */
 export async function updateProfile(userId: string, input: { name?: string; phone?: string }): Promise<{ user: PublicUser } | { error: AuthError }> {
-  const name = input.name?.trim() ?? "", phone = input.phone?.trim() ?? "";
+  const name = typeof input.name === "string" ? input.name.trim() : "", phone = typeof input.phone === "string" ? input.phone.trim().slice(0, 30) : "";
   if (name.split(/\s+/).filter(Boolean).length < 2 || name.length > 80 || !toE164(phone)) return { error: "invalid" };
   const u = await userById(userId);
   if (!u) return { error: "invalid" };

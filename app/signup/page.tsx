@@ -1,4 +1,5 @@
 import AuthForm from "@/components/AuthForm";
+import { safeNext } from "@/lib/safeNext";
 
 type Props = { searchParams: Promise<{ next?: string | string[]; error?: string | string[]; reason?: string | string[] }> };
 
@@ -9,6 +10,6 @@ export default async function SignUpPage({ searchParams }: Props) {
   const error = Array.isArray(sp.error) ? sp.error[0] : sp.error;
   const n = Array.isArray(raw) ? raw[0] : raw;
   // Only allow same-site relative redirects.
-  const next = n && n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  const next = safeNext(n);
   return <AuthForm mode="signup" next={next} error={error} reason={reason} />;
 }

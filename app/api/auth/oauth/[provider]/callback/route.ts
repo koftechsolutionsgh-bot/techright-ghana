@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { appOrigin } from "@/lib/appOrigin";
 import { fetchProfile, isConfigured, isProvider } from "@/lib/oauth";
 import { signInWithProvider } from "@/lib/auth";
+import { safeNext } from "@/lib/safeNext";
 
 /** Step 2: Google/Facebook sends the visitor back here with a one-time code. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const result = await signInWithProvider(profile);
   if ("error" in result) return fail("oauth_failed");
 
-  const next = saved.next.startsWith("/") && !saved.next.startsWith("//") ? saved.next : "/";
+  const next = safeNext(saved.next);
   const res = NextResponse.redirect(`${origin}${next}`);
   res.cookies.delete("trg-oauth");
   return res;

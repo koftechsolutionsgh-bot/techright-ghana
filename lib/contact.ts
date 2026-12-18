@@ -35,7 +35,7 @@ export async function saveContactMessage(
   if (name.length < 2 || name.length > 80) return { error: "invalid_name" };
   const phoneE164 = toE164(phone);
   if (!phoneE164) return { error: "invalid_phone" };
-  if (email && !emailOk(email)) return { error: "invalid_email" };
+  if (email && (email.length > 120 || !emailOk(email))) return { error: "invalid_email" };
   if (!SUBJECTS.includes(input.subject as Subject)) return { error: "invalid_subject" };
   if (message.length < 10 || message.length > 2000) return { error: "invalid_message" };
 

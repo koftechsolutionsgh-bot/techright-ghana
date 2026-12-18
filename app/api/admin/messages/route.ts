@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
+import { adminKeyError } from "@/lib/adminKey";
 import { findUserByEmail } from "@/lib/auth";
 import { sendSupport } from "@/lib/inbox";
 
@@ -9,11 +9,8 @@ import { sendSupport } from "@/lib/inbox";
  *        -d '{"email":"ama@example.com","text":"Hi Ama, your laptop ships today!"}'
  */
 export async function POST(req: NextRequest) {
-  const key = process.env.ADMIN_KEY;
-  if (!key) return NextResponse.json({ error: "admin_disabled" }, { status: 503 });
-  const given = Buffer.from(req.headers.get("x-admin-key") ?? "");
-  const want = Buffer.from(key);
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const denied = adminKeyError(req);
+  if (denied) return denied;
 
   const { email, userId, text } = await req.json().catch(() => ({}));
   const uid = typeof userId === "string" ? userId : typeof email === "string" ? (await findUserByEmail(email))?.id : undefined;

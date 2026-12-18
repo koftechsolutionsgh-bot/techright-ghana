@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
+import { adminKeyError } from "@/lib/adminKey";
 import { expireUnpaidOrders } from "@/lib/db";
 import { stillUnpaid } from "@/lib/paystack";
 
@@ -11,10 +11,8 @@ import { stillUnpaid } from "@/lib/paystack";
  * The admin Today page also runs it whenever someone opens it.
  */
 export async function POST(req: NextRequest) {
-  const key = process.env.ADMIN_KEY;
-  if (!key) return NextResponse.json({ error: "admin_disabled" }, { status: 503 });
-  const given = Buffer.from(req.headers.get("x-admin-key") ?? ""), want = Buffer.from(key);
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const denied = adminKeyError(req);
+  if (denied) return denied;
   const cancelled = await expireUnpaidOrders(stillUnpaid);
   return NextResponse.json({ cancelled });
 }

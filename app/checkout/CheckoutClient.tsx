@@ -60,7 +60,7 @@ export default function CheckoutClient({ methods, testMode = false }: { methods:
     if (res?.status === 401) { setBusy(false); return router.replace("/signin?next=/checkout&reason=checkout"); }
     if (!res?.ok) {
       setBusy(false);
-      const known: Record<string, string> = { invalid_phone: "errPhone", invalid_details: "errInvalid", empty_cart: "cartEmpty" };
+      const known: Record<string, string> = { invalid_phone: "errPhone", invalid_details: "errInvalid", empty_cart: "cartEmpty", rate_limited: "errRate" };
       if (data?.error === "out_of_stock") return setError(t("errOutOfStock", { product: String(data.product ?? "") }));
       return setError(t(known[data?.error] ?? "errGeneric"));
     }

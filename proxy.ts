@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { createHash, timingSafeEqual } from "crypto";
 import { maintenancePage, maintenanceOver, REOPEN_AT } from "./lib/maintenancePage";
 
 /**
@@ -11,6 +12,10 @@ import { maintenancePage, maintenanceOver, REOPEN_AT } from "./lib/maintenancePa
 const BYPASS_COOKIE = "trg_bypass";
 // Live site is in maintenance unless MAINTENANCE_MODE=false is set. Local dev is unaffected.
 const MAINTENANCE_DEFAULT = process.env.NODE_ENV === "production";
+
+// The cookie holds a hash of ADMIN_KEY, never the key itself. Comparisons take the same time whatever is sent.
+const digest = (s: string) => createHash("sha256").update(`trg-bypass:${s}`).digest();
+const sameKey = (given: string | null | undefined, key: string) => !!given && timingSafeEqual(digest(given), digest(key));
 
 export function proxy(req: NextRequest) {
   const flag = process.env.MAINTENANCE_MODE;
@@ -30,14 +35,15 @@ export function proxy(req: NextRequest) {
 
   const key = process.env.ADMIN_KEY;
   if (key) {
-    if (searchParams.get("bypass") === key) {
+    if (sameKey(searchParams.get("bypass"), key)) {
       const url = req.nextUrl.clone();
       url.searchParams.delete("bypass");
       const res = NextResponse.redirect(url);
-      res.cookies.set(BYPASS_COOKIE, key, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 12 });
+      res.cookies.set(BYPASS_COOKIE, digest(key).toString("hex"), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 12 });
       return res;
     }
-    if (req.cookies.get(BYPASS_COOKIE)?.value === key) return NextResponse.next();
+    const cookie = req.cookies.get(BYPASS_COOKIE)?.value ?? "";
+    if (/^[0-9a-f]{64}$/.test(cookie) && timingSafeEqual(Buffer.from(cookie, "hex"), digest(key))) return NextResponse.next();
   }
 
   if (pathname.startsWith("/api/")) {

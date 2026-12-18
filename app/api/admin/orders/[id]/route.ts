@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
+import { adminKeyError } from "@/lib/adminKey";
 import { ORDER_STEPS, updateOrder, type OrderStatus } from "@/lib/db";
 
 const STATUSES: string[] = [...ORDER_STEPS, "cancelled"];
@@ -11,11 +11,8 @@ const STATUSES: string[] = [...ORDER_STEPS, "cancelled"];
  *   Body fields (all optional): status, paymentStatus ("paid"), transactionId (the MoMo transaction ID), note.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const key = process.env.ADMIN_KEY;
-  if (!key) return NextResponse.json({ error: "admin_disabled" }, { status: 503 });
-  const given = Buffer.from(req.headers.get("x-admin-key") ?? "");
-  const want = Buffer.from(key);
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const denied = adminKeyError(req);
+  if (denied) return denied;
 
   const { id } = await params;
   const body = await req.json().catch(() => ({}));

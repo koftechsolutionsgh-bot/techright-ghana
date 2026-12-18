@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { timingSafeEqual } from "crypto";
+import { adminKeyError } from "@/lib/adminKey";
 import { getCatalogue } from "@/lib/db";
 import { fillMissingPrices } from "@/lib/inventory";
 import { audit } from "@/lib/admin/audit";
@@ -12,10 +12,8 @@ import PRICE_LIST from "@/lib/priceLists/2026-11-01.json";
  *   curl -s -X POST https://techrightghana.com/api/admin/prices/fill -H "x-admin-key: $ADMIN_KEY"
  */
 export async function POST(req: NextRequest) {
-  const key = process.env.ADMIN_KEY;
-  if (!key) return NextResponse.json({ error: "admin_disabled" }, { status: 503 });
-  const given = Buffer.from(req.headers.get("x-admin-key") ?? ""), want = Buffer.from(key);
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const denied = adminKeyError(req);
+  if (denied) return denied;
   const { source } = await getCatalogue();
   if (source === "wc") return NextResponse.json({ error: "managed_in_woocommerce" }, { status: 409 });
   const filled = await fillMissingPrices(source, PRICE_LIST.prices as Record<string, number>);
