@@ -6,6 +6,7 @@ import { useAuth } from "./Auth";
 import { useT } from "./I18n";
 import SignOutButton from "./SignOutButton";
 import WishlistStat from "./WishlistStat";
+import UserAvatar from "./UserAvatar";
 
 const ITEMS = [
   { href: "/account", k: "dashOverview", icon: "🏠", exact: true },
@@ -15,7 +16,7 @@ const ITEMS = [
 ] as const;
 
 /** The dashboard menu: highlights the current screen and shows the live unread count. */
-export default function AccountNav({ name, email }: { name: string; email: string }) {
+export default function AccountNav({ name, email, avatarUrl }: { name: string; email: string; avatarUrl?: string }) {
   const path = usePathname();
   const t = useT();
   const { unread } = useAuth();
@@ -32,7 +33,7 @@ export default function AccountNav({ name, email }: { name: string; email: strin
   return (
     <aside className="min-w-0 space-y-3 lg:sticky lg:top-28 lg:self-start">
       <div className="flex items-center gap-3 rounded-card bg-white p-3 shadow-card lg:block lg:p-5 lg:text-center">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-xl font-bold text-ink ring-4 ring-brand/30 ring-offset-2 lg:mx-auto lg:h-16 lg:w-16 lg:text-2xl">{name.charAt(0).toUpperCase()}</div>
+        <UserAvatar name={name} avatarUrl={avatarUrl} className="h-12 w-12 shrink-0 rounded-full bg-brand text-xl font-bold text-ink ring-4 ring-brand/30 ring-offset-2 lg:mx-auto lg:h-16 lg:w-16 lg:text-2xl" />
         <div className="min-w-0 lg:mt-3">
           <div className="truncate font-bold text-ink">{name}</div>
           <div className="truncate text-[12px] text-gray-500">{email}</div>

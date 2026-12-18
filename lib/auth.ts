@@ -18,19 +18,20 @@ const SECRET_FILE = path.join(DATA_DIR, ".auth-secret");
 export const SESSION_COOKIE = "trg-session";
 const SESSION_DAYS = 30;
 
-interface StoredUser { id: string; name: string; email: string; phone: string; passwordHash: string; createdAt: string }
-export interface PublicUser { id: string; name: string; email: string; phone: string }
+/** avatarUrl: the Google profile photo, refreshed at every Google sign-in ("" when there is none). */
+interface StoredUser { id: string; name: string; email: string; phone: string; passwordHash: string; createdAt: string; avatarUrl?: string }
+export interface PublicUser { id: string; name: string; email: string; phone: string; avatarUrl: string }
 export type AuthError = "invalid" | "weak_password" | "email_taken" | "bad_login" | "rate_limited";
 
-const toPublic = (u: StoredUser): PublicUser => ({ id: u.id, name: u.name, email: u.email, phone: u.phone });
+const toPublic = (u: StoredUser): PublicUser => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, avatarUrl: u.avatarUrl ?? "" });
 
 async function readUsers(): Promise<StoredUser[]> {
   try { return JSON.parse(await fs.readFile(USERS_FILE, "utf8")); } catch { return []; }
 }
 
 // Storage: Supabase when configured, otherwise users.json. Everything below goes through these four helpers.
-const rowToUser = (r: Record<string, string>): StoredUser => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, passwordHash: r.password_hash, createdAt: r.created_at });
-const userToRow = (u: StoredUser) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, password_hash: u.passwordHash, created_at: u.createdAt });
+const rowToUser = (r: Record<string, string>): StoredUser => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, passwordHash: r.password_hash, createdAt: r.created_at, avatarUrl: r.avatar_url ?? "" });
+const userToRow = (u: StoredUser) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, password_hash: u.passwordHash, created_at: u.createdAt, avatar_url: u.avatarUrl ?? "" });
 
 async function userById(id: string): Promise<StoredUser | null> {
   if (!sb) return (await readUsers()).find((x) => x.id === id) ?? null;
@@ -61,7 +62,7 @@ async function saveUser(u: StoredUser) {
     await writeData(USERS_FILE, JSON.stringify(users.map((x) => (x.id === u.id ? u : x)), null, 2));
     return;
   }
-  ok(await sb.from("users").update({ name: u.name, phone: u.phone }).eq("id", u.id).select("id"));
+  ok(await sb.from("users").update({ name: u.name, phone: u.phone, avatar_url: u.avatarUrl ?? "" }).eq("id", u.id).select("id"));
 }
 
 let secretCache: string | null = null;
@@ -157,17 +158,40 @@ export async function signIn(emailRaw: string | undefined, password: string | un
 }
 
 /**
+ * A Google profile photo address, or null when it isn't one: only https images on Google's own photo hosts are kept,
+ * since the address is shown to the customer on the website and in the app. "=s96-c" (96 px) becomes 256 px, sharp
+ * enough for the account page.
+ */
+function googleAvatar(url: string | undefined): string | null {
+  if (!url || url.length > 1000) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || !/(^|\.)googleusercontent\.com$/.test(u.hostname)) return null;
+  } catch { return null; }
+  return url.replace(/=s\d+(-c)?$/, "=s256-c");
+}
+
+/**
  * Sign in (or create an account) from a verified social-login profile.
  * An existing account with the same email is reused, so one person never ends up with two accounts.
+ * The provider's profile is the account's profile: at every sign-in the name and photo are copied from it again, so a
+ * change made on Google shows on TechRight the next time the customer signs in. The phone number is never touched.
  */
-export async function signInWithProvider(profile: { email: string; name: string }, opts: { session?: boolean } = {}): Promise<{ user: PublicUser } | { error: AuthError }> {
+export async function signInWithProvider(profile: { email: string; name: string; picture?: string }, opts: { session?: boolean } = {}): Promise<{ user: PublicUser } | { error: AuthError }> {
   const email = profile.email.trim().toLowerCase();
   if (!emailOk(email)) return { error: "invalid" };
+  const name = profile.name.trim().slice(0, 80);
+  const avatarUrl = googleAvatar(profile.picture);
   let u = await userByEmail(email);
   if (!u) {
-    u = { id: `u_${randomBytes(8).toString("hex")}`, name: profile.name.trim().slice(0, 80) || email.split("@")[0], email, phone: "", passwordHash: "", createdAt: new Date().toISOString() };
+    u = { id: `u_${randomBytes(8).toString("hex")}`, name: name || email.split("@")[0], email, phone: "", passwordHash: "", createdAt: new Date().toISOString(), avatarUrl: avatarUrl ?? "" };
     if (!(await addUser(u))) u = (await userByEmail(email))!; // lost a race with a parallel sign-in
     else await notify(u.id, "welcome", { name: u.name.split(" ")[0] });
+  }
+  const fresh: StoredUser = { ...u, name: name || u.name, avatarUrl: avatarUrl ?? u.avatarUrl ?? "" };
+  if (fresh.name !== u.name || fresh.avatarUrl !== (u.avatarUrl ?? "")) {
+    await saveUser(fresh);
+    u = fresh;
   }
   // The mobile app signs in through a browser tab: that tab gets no session, the app gets one from redeemAppSignInCode.
   if (opts.session !== false) await startSession(u.id);

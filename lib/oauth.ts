@@ -32,7 +32,7 @@ export function authorizeUrl(p: Provider, redirectUri: string, state: string) {
 }
 
 /** Exchanges the authorization code for the user's verified email and name. Returns null on any failure. */
-export async function fetchProfile(p: Provider, code: string, redirectUri: string): Promise<{ email: string; name: string } | { error: "no_email" } | null> {
+export async function fetchProfile(p: Provider, code: string, redirectUri: string): Promise<{ email: string; name: string; picture?: string } | { error: "no_email" } | null> {
   const clientId = CONFIG[p].id()!.trim(), clientSecret = CONFIG[p].secret()!.trim();
   try {
     if (p === "google") {
@@ -44,7 +44,8 @@ export async function fetchProfile(p: Provider, code: string, redirectUri: strin
       if (!tok.access_token) return null;
       const info = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${tok.access_token}` } }).then((r) => r.json());
       if (!info.email || info.email_verified !== true) return { error: "no_email" };
-      return { email: info.email, name: info.name ?? "" };
+      // The Google profile photo; lib/auth.ts keeps it only when it is a Google-hosted https image.
+      return { email: info.email, name: info.name ?? "", ...(typeof info.picture === "string" ? { picture: info.picture } : {}) };
     }
     const tokUrl = new URL(`https://graph.facebook.com/${FB}/oauth/access_token`);
     for (const [k, v] of Object.entries({ client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, code })) tokUrl.searchParams.set(k, v);

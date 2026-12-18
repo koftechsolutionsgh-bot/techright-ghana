@@ -8,8 +8,12 @@ create table if not exists users (
   email text not null unique,
   phone text not null default '',
   password_hash text not null default '',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Google profile photo, refreshed at every Google sign-in ('' when none).
+  avatar_url text not null default ''
 );
+-- For a database created before avatar_url existed:
+alter table users add column if not exists avatar_url text not null default '';
 
 create table if not exists orders (
   id text primary key,

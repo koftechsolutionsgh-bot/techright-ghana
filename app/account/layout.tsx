@@ -8,7 +8,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   if (!user) redirect("/signin?next=/account");
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
-      <AccountNav name={user.name} email={user.email} />
+      <AccountNav name={user.name} email={user.email} avatarUrl={user.avatarUrl} />
       <div className="min-w-0">{children}</div>
     </div>
   );

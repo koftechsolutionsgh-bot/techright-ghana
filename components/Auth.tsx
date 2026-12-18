@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-export interface AuthUser { id: string; name: string; email: string; phone: string }
+export interface AuthUser { id: string; name: string; email: string; phone: string; avatarUrl?: string }
 interface Ctx { user: AuthUser | null; loading: boolean; setUser: (u: AuthUser | null) => void; signOut: () => Promise<void>; unread: number; refreshUnread: () => void }
 const AuthCtx = createContext<Ctx>({ user: null, loading: true, setUser: () => {}, signOut: async () => {}, unread: 0, refreshUnread: () => {} });
 export const useAuth = () => useContext(AuthCtx);

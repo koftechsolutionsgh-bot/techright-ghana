@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import UserAvatar from "./UserAvatar";
 import { Bell, Cart, Heart, Menu, User } from "./Icons";
 import SearchBox from "./SearchBox";
 import { useStore } from "./Providers";
@@ -44,7 +45,7 @@ export default function Header({ festive = null }: { festive?: Season | null }) 
         <div className="order-last hidden w-full md:order-none md:block md:flex-1"><SearchBox /></div>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <Link href={user ? "/account" : "/signin"} className={`${iconBtn} hidden md:grid`} aria-label={user ? t("myAccount") : t("signIn")} title={user ? t("helloUser", { name: user.name.split(" ")[0] }) : t("signIn")}>
-            {mounted && user ? <span className="text-sm font-bold text-brand">{user.name.charAt(0).toUpperCase()}</span> : <User className="h-5 w-5" />}
+            {mounted && user ? <UserAvatar name={user.name} avatarUrl={user.avatarUrl} className="h-8 w-8 rounded-full text-sm font-bold text-brand" /> : <User className="h-5 w-5" />}
           </Link>
           {mounted && user && (
             <Link href="/account/inbox" className={`${iconBtn} hidden md:grid`} aria-label={t("inbox")} title={t("inbox")}>
