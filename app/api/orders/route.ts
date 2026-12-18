@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createOrder, OutOfStockError } from "@/lib/db";
+import { createOrder, getOrdersByUser, OutOfStockError } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import type { OrderInput } from "@/lib/types";
 import { toE164 } from "@/lib/phone";
@@ -8,6 +8,13 @@ import { appOrigin } from "@/lib/appOrigin";
 import { countHit, overLimit } from "@/lib/rateLimit";
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+/** The signed-in customer's orders, newest first (used by the mobile app). */
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "auth_required" }, { status: 401 });
+  return NextResponse.json({ orders: await getOrdersByUser(user.id) }, { headers: { "Cache-Control": "no-store" } });
+}
 
 /**
  * Places an order. For pay on delivery that's all; for Paystack the order is saved first (stock held, payment pending),
@@ -54,7 +61,11 @@ export async function POST(req: NextRequest) {
   // Paystack sends its receipt to this address: the one typed at checkout, else the account's.
   const email = customer.email?.trim() && emailOk(customer.email.trim()) ? customer.email.trim() : user.email;
   try {
-    return NextResponse.json({ id: order.id, payUrl: await startPaystackPayment(order, email, appOrigin(req)) });
+    return NextResponse.json({
+      id: order.id,
+      // client: "app" comes from the mobile app: Paystack then returns the customer to the app, not the website.
+      payUrl: await startPaystackPayment(order, email, appOrigin(req), { app: (body as { client?: unknown }).client === "app" }),
+    });
   } catch (e) {
     console.error(`Could not open Paystack for order ${order.id}:`, e);
     return NextResponse.json({ id: order.id, payError: true });

@@ -160,7 +160,7 @@ export async function signIn(emailRaw: string | undefined, password: string | un
  * Sign in (or create an account) from a verified social-login profile.
  * An existing account with the same email is reused, so one person never ends up with two accounts.
  */
-export async function signInWithProvider(profile: { email: string; name: string }): Promise<{ user: PublicUser } | { error: AuthError }> {
+export async function signInWithProvider(profile: { email: string; name: string }, opts: { session?: boolean } = {}): Promise<{ user: PublicUser } | { error: AuthError }> {
   const email = profile.email.trim().toLowerCase();
   if (!emailOk(email)) return { error: "invalid" };
   let u = await userByEmail(email);
@@ -169,8 +169,47 @@ export async function signInWithProvider(profile: { email: string; name: string 
     if (!(await addUser(u))) u = (await userByEmail(email))!; // lost a race with a parallel sign-in
     else await notify(u.id, "welcome", { name: u.name.split(" ")[0] });
   }
-  await startSession(u.id);
+  // The mobile app signs in through a browser tab: that tab gets no session, the app gets one from redeemAppSignInCode.
+  if (opts.session !== false) await startSession(u.id);
   return { user: toPublic(u) };
+}
+
+/*
+ * Google sign-in for the mobile app. The app opens the normal Google flow in a browser tab; when it comes back, the
+ * callback hands the app a short-lived, one-time code (in a techright:// link) instead of setting a cookie in the tab.
+ * The app then posts the code to /api/app/signin and receives its own session cookie.
+ * Codes are signed with a different HMAC key from sessions, so one can never be used as the other.
+ */
+const APP_CODE_MS = 2 * 60_000;
+const usedAppCodes = new Map<string, number>(); // nonce -> expiry, so each code works once
+
+async function signAppCode(payload: string) {
+  return createHmac("sha256", `app-signin:${await getSecret()}`).update(payload).digest("base64url");
+}
+
+export async function issueAppSignInCode(userId: string) {
+  const payload = b64(JSON.stringify({ uid: userId, exp: Date.now() + APP_CODE_MS, n: randomBytes(12).toString("hex") }));
+  return `${payload}.${await signAppCode(payload)}`;
+}
+
+/** Checks a code from issueAppSignInCode and, if it is valid, unused and not expired, starts a session for its user. */
+export async function redeemAppSignInCode(code: unknown): Promise<PublicUser | null> {
+  if (typeof code !== "string" || code.length > 400) return null;
+  const [payload, sig] = code.split(".");
+  if (!payload || !sig) return null;
+  const good = await signAppCode(payload);
+  if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  let data: { uid?: unknown; exp?: unknown; n?: unknown };
+  try { data = JSON.parse(Buffer.from(payload, "base64url").toString()); } catch { return null; }
+  const now = Date.now();
+  if (typeof data.uid !== "string" || typeof data.n !== "string" || typeof data.exp !== "number" || data.exp < now) return null;
+  for (const [n, exp] of usedAppCodes) if (exp < now) usedAppCodes.delete(n);
+  if (usedAppCodes.has(data.n)) return null;
+  usedAppCodes.set(data.n, data.exp);
+  const u = await userById(data.uid);
+  if (!u) return null;
+  await startSession(u.id);
+  return toPublic(u);
 }
 
 /** Lets a signed-in customer update their name and phone (same rules as sign-up). */

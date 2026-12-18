@@ -26,7 +26,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       if (last.state === "paid" || last.state === "already_paid") return NextResponse.json({ paid: true });
       if (last.state === "pending") return NextResponse.json({ error: "payment_pending" }, { status: 409 });
     }
-    return NextResponse.json({ payUrl: await startPaystackPayment(o, o.customer.email?.trim() || user.email, appOrigin(req)) });
+    // The mobile app sends { client: "app" }, so Paystack returns the customer to the app; the website sends no body.
+    const body = await req.json().catch(() => null);
+    const app = body?.client === "app";
+    return NextResponse.json({ payUrl: await startPaystackPayment(o, o.customer.email?.trim() || user.email, appOrigin(req), { app }) });
   } catch (e) {
     console.error(`Pay now for ${o.id} failed:`, e);
     return NextResponse.json({ error: "payment_start_failed" }, { status: 502 });

@@ -60,8 +60,10 @@ export function orderIdFromReference(reference: string): string | null {
 /**
  * Opens a Paystack payment page for an unpaid Paystack order and returns its address. `origin` is the shop's public
  * address (appOrigin), used for the return and cancel links. The new reference is saved on the order.
+ * `app`: the payment was started from the mobile app, so Paystack returns to /api/paystack/app-return, which hands the
+ * customer back to the app instead of the website's order page.
  */
-export async function startPaystackPayment(o: Order, email: string, origin: string): Promise<string> {
+export async function startPaystackPayment(o: Order, email: string, origin: string, opts: { app?: boolean } = {}): Promise<string> {
   if (!paystackEnabled()) throw new PaystackError("Paystack is not set up");
   if (o.payment.method !== "paystack" || o.paymentStatus === "paid" || o.status === "cancelled") throw new PaystackError(`Order ${o.id} cannot be paid online`);
   const reference = `${o.id}.${randomBytes(4).toString("hex")}`;
@@ -72,12 +74,14 @@ export async function startPaystackPayment(o: Order, email: string, origin: stri
       amount: pesewas(o.total),
       currency: "GHS",
       reference,
-      callback_url: `${origin}/api/paystack/callback`,
+      callback_url: opts.app ? `${origin}/api/paystack/app-return` : `${origin}/api/paystack/callback`,
       metadata: {
         order_id: o.id,
         tracking_number: o.trackingNumber,
         // Paystack sends a customer who cancels on its page back here.
-        cancel_action: `${origin}/order/${encodeURIComponent(o.id)}?payment=cancelled`,
+        cancel_action: opts.app
+          ? `${origin}/api/paystack/app-return?cancelled=${encodeURIComponent(o.id)}`
+          : `${origin}/order/${encodeURIComponent(o.id)}?payment=cancelled`,
         custom_fields: [
           { display_name: "Order", variable_name: "order_id", value: o.id },
           { display_name: "Customer", variable_name: "customer", value: `${o.customer.name} · ${o.customer.phone}` },
@@ -207,4 +211,22 @@ export function paystackSignatureValid(raw: Buffer, headers: Headers, now = Math
   if (t === null || !sigs.length || Math.abs(now - t) > 300) return false;
   const expected = createHmac("sha512", whsec).update(`${t}.`).update(raw).digest();
   return sigs.some((hex) => sameHex(expected, hex));
+}
+
+/**
+ * What a customer coming back from Paystack's page should see: the reference from the return link is checked with
+ * Paystack's API (the link itself is never trusted). Null when the reference isn't one of ours.
+ */
+export async function returnOutcome(reference: string, ctx: string): Promise<{ orderId: string; outcome: "paid" | "failed" | "pending" } | null> {
+  const orderId = orderIdFromReference(reference);
+  if (!orderId) return null;
+  let outcome: "paid" | "failed" | "pending" = "pending";
+  try {
+    const r = await confirmPaystackPayment(reference, "callback");
+    outcome = r.state === "paid" || r.state === "already_paid" ? "paid" : r.state === "failed" || r.state === "mismatch" ? "failed" : "pending";
+  } catch (e) {
+    // Paystack couldn't be asked just now: the webhook (or the order page's "Pay now" check) will settle it.
+    console.error(`Paystack ${ctx} check for ${reference} failed:`, e);
+  }
+  return { orderId, outcome };
 }
