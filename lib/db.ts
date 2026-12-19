@@ -5,7 +5,7 @@ import { LOW_STOCK_DEFAULT, type Product, type OrderInput } from "./types";
 import { notify, type SystemCode } from "./inbox";
 import { sb, ok } from "./supabase";
 import { getFlag } from "./settings";
-import { COLLECTIONS, inCollection } from "./collections";
+import { COLLECTIONS, inCollection, dailyRank, todayKey } from "./collections";
 import { readLocalProducts, catalogueStamp, reserveStock, releaseStock, OutOfStockError, type CatalogueSource } from "./inventory";
 import { wcEnabled, fetchWcProducts, pushOrderToWc } from "./woocommerce";
 
@@ -140,6 +140,14 @@ export async function getProductsByIds(ids: string[]) {
 
 export async function getFlashSaleProducts() {
   return (await getAllProducts()).filter((p) => p.flash);
+}
+
+/** The home page's deals strip: products marked flash sale first, then other price cuts, each in today's order. */
+export async function getTodaysDeals(limit = 6) {
+  const day = todayKey();
+  return (await getProductsByCategory("deals"))
+    .sort((a, b) => Number(b.flash) - Number(a.flash) || dailyRank(a.id, day) - dailyRank(b.id, day))
+    .slice(0, limit);
 }
 
 export async function getRelated(product: Product, limit = 6) {

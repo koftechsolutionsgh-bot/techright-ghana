@@ -25,12 +25,27 @@ const GIFT = /head(?:set|phone)|earbud|earphone|speaker|airpods|\bmouse\b|keyboa
 export interface Collection {
   test: (p: Product) => boolean;
   /** How the page is sorted until the shopper picks another order. */
-  sort?: "discount" | "price-asc";
+  sort?: "discount" | "price-asc" | "daily";
+}
+
+/** Today's date in Ghana (GMT all year, so UTC), e.g. "2026-12-19". */
+export const todayKey = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * A product's place in today's shuffle: the same for every shopper all day (so "Show more" and reloads keep the
+ * order), different the next day. Sort ascending by it.
+ */
+export function dailyRank(id: string, day = todayKey()) {
+  let h = 2166136261; // FNV-1a
+  for (const c of `${day}:${id}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; // mix so similar ids don't land side by side
+  return h >>> 0;
 }
 
 export const COLLECTIONS: Record<string, Collection> = {
   laptops: { test: isLaptop, sort: "price-asc" },
-  deals: { test: (p) => p.flash || (p.price > 0 && p.oldPrice > p.price), sort: "discount" },
+  // Opens in a new order every day so returning shoppers see different deals first.
+  deals: { test: (p) => p.flash || (p.price > 0 && p.oldPrice > p.price), sort: "daily" },
   new: { test: (p) => isComputer(p) && (NEWEST_CPU.test(text(p)) || /\bAI\b|NGAI/.test(p.name)) },
   student: { test: (p) => isLaptop(p) && p.price > 0 && p.price <= STUDENT_BUDGET, sort: "price-asc" },
   gaming: { test: (p) => isComputer(p) && GAMING.test(text(p)) },

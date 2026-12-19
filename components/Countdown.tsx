@@ -2,17 +2,20 @@
 import { useEffect, useState } from "react";
 import { useT } from "./I18n";
 
-const START = 3 * 3600 + 42 * 60 + 17; // 03:42:17
+/** Seconds until midnight in Ghana (GMT, so UTC), when today's deals change. */
+const untilMidnight = () => { const now = Date.now(); return Math.max(1, Math.ceil((Math.ceil(now / 86_400_000) * 86_400_000 - now) / 1000)); };
 
-/** Counts down from 03:42:17; restarts when it hits zero so the sale always looks live. */
+/** Counts down to midnight Ghana time, when the deals strip and the Today's Deals page move to a new order. */
 export default function Countdown() {
   const t = useT();
-  const [left, setLeft] = useState(START);
+  // Filled in after the page loads, so the server's time and the visitor's never disagree on the first render.
+  const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const t = setInterval(() => setLeft((s) => (s <= 1 ? START : s - 1)), 1000);
+    setLeft(untilMidnight());
+    const t = setInterval(() => setLeft(untilMidnight()), 1000);
     return () => clearInterval(t);
   }, []);
-  const parts = [Math.floor(left / 3600), Math.floor((left % 3600) / 60), left % 60].map((n) => String(n).padStart(2, "0"));
+  const parts = left === null ? ["--", "--", "--"] : [Math.floor(left / 3600), Math.floor((left % 3600) / 60), left % 60].map((n) => String(n).padStart(2, "0"));
   return (
     <div className="flex items-center gap-1.5 text-sm text-white" role="timer" aria-label={`${t("endsIn")} ${parts.join(":")}`}>
       <span className="hidden sm:inline">{t("endsIn")}</span>

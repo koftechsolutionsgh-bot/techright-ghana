@@ -1,4 +1,4 @@
-import { getAllProducts, getFlashSaleProducts, getFeaturedProducts, getGamingProducts, getAudioProduct, getMonitorProduct, getProductsByCategory } from "@/lib/db";
+import { getAllProducts, getTodaysDeals, getFeaturedProducts, getGamingProducts, getAudioProduct, getMonitorProduct, getProductsByCategory } from "@/lib/db";
 import { getMenuCategories } from "@/lib/categoryStore";
 import { groupByDept } from "@/lib/departments";
 import { catalogLd, productListLd } from "@/lib/seo";
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const festive = festiveNow();
-  const [flash, featured, gaming, audio, monitor, laptops, all, categories, gifts] = await Promise.all([getFlashSaleProducts(), getFeaturedProducts(), getGamingProducts(), getAudioProduct(), getMonitorProduct(), getProductsByCategory("laptops"), getAllProducts(), getMenuCategories(), festive ? getProductsByCategory("gifts") : []]);
+  const [flash, featured, gaming, audio, monitor, laptops, all, categories, gifts] = await Promise.all([getTodaysDeals(),getFeaturedProducts(), getGamingProducts(), getAudioProduct(), getMonitorProduct(), getProductsByCategory("laptops"), getAllProducts(), getMenuCategories(), festive ? getProductsByCategory("gifts") : []]);
   // Festive banner: the cheapest gift idea and "Under X" gift budgets, each shown only when at least 3 gift ideas fit it.
   const giftPrices = gifts.map((p) => p.price).filter((v) => v > 0);
   const giftBudgets = [200, 1000, 5000].filter((v) => giftPrices.filter((p) => p <= v).length >= 3);

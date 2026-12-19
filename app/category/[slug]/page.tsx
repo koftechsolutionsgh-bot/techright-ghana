@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       <BudgetChips path={`/category/${slug}`} prices={products.map((p) => p.price)} params={raw} />
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <CategorySidebar active={slug} className="hidden lg:block lg:self-start" />
-        <ProductListing products={products} params={listParams} />
+        <ProductListing products={products} params={listParams} daily={sort === "daily"} />
       </div>
     </div>
   );

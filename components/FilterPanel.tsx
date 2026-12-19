@@ -22,14 +22,16 @@ function useUpdate() {
   };
 }
 
-export function SortSelect({ value }: { value: string }) {
+/** `daily` puts "Today's picks" first, for lists that open in a new order each day (Today's Deals). */
+export function SortSelect({ value, daily }: { value: string; daily?: boolean }) {
   const update = useUpdate();
   const t = useT();
+  const sorts = daily || value === "daily" ? [{ value: "daily", key: "sortDaily" } as const, ...SORTS] : SORTS;
   return (
     <label className="flex items-center gap-2 text-sm text-gray-600">
       {t("sortBy")}
       <select value={value} onChange={(e) => update({ sort: e.target.value })} className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm">
-        {SORTS.map((s) => <option key={s.value} value={s.value}>{t(s.key)}</option>)}
+        {sorts.map((s) => <option key={s.value} value={s.value}>{t(s.key)}</option>)}
       </select>
     </label>
   );
