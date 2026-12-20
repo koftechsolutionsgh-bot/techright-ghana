@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { removePushToken, savePushToken } from "@/lib/push";
+import { pushConfigured, removePushToken, savePushToken } from "@/lib/push";
 import { allowHit, clientIp } from "@/lib/rateLimit";
 
 // FCM tokens are long base64-ish strings; anything else is rejected.
@@ -9,6 +9,8 @@ const valid = (t: unknown): t is string => typeof t === "string" && t.length >= 
 /** The mobile app registers its push token after sign-in, so order updates and replies reach the phone. */
 export async function POST(req: NextRequest) {
   if (!allowHit(`push-token|${clientIp(req.headers)}`, 30, 15 * 60_000)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  // Until the server can send pushes, say so: the app then keeps showing its own message alerts.
+  if (!pushConfigured()) return NextResponse.json({ error: "push_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const body = await req.json().catch(() => ({}));
