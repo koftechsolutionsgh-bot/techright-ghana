@@ -26,10 +26,13 @@ const BURSTS = [
 export default function FestiveBanner({ festive, from, budgets }: { festive: Festive; from: number | null; budgets: number[] }) {
   const t = useT();
   const xmas = festive.season === "christmas";
-  const { days, year } = festive;
-  const chip = xmas
-    ? days > 1 ? t("festDaysXmas", { n: days }) : days === 1 ? t("festXmasEve") : t("festMerry")
-    : days > 1 ? t("festDaysNY", { n: days, year }) : days === 1 ? t("festNYEve") : t("festHappyNY", { year });
+  const { days, year, nyDays } = festive;
+  // Christmas counts down to Christmas Day; from the day after, it counts down to the New Year instead.
+  const toNY = !xmas || days < 0;
+  const n = toNY ? nyDays : days;
+  const chip = !toNY
+    ? n > 1 ? t("festDaysXmas", { n }) : n === 1 ? t("festXmasEve") : t("festMerry")
+    : n > 1 ? t("festDaysNY", { n, year }) : n === 1 ? t("festNYEve") : t("festHappyNY", { year });
 
   return (
     <section
@@ -87,7 +90,7 @@ export default function FestiveBanner({ festive, from, budgets }: { festive: Fes
         <div className="flex flex-col items-start">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-brand/60 px-3 py-1 text-[11px] font-semibold tracking-widest text-brand">{t("festEyebrow")}</span>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-white ring-1 ring-white/20">{xmas ? "🎄" : "🎆"} {chip}</span>
+            <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-white ring-1 ring-white/20">{toNY ? "🎆" : "🎄"} {chip}</span>
           </div>
           <h2 id="festive-title" className="mt-4 max-w-[15ch] text-[28px] font-bold leading-[1.08] tracking-tight sm:max-w-none md:text-5xl">
             {t(xmas ? "festTitleXmas" : "festTitleNY")}
