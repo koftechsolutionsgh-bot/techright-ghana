@@ -158,8 +158,8 @@ export function pushForMessage(m: Message): PushContent | null {
   if (m.dir !== "in") return null;
   // The app shows its own welcome at sign-in.
   if (m.type === "system" && m.code === "welcome") return null;
-  // Tapping a Spin & Win notice opens the wheel in the app.
-  const payload = m.code === "spin_unlocked" ? "spin" : m.orderId ? `order:${m.orderId}` : "messages";
+  // Tapping a Spin & Win notice opens the wheel in the app; product picks open those products.
+  const payload = m.code === "spin_unlocked" ? "spin" : m.code === "picks" ? `picks:${m.vars?.ids ?? ""}` : m.orderId ? `order:${m.orderId}` : "messages";
   if (m.type === "system" && m.code) {
     const dict = en as Record<string, string>;
     const t = dict[`msg.${m.code}.t`], b = dict[`msg.${m.code}.b`];

@@ -253,6 +253,18 @@ export async function findUserById(id: string): Promise<PublicUser | null> {
   return u ? toPublic(u) : null;
 }
 
+/** For staff tools: every customer account's id (for messages sent to all customers). */
+export async function listUserIds(): Promise<string[]> {
+  if (!sb) return (await readUsers()).map((u) => u.id);
+  const ids: string[] = [];
+  // Supabase returns at most 1,000 rows per request, so read in pages.
+  for (let from = 0; ; from += 1000) {
+    const rows = ok(await sb.from("users").select("id").order("created_at").range(from, from + 999)) ?? [];
+    ids.push(...rows.map((r: { id: string }) => r.id));
+    if (rows.length < 1000) return ids;
+  }
+}
+
 /** For staff tools: look a customer up by email. */
 export async function findUserByEmail(email: string): Promise<PublicUser | null> {
   const u = await userByEmail(email.trim().toLowerCase());

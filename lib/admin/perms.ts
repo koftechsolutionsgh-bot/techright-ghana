@@ -5,7 +5,7 @@
  */
 export type Perm =
   | "orders.view" | "orders.update" | "orders.markpaid" | "orders.cancel"
-  | "inventory.view" | "inventory.edit" | "inventory.delete" | "inventory.bulkdelete" | "categories.manage" | "audit.view" | "staff.manage" | "chats.view" | "messages.reply";
+  | "inventory.view" | "inventory.edit" | "inventory.delete" | "inventory.bulkdelete" | "categories.manage" | "audit.view" | "staff.manage" | "chats.view" | "messages.reply" | "messages.broadcast";
 
 /** The tick boxes on a role's page, in plain words. */
 export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; hint?: string }[] }[] = [
@@ -25,6 +25,7 @@ export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; h
   { title: "Customers", items: [
     { perm: "messages.reply", label: "Read and answer customer messages" },
     { perm: "chats.view", label: "Read AI assistant chats" },
+    { perm: "messages.broadcast", label: "Send product recommendations to all customers" },
   ] },
   { title: "Records and team", items: [
     { perm: "audit.view", label: "See the audit log" },
