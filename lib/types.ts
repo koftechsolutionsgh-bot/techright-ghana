@@ -54,4 +54,6 @@ export interface OrderInput {
      * the server fills in the latest Paystack reference, and the channel and a readable label once Paystack confirms.
      */
     | { method: "paystack"; reference?: string; channel?: string; detail?: string };
+  /** A Spin & Win reward to use on this order (mobile app). Checked and priced on the server (lib/spin.ts). */
+  rewardId?: string;
 }

@@ -337,6 +337,8 @@ const ar: Dict = {
   "msg.order_cancelled.b": "تم إلغاء طلبك. تواصل مع الدعم إن كانت لديك أي أسئلة.",
   "msg.payment_confirmed.t": "تم استلام الدفع للطلب {id}",
   "msg.payment_confirmed.b": "تم تأكيد دفعتك. يمكنك تحميل إيصالك من صفحة الطلب.",
+  "msg.spin_unlocked.t": "لقد فتحت عجلة الحظ! 🎡",
+  "msg.spin_unlocked.b": "شكراً لطلبك بقيمة 10,000 سيدي غاني أو أكثر. افتح تطبيق TechRight وأدر العجلة لتربح خصماً يصل إلى 30٪ على منتجات مختارة.",
   momoTxnId: "رقم معاملة MoMo",
   paymentRefLabel: "مرجع الدفع",
   contactTitle: "اتصل بنا",

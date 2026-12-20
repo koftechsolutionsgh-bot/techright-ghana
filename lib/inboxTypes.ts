@@ -1,6 +1,6 @@
 export type SystemCode =
   | "welcome" | "order_placed" | "order_confirmed" | "order_packed"
-  | "order_out_for_delivery" | "order_delivered" | "order_cancelled" | "payment_confirmed";
+  | "order_out_for_delivery" | "order_delivered" | "order_cancelled" | "payment_confirmed" | "spin_unlocked";
 
 export interface Message {
   id: string;
@@ -26,5 +26,5 @@ export function systemText(m: Message, t: (k: string, v?: Record<string, string 
 
 export const MSG_ICON: Record<string, string> = {
   welcome: "🎉", order_placed: "🛍️", order_confirmed: "✅", order_packed: "📦",
-  order_out_for_delivery: "🚚", order_delivered: "🏠", order_cancelled: "❌", payment_confirmed: "💳",
+  order_out_for_delivery: "🚚", order_delivered: "🏠", order_cancelled: "❌", payment_confirmed: "💳", spin_unlocked: "🎡",
 };

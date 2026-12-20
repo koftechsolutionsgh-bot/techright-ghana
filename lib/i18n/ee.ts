@@ -338,6 +338,8 @@ const ee: Dict = {
   "msg.order_cancelled.b": "Woɖe asi le wò ɖoɖo ŋu. Ƒo nu kple kpekpeɖeŋu ne nubiabia le asiwò.",
   "msg.payment_confirmed.t": "Míexɔ gafiafia na {id}",
   "msg.payment_confirmed.b": "Wokpe wò gafiafia ɖe edzi. Àte ŋu aɖe wò rasiid le ɖoɖo la ƒe axa dzi.",
+  "msg.spin_unlocked.t": "You unlocked Spin & Win! 🎡",
+  "msg.spin_unlocked.b": "Thank you for your order of GH₵10,000 or more. Open the TechRight app and spin the wheel to win up to 30% off selected products.",
   momoTxnId: "MoMo transaction ID",
   paymentRefLabel: "Gafiafia ƒe nɔmba",
   contactTitle: "Ƒo nu kple mí",

@@ -39,7 +39,7 @@ function wholeNumber(values: Record<string, string>, key: string, errors: Record
 export async function editProductAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff("inventory.edit");
   const id = String(formData.get("id") ?? "");
-  const values = typed(formData, ["price", "oldPrice", "stock", "threshold", "reason", "category"]);
+  const values = typed(formData, ["price", "oldPrice", "stock", "threshold", "reason", "category", "spinDeal"]);
   const errors: Record<string, string> = {};
   const { price, oldPrice } = checkPrices(values, errors);
   const stock = wholeNumber(values, "stock", errors);
@@ -55,10 +55,10 @@ export async function editProductAction(_prev: FormState, formData: FormData): P
   }
   if (Object.keys(errors).length) return { errors, values };
 
-  const r = await editProduct(id, source, { price, oldPrice, lowStockThreshold: threshold, stockSet: stock, stockReason: values.reason, category: values.category || undefined }, staff.email);
+  const r = await editProduct(id, source, { price, oldPrice, lowStockThreshold: threshold, stockSet: stock, stockReason: values.reason, category: values.category || undefined, spinDeal: values.spinDeal === "on" }, staff.email);
   if (!r) return { errors: { form: "This product no longer exists. It may have been deleted." }, values };
   const changed = JSON.stringify(r.before) !== JSON.stringify(r.after);
-  if (changed) await audit({ actorId: staff.id, actorName: actorLabel(staff), action: r.before.price !== r.after.price ? "product.price" : r.before.category !== r.after.category ? "product.category" : "product.edit", targetType: "product", targetId: id, reason: stock !== current!.left ? values.reason : undefined, before: r.before, after: r.after });
+  if (changed) await audit({ actorId: staff.id, actorName: actorLabel(staff), action: r.before.price !== r.after.price ? "product.price" : r.before.category !== r.after.category ? "product.category" : r.before.spinDeal !== r.after.spinDeal ? "product.spin_deal" : "product.edit", targetType: "product", targetId: id, reason: stock !== current!.left ? values.reason : undefined, before: r.before, after: r.after });
   done(id, changed ? "Saved" : "Nothing changed");
   return null;
 }

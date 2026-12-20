@@ -113,7 +113,10 @@ export async function releaseStock(lines: Line[], source: CatalogueSource, ref: 
   }
 }
 
-export interface ProductEdit { price?: number; oldPrice?: number; lowStockThreshold?: number; stockSet?: number; stockReason?: string; category?: string }
+export interface ProductEdit { price?: number; oldPrice?: number; lowStockThreshold?: number; stockSet?: number; stockReason?: string; category?: string; spinDeal?: boolean }
+
+/** The tag that puts a product in Spin & Win (lib/spin.ts SPIN_TAG; repeated here so the two files don't import each other). */
+const SPIN_TAG = "spin-deal";
 
 /** Applies a staff edit and returns the before/after values for the audit log. */
 export async function editProduct(id: string, source: CatalogueSource, e: ProductEdit, actor: string) {
@@ -121,25 +124,28 @@ export async function editProduct(id: string, source: CatalogueSource, e: Produc
   const read = async (): Promise<Product | null> => {
     if (sb && source === "sb") {
       const r = ok(await sb.from("products").select("*").eq("id", id).maybeSingle());
-      return r ? ({ id: r.id, name: r.name, category: r.category, price: Number(r.price), oldPrice: Number(r.old_price), left: r.stock_left, lowStockThreshold: r.low_stock_threshold } as Product) : null;
+      return r ? ({ id: r.id, name: r.name, category: r.category, price: Number(r.price), oldPrice: Number(r.old_price), left: r.stock_left, lowStockThreshold: r.low_stock_threshold, tags: r.tags ?? [] } as Product) : null;
     }
     return (await readLocalProducts()).find((p) => p.id === id) ?? null;
   };
   const before = await read();
   if (!before) return null;
+  const beforeTags = before.tags ?? [];
+  const wasSpin = beforeTags.includes(SPIN_TAG), isSpin = e.spinDeal ?? wasSpin;
+  const tags = isSpin === wasSpin ? beforeTags : isSpin ? [...beforeTags, SPIN_TAG] : beforeTags.filter((t) => t !== SPIN_TAG);
   const after = { price: e.price ?? before.price, oldPrice: e.oldPrice ?? before.oldPrice, lowStockThreshold: e.lowStockThreshold ?? before.lowStockThreshold ?? LOW_STOCK_DEFAULT, left: e.stockSet ?? before.left, category: e.category ?? before.category };
   if (sb && source === "sb") {
-    ok(await sb.from("products").update({ price: after.price, old_price: after.oldPrice, low_stock_threshold: after.lowStockThreshold, stock_left: after.left, category: after.category }).eq("id", id).select("id"));
+    ok(await sb.from("products").update({ price: after.price, old_price: after.oldPrice, low_stock_threshold: after.lowStockThreshold, stock_left: after.left, category: after.category, tags }).eq("id", id).select("id"));
   } else {
     const all = await readLocalProducts();
     const p = all.find((x) => x.id === id)!;
-    p.price = after.price; p.oldPrice = after.oldPrice; p.lowStockThreshold = after.lowStockThreshold; p.left = after.left; p.category = after.category;
+    p.price = after.price; p.oldPrice = after.oldPrice; p.lowStockThreshold = after.lowStockThreshold; p.left = after.left; p.category = after.category; p.tags = tags;
     await writeLocalProducts(all);
   }
   if (after.left !== before.left) await logMove({ productId: id, delta: after.left - before.left, qtyAfter: after.left, reason: e.stockReason ?? "recount", actor });
   return {
-    before: { price: before.price, oldPrice: before.oldPrice, lowStockThreshold: before.lowStockThreshold ?? LOW_STOCK_DEFAULT, stock: before.left, category: before.category },
-    after: { price: after.price, oldPrice: after.oldPrice, lowStockThreshold: after.lowStockThreshold, stock: after.left, category: after.category },
+    before: { price: before.price, oldPrice: before.oldPrice, lowStockThreshold: before.lowStockThreshold ?? LOW_STOCK_DEFAULT, stock: before.left, category: before.category, spinDeal: wasSpin },
+    after: { price: after.price, oldPrice: after.oldPrice, lowStockThreshold: after.lowStockThreshold, stock: after.left, category: after.category, spinDeal: isSpin },
   };
 }
 

@@ -337,6 +337,8 @@ const fr: Dict = {
   "msg.order_cancelled.b": "Votre commande a été annulée. Contactez le support pour toute question.",
   "msg.payment_confirmed.t": "Paiement reçu pour {id}",
   "msg.payment_confirmed.b": "Votre paiement est confirmé. Vous pouvez télécharger votre reçu depuis la page de la commande.",
+  "msg.spin_unlocked.t": "Vous avez débloqué Spin & Win ! 🎡",
+  "msg.spin_unlocked.b": "Merci pour votre commande de 10 000 GH₵ ou plus. Ouvrez l'application TechRight et faites tourner la roue pour gagner jusqu'à 30 % de réduction sur des produits sélectionnés.",
   momoTxnId: "ID de transaction MoMo",
   paymentRefLabel: "Référence de paiement",
   contactTitle: "Contactez-nous",

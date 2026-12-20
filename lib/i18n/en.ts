@@ -360,6 +360,8 @@ const en = {
   "msg.order_cancelled.b": "Your order was cancelled. Contact support if you have any questions.",
   "msg.payment_confirmed.t": "Payment received for {id}",
   "msg.payment_confirmed.b": "Your payment is confirmed. You can download your receipt from the order page.",
+  "msg.spin_unlocked.t": "You unlocked Spin & Win! 🎡",
+  "msg.spin_unlocked.b": "Thank you for your order of GH₵10,000 or more. Open the TechRight app and spin the wheel to win up to 30% off selected products.",
   momoTxnId: "MoMo transaction ID",
   paymentRefLabel: "Payment reference",
   contactTitle: "Contact us",

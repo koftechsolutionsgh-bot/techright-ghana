@@ -337,6 +337,8 @@ const zh: Dict = {
   "msg.order_cancelled.b": "您的订单已取消。如有疑问请联系客服。",
   "msg.payment_confirmed.t": "已收到订单 {id} 的付款",
   "msg.payment_confirmed.b": "付款已确认，可在订单页下载收据。",
+  "msg.spin_unlocked.t": "您已解锁幸运转盘！🎡",
+  "msg.spin_unlocked.b": "感谢您下单满 GH₵10,000。打开 TechRight 应用转动转盘，赢取精选商品最高 30% 折扣。",
   momoTxnId: "MoMo 交易编号",
   paymentRefLabel: "付款参考号",
   contactTitle: "联系我们",

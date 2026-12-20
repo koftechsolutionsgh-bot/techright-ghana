@@ -337,6 +337,8 @@ const ha: Dict = {
   "msg.order_cancelled.b": "An soke odarka. Tuntuɓi tallafi idan kana da tambaya.",
   "msg.payment_confirmed.t": "An karɓi biyan {id}",
   "msg.payment_confirmed.b": "An tabbatar da biyanka. Za ka iya sauke rasit ɗinka daga shafin oda.",
+  "msg.spin_unlocked.t": "You unlocked Spin & Win! 🎡",
+  "msg.spin_unlocked.b": "Thank you for your order of GH₵10,000 or more. Open the TechRight app and spin the wheel to win up to 30% off selected products.",
   momoTxnId: "Lambar ma'amalar MoMo",
   paymentRefLabel: "Lambar biyan kuɗi",
   contactTitle: "Tuntuɓe mu",

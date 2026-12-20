@@ -6,6 +6,7 @@ import { toE164 } from "@/lib/phone";
 import { checkoutMethods, startPaystackPayment } from "@/lib/paystack";
 import { appOrigin } from "@/lib/appOrigin";
 import { countHit, overLimit } from "@/lib/rateLimit";
+import { SpinError } from "@/lib/spin";
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
@@ -48,11 +49,16 @@ export async function POST(req: NextRequest) {
   if (method !== "paystack" && method !== "pod") return NextResponse.json({ error: "invalid_payment" }, { status: 400 });
   if (!checkoutMethods().includes(method)) return NextResponse.json({ error: "payment_unavailable" }, { status: 400 });
 
+  // A Spin & Win reward from the app (an id like spin_0a1b2c3d4e5f); the server checks it and works out the discount.
+  const rewardId = typeof body?.rewardId === "string" && /^spin_[a-f0-9]{12}$/.test(body.rewardId) ? body.rewardId : undefined;
+  if (body?.rewardId !== undefined && !rewardId) return NextResponse.json({ error: "reward_invalid" }, { status: 400 });
+
   let order;
   try {
-    order = await createOrder({ items, customer: { ...customer, phone }, payment: { method } }, user.id);
+    order = await createOrder({ items, customer: { ...customer, phone }, payment: { method }, ...(rewardId ? { rewardId } : {}) }, user.id);
   } catch (e) {
     if (e instanceof OutOfStockError) return NextResponse.json({ error: "out_of_stock", product: e.productName }, { status: 409 });
+    if (e instanceof SpinError) return NextResponse.json({ error: e.code }, { status: 400 });
     return NextResponse.json({ error: "order_failed" }, { status: 400 });
   }
   countHit(`order|${user.id}`, 3600_000);

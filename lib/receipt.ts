@@ -73,6 +73,7 @@ export function buildReceipt(o: Order): Promise<Buffer> {
       y += bold ? 24 : 18;
     };
     total("Subtotal", money(o.subtotal));
+    if (o.discount) total(`Spin & Win ${o.discount.percent}% off`, `-${money(o.discount.amount)}`);
     total("Delivery", o.delivery ? money(o.delivery) : "Free");
     doc.moveTo(left + 300, y).lineTo(right, y).lineWidth(1).strokeColor(yellow).stroke();
     y += 8;

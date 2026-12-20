@@ -8,6 +8,7 @@ import { getFlag } from "./settings";
 import { COLLECTIONS, inCollection, dailyRank, todayKey } from "./collections";
 import { readLocalProducts, catalogueStamp, reserveStock, releaseStock, OutOfStockError, type CatalogueSource } from "./inventory";
 import { wcEnabled, fetchWcProducts, pushOrderToWc } from "./woocommerce";
+import { grantSpin, releaseReward, useReward } from "./spin";
 
 /**
  * Data access layer. Everything reads/writes through the functions below, so
@@ -195,6 +196,8 @@ export interface Order {
   lines: { id: string; name: string; price: number; qty: number }[];
   subtotal: number;
   delivery: number;
+  /** Spin & Win discount (mobile app), taken off the total: total = subtotal - discount.amount + delivery. */
+  discount?: { percent: number; amount: number; rewardId: string };
   total: number;
   customer: OrderInput["customer"];
   payment: OrderInput["payment"];
@@ -216,12 +219,14 @@ const rowToOrder = (r: Row): Order => ({
   id: r.id, userId: r.user_id, trackingNumber: r.tracking_number, createdAt: r.created_at, status: r.status, history: r.history,
   paymentStatus: r.payment_status, ...(r.paid_at ? { paidAt: r.paid_at } : {}), ...(r.payment_ref ? { paymentRef: r.payment_ref } : {}),
   ...(r.test_payment ? { testPayment: true } : {}), lines: r.lines, subtotal: Number(r.subtotal), delivery: Number(r.delivery),
-  total: Number(r.total), customer: r.customer, payment: r.payment,
+  total: Number(r.total), customer: r.customer, payment: r.payment, ...(r.discount ? { discount: r.discount } : {}),
 });
 const orderToRow = (o: Order): Row => ({
   id: o.id, user_id: o.userId, tracking_number: o.trackingNumber, created_at: o.createdAt, status: o.status, history: o.history,
   payment_status: o.paymentStatus, paid_at: o.paidAt ?? null, payment_ref: o.paymentRef ?? null, test_payment: o.testPayment ?? false,
   lines: o.lines, subtotal: o.subtotal, delivery: o.delivery, total: o.total, customer: o.customer, payment: o.payment,
+  // Only sent when there is one, so orders keep working on a database that doesn't have the column yet.
+  ...(o.discount ? { discount: o.discount } : {}),
 });
 
 async function trackingTaken(code: string, jsonOrders: Order[] | null) {
@@ -253,8 +258,18 @@ export async function createOrder(input: OrderInput, userId: string): Promise<Or
   // (lib/paystack.ts), and pay-on-delivery orders are paid when delivered.
   const testPaid = process.env.NODE_ENV !== "production" && (input.payment.method === "momo" || input.payment.method === "card");
   const id = `TRG-${Date.now().toString(36).toUpperCase()}`;
+  // A Spin & Win reward takes one of its uses now (throws SpinError if it can't be used); it is given back below if
+  // the order isn't saved.
+  const reward = input.rewardId ? await useReward(userId, input.rewardId, id, lines, products) : null;
+  const discount = reward ? { percent: reward.percent, amount: reward.amount, rewardId: input.rewardId! } : undefined;
+  const giveBack = () => (discount ? releaseReward(discount.rewardId, id) : Promise.resolve());
   // Take the stock first (all or nothing). If anything is short, no order is created.
-  await reserveStock(lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty })), source, id);
+  try {
+    await reserveStock(lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty })), source, id);
+  } catch (e) {
+    await giveBack();
+    throw e;
+  }
   const order: Order = {
     id,
     userId,
@@ -264,7 +279,8 @@ export async function createOrder(input: OrderInput, userId: string): Promise<Or
     history: [{ status: "placed", at: now }],
     paymentStatus: testPaid ? "paid" : "pending",
     ...(testPaid ? { paidAt: now, testPayment: true, paymentRef: `TEST-${Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join("")}` } : {}),
-    lines, subtotal, delivery, total: subtotal + delivery,
+    lines, subtotal, delivery, ...(discount ? { discount } : {}),
+    total: Math.round((subtotal - (discount?.amount ?? 0) + delivery) * 100) / 100,
     customer: input.customer, payment: input.payment,
   };
   try {
@@ -276,6 +292,7 @@ export async function createOrder(input: OrderInput, userId: string): Promise<Or
     }
   } catch (e) {
     await releaseStock(lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty })), source, id, "order_failed");
+    await giveBack();
     throw e;
   }
   await pushOrderToWc({
@@ -337,10 +354,14 @@ export async function updateOrder(id: string, change: {
   if (change.status === "cancelled" && prevStatus !== "cancelled") {
     const { source } = await getCatalogue();
     await releaseStock(o.lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty })), source, o.id, "order_cancelled", change.by);
+    // ...and its Spin & Win use, if it had one.
+    if (o.discount) await releaseReward(o.discount.rewardId, o.id).catch((e) => console.error(`Spin reward not given back for ${o.id}:`, e));
   }
   // Tell the customer, in their inbox, what just happened.
   if (change.status && change.status !== prevStatus && change.status !== "placed") await notify(o.userId, `order_${change.status}` as SystemCode, { id: o.id, tracking: o.trackingNumber }, o.id);
   if (o.paymentStatus === "paid" && !wasPaid) await notify(o.userId, "payment_confirmed", { id: o.id }, o.id);
+  // A big order delivered earns a Spin & Win spin (lib/spin.ts checks the amount).
+  if (change.status === "delivered" && prevStatus !== "delivered") await grantSpin(o, true).catch((e) => console.error(`Spin not granted for ${o.id}:`, e));
   return o;
 }
 
