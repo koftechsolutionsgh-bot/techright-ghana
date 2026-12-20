@@ -184,6 +184,7 @@ const ga: Dict = {
   orderSummary: "Oda lɛ tsɔɔmɔ",
   delivery: "Kɛba",
   free: "Dɔŋŋ",
+  deliveryAtFee: "Available at a fee",
   total: "Fɛɛ",
   placing: "Wɔmiikɛ oda lɛ…",
   placeOrder: "Kɛ oda lɛ",

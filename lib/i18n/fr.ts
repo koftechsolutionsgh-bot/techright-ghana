@@ -183,6 +183,7 @@ const fr: Dict = {
   orderSummary: "Récapitulatif",
   delivery: "Livraison",
   free: "Gratuite",
+  deliveryAtFee: "Disponible avec des frais",
   total: "Total",
   placing: "Envoi de la commande…",
   placeOrder: "Passer la commande",

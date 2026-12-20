@@ -204,6 +204,7 @@ const en = {
   orderSummary: "Order summary",
   delivery: "Delivery",
   free: "Free",
+  deliveryAtFee: "Available at a fee",
   total: "Total",
   placing: "Placing order…",
   placeOrder: "Place order",

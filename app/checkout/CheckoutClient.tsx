@@ -131,7 +131,7 @@ export default function CheckoutClient({ methods, testMode = false }: { methods:
           ))}
         </ul>
         <div className="flex justify-between text-sm"><span>{t("subtotal")}</span><span>{formatGHS(total)}</span></div>
-        <div className="flex justify-between text-sm"><span>{t("delivery")}</span><span>{delivery ? formatGHS(delivery) : t("free")}</span></div>
+        <div className="flex justify-between text-sm"><span>{t("delivery")}</span><span>{delivery ? formatGHS(delivery) : t("deliveryAtFee")}</span></div>
         <div className="flex justify-between border-t pt-3 text-lg font-bold text-navy"><span>{t("total")}</span><span>{formatGHS(total + delivery)}</span></div>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-xs text-sale">{error}</p>}
         <button disabled={busy} className="w-full rounded-lg bg-brand py-3 font-semibold text-ink hover:bg-brand-dark disabled:opacity-60">

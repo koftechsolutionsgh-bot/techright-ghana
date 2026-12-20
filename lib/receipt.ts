@@ -74,7 +74,7 @@ export function buildReceipt(o: Order): Promise<Buffer> {
     };
     total("Subtotal", money(o.subtotal));
     if (o.discount) total(`Spin & Win ${o.discount.percent}% off`, `-${money(o.discount.amount)}`);
-    total("Delivery", o.delivery ? money(o.delivery) : "Free");
+    total("Delivery", o.delivery ? money(o.delivery) : "Available at a fee");
     doc.moveTo(left + 300, y).lineTo(right, y).lineWidth(1).strokeColor(yellow).stroke();
     y += 8;
     total("Total paid", money(o.total), true);

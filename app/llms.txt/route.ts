@@ -1,8 +1,7 @@
-import { getAllProducts, DELIVERY_FEE, FREE_DELIVERY_MIN } from "@/lib/db";
+import { getAllProducts } from "@/lib/db";
 import { getMenuCategories } from "@/lib/categoryStore";
 import { groupByDept } from "@/lib/departments";
 import { CONTACT, openingHoursLines } from "@/lib/contactInfo";
-import { formatGHS } from "@/lib/format";
 import { AGENT_TOOLS } from "@/lib/agent/toolDefs";
 import { BRAND, BUSINESS, SHOP_SUMMARY, abs } from "@/lib/seo";
 import { paystackEnabled } from "@/lib/paystack";
@@ -29,7 +28,7 @@ export async function GET() {
 - Email: ${CONTACT.email}
 - Opening hours (Ghana time, GMT): ${openingHoursLines().join("; ")}
 - Prices are in Ghana cedis (GHS). ${priced} of ${products.length} products show a price; the others say "Ask for price" and are quoted by phone or WhatsApp.
-- Delivery is available, usually in less than 24 hours: ${formatGHS(DELIVERY_FEE)}, free on orders from ${formatGHS(FREE_DELIVERY_MIN)}. ${paystackEnabled() ? "Pay online at checkout through Paystack (Mobile Money: MTN, Telecel, AT; or Visa/Mastercard), or pay on delivery (cash or Mobile Money) within Accra." : "Pay on delivery (cash or Mobile Money) within Accra."}
+- Delivery is available at a fee, usually in less than 24 hours. ${paystackEnabled() ? "Pay online at checkout through Paystack (Mobile Money: MTN, Telecel, AT; or Visa/Mastercard), or pay on delivery (cash or Mobile Money) within Accra." : "Pay on delivery (cash or Mobile Money) within Accra."}
 - Change-of-mind returns within 2 calendar days for eligible items.
 - Each product page shows the price, stock, specifications and an "Add to cart" button; checkout needs a free account.
 

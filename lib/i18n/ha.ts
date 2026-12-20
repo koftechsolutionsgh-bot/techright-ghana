@@ -183,6 +183,7 @@ const ha: Dict = {
   orderSummary: "Taƙaitaccen oda",
   delivery: "Isarwa",
   free: "Kyauta",
+  deliveryAtFee: "Available at a fee",
   total: "Jimilla",
   placing: "Ana aika oda…",
   placeOrder: "Aika oda",

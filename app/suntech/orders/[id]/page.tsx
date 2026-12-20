@@ -64,7 +64,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <dl className="mt-3 space-y-1 border-t border-gray-100 pt-3 text-sm">
               <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{money(o.subtotal)}</dd></div>
               {o.discount && <div className="flex justify-between text-green-700"><dt>Spin &amp; Win {o.discount.percent}% off</dt><dd>-{money(o.discount.amount)}</dd></div>}
-              <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{o.delivery ? money(o.delivery) : "Free"}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Delivery</dt><dd>{o.delivery ? money(o.delivery) : "At a fee"}</dd></div>
               <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{money(o.total)}</dd></div>
             </dl>
           </Card>

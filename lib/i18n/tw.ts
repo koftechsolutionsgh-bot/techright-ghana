@@ -184,6 +184,7 @@ const tw: Dict = {
   orderSummary: "Oda no tɔfa",
   delivery: "Nsoa",
   free: "Ɛnyɛ hwee",
+  deliveryAtFee: "Available at a fee",
   total: "Nyinaa",
   placing: "Reka oda no…",
   placeOrder: "Hyɛ oda",

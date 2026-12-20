@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getAllProducts, getProductBySlug, getRelated, DELIVERY_FEE, FREE_DELIVERY_MIN } from "@/lib/db";
+import { getAllProducts, getProductBySlug, getRelated } from "@/lib/db";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbLd, productDescription, productLd, uniqueName } from "@/lib/seo";
 import { discountPct, formatGHS } from "@/lib/format";
@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="space-y-4">
       <JsonLd data={[
-        productLd(p, cat?.label ?? p.category, { fee: DELIVERY_FEE, freeFrom: FREE_DELIVERY_MIN }),
+        productLd(p, cat?.label ?? p.category),
         breadcrumbLd([{ name: "Home", path: "/" }, ...(dept ? [{ name: dept.label, path: `/department/${dept.slug}` }] : []), { name: cat?.label ?? p.category, path: `/category/${p.category}` }, { name: p.name, path: `/product/${p.slug}` }]),
       ]} />
       <nav className="text-xs text-gray-500">

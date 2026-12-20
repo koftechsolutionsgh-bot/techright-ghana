@@ -183,6 +183,7 @@ const ar: Dict = {
   orderSummary: "ملخص الطلب",
   delivery: "التوصيل",
   free: "مجاني",
+  deliveryAtFee: "متاح مقابل رسوم",
   total: "الإجمالي",
   placing: "جارٍ إرسال الطلب…",
   placeOrder: "تأكيد الطلب",

@@ -183,6 +183,7 @@ const zh: Dict = {
   orderSummary: "订单摘要",
   delivery: "配送费",
   free: "免费",
+  deliveryAtFee: "收费配送",
   total: "合计",
   placing: "正在提交订单…",
   placeOrder: "提交订单",

@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { LegalSection, InfoGrid, Steps } from "@/components/LegalPage";
 import JsonLd from "@/components/JsonLd";
-import { getAllProducts, DELIVERY_FEE, FREE_DELIVERY_MIN } from "@/lib/db";
+import { getAllProducts } from "@/lib/db";
 import { getMenuCategories } from "@/lib/categoryStore";
 import { groupByDept } from "@/lib/departments";
 import { CONTACT, MAPS_URL, SOCIALS, openingHoursLines } from "@/lib/contactInfo";
-import { formatGHS } from "@/lib/format";
 import { PAGE_UPDATED, longDate } from "@/lib/pageDates";
 import { BUSINESS, aboutPageLd, breadcrumbLd } from "@/lib/seo";
 import { paystackEnabled } from "@/lib/paystack";
@@ -48,7 +47,7 @@ export default async function AboutPage() {
         updated={longDate(PAGE_UPDATED.about)}
         eyebrow="🏪 Technology Done Right"
         intro="TechRight Computers, also known as TechRight Ghana, is a computer shop near City Light in Kokomlemle, Accra. We sell genuine computers, printers, networking gear and accessories at our shop and here on techrightghana.com."
-        badges={["Genuine products", ...(online ? ["Pay online or on delivery"] : ["Pay on delivery"]), `Free delivery from ${formatGHS(FREE_DELIVERY_MIN)}`, "2-day returns"]}
+        badges={["Genuine products", ...(online ? ["Pay online or on delivery"] : ["Pay on delivery"]), "Delivery available at a fee", "2-day returns"]}
         toc={Object.values(S)}
         helpTitle="Questions? Talk to us"
         helpText="Ask about a product, a price or an order. A real person at TechRight will reply."
@@ -75,7 +74,7 @@ export default async function AboutPage() {
           <Steps items={[
             { title: "Find what you need", body: <>Browse by department or use the search. Every product page shows the price, whether it is in stock and its specifications. Products marked &ldquo;Ask for price&rdquo;: call or WhatsApp us for a quote.</> },
             { title: "Order online", body: "Add products to your cart and check out. You sign in or create an account at checkout, so you can follow your orders later." },
-            { title: "Delivery", body: `Delivery is available, usually in less than 24 hours. It costs ${formatGHS(DELIVERY_FEE)}, and it's free on orders from ${formatGHS(FREE_DELIVERY_MIN)}.` },
+            { title: "Delivery", body: "Delivery is available at a fee, usually in less than 24 hours." },
             online
               ? { title: "Pay online or on delivery", body: "Pay at checkout through Paystack with Mobile Money (MTN, Telecel, AT) or a Visa or Mastercard card, on Paystack's secure page: we never see your card details or PIN. Or pay when your order arrives, with cash or Mobile Money (pay on delivery is available within Accra)." }
               : { title: "Pay on delivery", body: "Pay when your order arrives, with cash or Mobile Money. Pay on delivery is available within Accra." },

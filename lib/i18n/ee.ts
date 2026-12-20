@@ -184,6 +184,7 @@ const ee: Dict = {
   orderSummary: "Ɖoɖo ƒe kpɔkpɔ",
   delivery: "Hehe",
   free: "Womedzɔ o",
+  deliveryAtFee: "Available at a fee",
   total: "Katã",
   placing: "Mele ɖoɖo la ɖom…",
   placeOrder: "Ɖo ɖoɖo",

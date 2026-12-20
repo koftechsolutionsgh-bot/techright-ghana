@@ -1,6 +1,6 @@
 import "server-only";
 import type { Product } from "@/lib/types";
-import { getAllProducts, getProductBySlug, getProductsByCategory, DELIVERY_FEE, FREE_DELIVERY_MIN } from "@/lib/db";
+import { getAllProducts, getProductBySlug, getProductsByCategory } from "@/lib/db";
 import { findCategory, getDepartmentCategories, getMenuCategories, listCategories } from "@/lib/categoryStore";
 import { getDepartment, groupByDept } from "@/lib/departments";
 import { matchProducts, trackOrder } from "@/lib/ai/tools";
@@ -78,7 +78,7 @@ async function getProduct(a: Record<string, unknown>) {
     images: (p.images ?? []).map(abs),
     category: { slug: p.category, name: label(p.category), url: abs(`/category/${p.category}`) },
     department: dept ? { slug: dept.slug, name: dept.label, url: abs(`/department/${dept.slug}`) } : null,
-    how_to_buy: p.price > 0 ? `Order on the product page (${abs(`/product/${p.slug}`)}); delivery ${formatGHS(DELIVERY_FEE)}, free from ${formatGHS(FREE_DELIVERY_MIN)}.` : "Ask the shop for a price by phone or WhatsApp (see get_store_info).",
+    how_to_buy: p.price > 0 ? `Order on the product page (${abs(`/product/${p.slug}`)}); delivery is available at a fee.` : "Ask the shop for a price by phone or WhatsApp (see get_store_info).",
   };
 }
 
@@ -148,7 +148,7 @@ function storeInfo() {
     whatsapp: whatsappLink("Hello TechRight Computers"),
     email: CONTACT.email,
     social: Object.fromEntries(Object.entries(SOCIALS).filter(([, v]) => v)),
-    delivery: { fee: DELIVERY_FEE, free_from: FREE_DELIVERY_MIN, currency: "GHS", text: `Delivery is available, usually in less than 24 hours: ${formatGHS(DELIVERY_FEE)}, free on orders from ${formatGHS(FREE_DELIVERY_MIN)}.` },
+    delivery: { text: "Delivery is available at a fee, usually in less than 24 hours." },
     payment_at_checkout: checkoutMethods().map((m) => PAY_LABEL[m] ?? m),
     returns: { change_of_mind_days: 2, policy: abs("/refund-policy") },
     ordering: "Customers order on the website (sign-in needed at checkout) or by phone/WhatsApp. Products without a price are quoted on request.",
