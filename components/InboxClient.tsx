@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Message } from "@/lib/inboxTypes";
-import { MSG_ICON, systemText } from "@/lib/inboxTypes";
+import { MSG_ICON, picksOf, systemText } from "@/lib/inboxTypes";
 import { fmtDate } from "@/lib/orderUi";
 import { Send } from "./Icons";
 import { useAuth } from "./Auth";
@@ -228,6 +228,13 @@ export default function InboxClient({ initial }: { initial: Message[] }) {
               <h2 className="mt-3 text-xl font-bold tracking-tight text-ink">{systemText(selected, t).title}</h2>
               <p className="mt-1 text-[12px] text-gray-400">{fmtDate(selected.createdAt, true)}</p>
               <p className="mt-4 max-w-prose text-sm leading-6 text-gray-700">{systemText(selected, t).body}</p>
+              {picksOf(selected).length > 0 && (
+                <ul className="mt-5 space-y-2">
+                  {picksOf(selected).map((p) => (
+                    <li key={p.id}><Link href={`/product/${p.slug}`} className="flex items-center justify-between gap-3 rounded-2xl bg-page px-4 py-3 text-sm font-semibold text-ink transition hover:bg-brand/15">{p.name}<span aria-hidden="true">›</span></Link></li>
+                  ))}
+                </ul>
+              )}
               {selected.orderId && (
                 <div className="mt-6 flex flex-wrap gap-2">
                   <Link href={`/order/${selected.orderId}`} className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-ink-soft">{t("viewOrder")}</Link>

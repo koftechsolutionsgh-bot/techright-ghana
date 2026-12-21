@@ -92,7 +92,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <section className="rounded-card bg-white p-5 shadow-card">
         <h2 className="mb-2 font-bold text-ink"><T k="orderSummary" /></h2>
         {o.lines.map((l) => <div key={l.id} className="flex justify-between gap-3 border-b py-2 text-sm"><span>{l.qty} × {l.name}</span><span className="shrink-0">{formatGHS(l.price * l.qty)}</span></div>)}
-        <div className="flex justify-between pt-2 text-sm"><span><T k="delivery" /></span><span>{o.delivery ? formatGHS(o.delivery) : <T k="free" />}</span></div>
+        {o.discount && <div className="flex justify-between pt-2 text-sm text-green-700"><span>Spin &amp; Win ({o.discount.percent}% off)</span><span>-{formatGHS(o.discount.amount)}</span></div>}
+        <div className="flex justify-between pt-2 text-sm"><span><T k="delivery" /></span><span>{o.delivery ? formatGHS(o.delivery) : <T k="deliveryAtFee" />}</span></div>
         <div className="flex justify-between pt-1 text-lg font-bold text-ink"><span><T k="total" /></span><span>{formatGHS(o.total)}</span></div>
       </section>
     </div>

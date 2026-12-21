@@ -12,8 +12,8 @@ type Cat = { slug: string; label: string; visible: boolean };
  * Price, stock, low-stock level and category. A mistake comes back marked under the field with everything that was
  * typed still in place; only a clean save reloads the page with the saved values.
  */
-export function StockForm({ id, price, oldPrice, left, threshold, category, categories, reasons, editable }: {
-  id: string; price: number; oldPrice: number; left: number; threshold?: number; category: string; categories: Cat[]; reasons: readonly string[]; editable: boolean;
+export function StockForm({ id, price, oldPrice, left, threshold, category, spinDeal, categories, reasons, editable }: {
+  id: string; price: number; oldPrice: number; left: number; threshold?: number; category: string; spinDeal: boolean; categories: Cat[]; reasons: readonly string[]; editable: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(editProductAction, null);
   const v = state?.values, e = state?.errors ?? {};
@@ -42,6 +42,10 @@ export function StockForm({ id, price, oldPrice, left, threshold, category, cate
         <FieldError id="category-err" msg={e.category} />
         <p className="mt-1 text-[12px] text-gray-500">Where customers find this product. <Link href="/suntech/categories" className="font-semibold underline">Manage categories</Link></p>
       </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="spinDeal" defaultChecked={v ? v.spinDeal === "on" : spinDeal} disabled={!editable} className="mt-1 h-4 w-4 accent-brand" />
+        <span><b>Spin &amp; Win deal</b><span className="block text-[12px] text-gray-500">Customers who win on the app&apos;s Spin &amp; Win wheel (after a delivered order of GH₵10,000 or more) get their prize discount on this product.</span></span>
+      </label>
       <div>
         <label className={label} htmlFor="reason">Reason for a stock change</label>
         <select id="reason" name="reason" disabled={!editable} defaultValue={v?.reason ?? ""} className={`${field("reason")} ${changingStock && !e.reason ? "!border-brand ring-4 ring-brand/25" : ""}`} {...aria("reason")}>

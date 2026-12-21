@@ -21,6 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(can(full, "inventory.view") ? [{ href: "/suntech/inventory", label: "Stock", icon: "stock" as const }] : []),
     ...(can(full, "categories.manage") ? [{ href: "/suntech/categories", label: "Categories", icon: "tag" as const }] : []),
     ...(can(full, "messages.reply") ? [{ href: "/suntech/messages", label: waiting ? `Messages (${waiting})` : "Messages", icon: "mail" as const }] : []),
+    ...(can(full, "messages.broadcast") ? [{ href: "/suntech/recommend", label: "Recommend", icon: "tag" as const }] : []),
     ...(can(full, "chats.view") ? [{ href: "/suntech/chats", label: "Chats", icon: "chat" as const }] : []),
     ...(can(full, "audit.view") ? [{ href: "/suntech/audit", label: "Audit", icon: "audit" as const }] : []),
     ...(can(full, "staff.manage") ? [{ href: "/suntech/staff", label: "Staff", icon: "staff" as const }] : []),

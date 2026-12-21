@@ -8,6 +8,7 @@ import { requireStaff } from "@/lib/admin/session";
 import { can, STOCK_REASONS } from "@/lib/admin/perms";
 import { Card, Notice, PageHeader, btn, btnDanger, btnGhost, money, one, when } from "@/components/admin/ui";
 import { SpecsForm, StockForm } from "./ProductForms";
+import { SPIN_TAG } from "@/lib/spin";
 import { imageOpAction, uploadImagesAction } from "../../image-actions";
 import { ExternalIcon, ImageIcon, TrashIcon, UploadIcon } from "@/components/admin/Icons";
 import { deleteProductAction } from "../../delete-actions";
@@ -40,7 +41,7 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
       <Notice ok={one(sp.ok)} err={one(sp.err)} />
       {source === "wc" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">This product lives in WooCommerce. Edit it there.</p>}      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="Price and stock">
-          <StockForm id={p.id} price={p.price} oldPrice={p.oldPrice} left={p.left} threshold={p.lowStockThreshold} category={p.category} categories={cats.map(({ slug, label, visible }) => ({ slug, label, visible }))} reasons={STOCK_REASONS} editable={editable} />
+          <StockForm id={p.id} price={p.price} oldPrice={p.oldPrice} left={p.left} threshold={p.lowStockThreshold} category={p.category} spinDeal={p.tags.includes(SPIN_TAG)} categories={cats.map(({ slug, label, visible }) => ({ slug, label, visible }))} reasons={STOCK_REASONS} editable={editable} />
           <p className="mt-3 text-[12px] text-gray-500">Customers see {p.price > 0 ? money(p.price) : "“Ask for price”"} and &quot;{p.left} left&quot; now.</p>
         </Card>
         <Card title="Pictures" className="order-last lg:col-span-2" action={<span className="text-[12px] font-semibold text-gray-500">{images.length} of {MAX_PER_PRODUCT}</span>}>

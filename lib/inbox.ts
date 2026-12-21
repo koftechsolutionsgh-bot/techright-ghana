@@ -15,6 +15,7 @@ const FILE = path.join(DATA_DIR, "messages.json");
 import type { Message, SystemCode } from "./inboxTypes";
 import { DATA_DIR, writeData } from "./dataDir";
 import { sb, ok } from "./supabase";
+import { pushForMessage, sendPush } from "./push";
 export type { Message, SystemCode };
 
 async function read(): Promise<Message[]> {
@@ -33,10 +34,15 @@ const msgToRow = (m: Message) => ({
   text: m.text ?? null, order_id: m.orderId ?? null, created_at: m.createdAt, read: m.read, sender: m.by ?? null, needs_human: m.needsHuman ?? false,
 });
 async function add(m: Message) {
-  if (sb) { ok(await sb.from("messages").insert(msgToRow(m)).select("id")); return; }
-  const all = await read();
-  all.push(m);
-  await write(all);
+  if (sb) ok(await sb.from("messages").insert(msgToRow(m)).select("id"));
+  else {
+    const all = await read();
+    all.push(m);
+    await write(all);
+  }
+  // Tell the customer's phones (mobile app). Not awaited: the message is saved whether or not the push goes out.
+  const push = pushForMessage(m);
+  if (push) void sendPush(m.userId, push);
 }
 const newId = () => `m_${randomBytes(6).toString("hex")}`;
 

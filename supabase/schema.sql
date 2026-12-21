@@ -193,3 +193,32 @@ alter table app_settings enable row level security;
 -- ===== Support inbox: who wrote a message (customer / ai / staff) and whether the AI handed it to the team =====
 alter table messages add column if not exists sender text;
 alter table messages add column if not exists needs_human boolean not null default false;
+
+-- ===== Mobile app push notifications (Firebase Cloud Messaging), see lib/push.ts =====
+-- One row per phone: the token moves to whoever signed in last on that phone.
+create table if not exists push_tokens (
+  token text primary key,
+  user_id text not null,
+  platform text not null default 'android',
+  updated_at timestamptz not null default now()
+);
+create index if not exists push_tokens_user_idx on push_tokens (user_id);
+alter table push_tokens enable row level security;
+
+-- Spin & Win (mobile app): one spin per delivered order of GH₵10,000+, and the prize it won (lib/spin.ts).
+create table if not exists spin_rewards (
+  id          text primary key,
+  user_id     text not null,
+  order_id    text not null unique,
+  created_at  timestamptz not null default now(),
+  percent     integer,
+  spun_at     timestamptz,
+  expires_at  timestamptz,
+  uses_left   integer not null default 0,
+  used_orders jsonb not null default '[]'::jsonb
+);
+create index if not exists spin_rewards_user_idx on spin_rewards (user_id);
+alter table spin_rewards enable row level security;
+
+-- The Spin & Win discount an order used ({ percent, amount, rewardId }); null for most orders.
+alter table orders add column if not exists discount jsonb;

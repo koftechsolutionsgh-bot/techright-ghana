@@ -149,8 +149,8 @@ export function aboutPageLd(path: string, name: string) {
   };
 }
 
-/** One product with its price, stock, delivery charge and return terms (from the checkout and the return policy). */
-export function productLd(p: Product, categoryName: string, delivery: { fee: number; freeFrom: number }) {
+/** One product with its price, stock and return terms (from the checkout and the return policy). */
+export function productLd(p: Product, categoryName: string) {
   const url = abs(`/product/${p.slug}`);
   const mpn = p.specs?.["Part number"];
   return {
@@ -173,16 +173,6 @@ export function productLd(p: Product, categoryName: string, delivery: { fee: num
         price: p.price.toFixed(2),
         availability: availability(p),
         seller: { "@id": `${SITE_URL}/#store` },
-        shippingDetails: {
-          "@type": "OfferShippingDetails",
-          shippingRate: { "@type": "MonetaryAmount", value: p.price >= delivery.freeFrom ? 0 : delivery.fee, currency: "GHS" },
-          shippingDestination: { "@type": "DefinedRegion", addressCountry: "GH" },
-          deliveryTime: {
-            "@type": "ShippingDeliveryTime",
-            handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-            transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-          },
-        },
         hasMerchantReturnPolicy: {
           "@type": "MerchantReturnPolicy",
           applicableCountry: "GH",

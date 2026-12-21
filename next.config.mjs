@@ -35,7 +35,22 @@ const nextConfig = {
   // Product photos, hero cut-outs and brand logos rarely change: let browsers and the host's cache keep them instead of asking again on every view.
   async headers() {
     const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
-    return [{ source: "/:path*", headers: securityHeaders }, { source: "/products/:path*", headers: cache }, { source: "/brands/:path*", headers: cache }];
+    // API answers are never kept by the host's CDN (it otherwise adds "public, max-age=259200", 3 days, to any response
+    // without its own Cache-Control): accounts, orders, inbox and admin data must never be served from a shared cache.
+    const noStore = [{ key: "Cache-Control", value: "no-store" }];
+    // The public catalogue (products, categories, search) may be shared for one minute, so a price, stock or Spin & Win
+    // change reaches the app within a minute while the CDN still absorbs bursts. Later rules override earlier ones.
+    const catalogue = [{ key: "Cache-Control", value: "public, max-age=60, s-maxage=60, stale-while-revalidate=60" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/products/:path*", headers: cache },
+      { source: "/brands/:path*", headers: cache },
+      { source: "/api/:path((?!uploads/).*)", headers: noStore },
+      { source: "/api/products", headers: catalogue },
+      { source: "/api/products/:slug", headers: catalogue },
+      { source: "/api/categories", headers: catalogue },
+      { source: "/api/search", headers: catalogue },
+    ];
   },
   experimental: {
     // The shared host reports many CPU cores but little memory; 55 build workers got killed (SIGABRT) while generating pages, so cap them.
