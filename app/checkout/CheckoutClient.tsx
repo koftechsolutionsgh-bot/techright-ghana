@@ -15,7 +15,8 @@ import { isValidPhone } from "@/lib/phone";
 import type { CheckoutMethod as Method } from "@/lib/payments";
 import { PaystackMark, PaystackMethods, SecuredByPaystack } from "@/components/PaymentLogos";
 
-const FREE_MIN = 1000, FEE = 30;
+// No delivery fee is added at checkout (keep in step with DELIVERY_FEE in lib/db.ts).
+const FREE_MIN = 1000, FEE = 0;
 /** Each checkout choice: its title and the line under it (translation keys). */
 const CHOICES: Record<Method, [string, string]> = { paystack: ["payPaystack", "payPaystackSub"], pod: ["payPod", "payPodSub"] };
 const field = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand";

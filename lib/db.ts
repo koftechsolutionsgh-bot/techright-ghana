@@ -206,7 +206,8 @@ export interface Order {
 }
 
 export const FREE_DELIVERY_MIN = 1000;
-export const DELIVERY_FEE = 30;
+/** No fee is added to orders: delivery is arranged with the customer and shown as "Available at a fee". */
+export const DELIVERY_FEE = 0;
 
 async function readOrders() {
   return readJson<Order[]>(ORDERS_FILE, []);
