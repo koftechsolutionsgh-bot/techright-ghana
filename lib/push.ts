@@ -52,6 +52,18 @@ export async function removePushToken(token: string, userId?: string) {
   if (kept.length !== all.length) await writeData(FILE, JSON.stringify(kept, null, 2));
 }
 
+export interface AppDevice { platform: string; updatedAt: string }
+
+/** For the admin's Customers page: the phones each customer is signed in on in the app (no tokens, just the platform). */
+export async function appDevices(): Promise<Map<string, AppDevice[]>> {
+  const rows: TokenRow[] = sb
+    ? (ok(await sb.from("push_tokens").select("user_id,platform,updated_at")) ?? []).map((r: Record<string, string>) => ({ token: "", userId: r.user_id, platform: r.platform, updatedAt: r.updated_at }))
+    : await readFile();
+  const by = new Map<string, AppDevice[]>();
+  for (const r of rows) by.set(r.userId, [...(by.get(r.userId) ?? []), { platform: r.platform, updatedAt: r.updatedAt }]);
+  return by;
+}
+
 async function tokensFor(userId: string): Promise<string[]> {
   if (sb) return (ok(await sb.from("push_tokens").select("token").eq("user_id", userId)) ?? []).map((r) => r.token as string);
   return (await readFile()).filter((r) => r.userId === userId).map((r) => r.token);

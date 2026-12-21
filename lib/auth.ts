@@ -8,6 +8,7 @@ import { toE164 } from "./phone";
 import { DATA_DIR, writeData } from "./dataDir";
 import { sb, ok } from "./supabase";
 import { clearHits, countHit, overLimit } from "./rateLimit";
+import { markJoined, touchActivity } from "./activity";
 
 /**
  * Minimal auth: scrypt-hashed passwords, HMAC-signed session cookie, users in data/users.json.
@@ -116,7 +117,9 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
     const { uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (typeof exp !== "number" || exp < Date.now()) return null;
     const u = await userById(uid);
-    return u ? toPublic(u) : null;
+    if (!u) return null;
+    void touchActivity(u.id); // app or website, for the admin's Customers page
+    return toPublic(u);
   } catch { return null; }
 }
 
@@ -131,6 +134,7 @@ export async function signUp(input: { name?: string; email?: string; phone?: str
   if (password.length < 8 || password.length > 200 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return { error: "weak_password" };
   const user: StoredUser = { id: `u_${randomBytes(8).toString("hex")}`, name, email, phone: toE164(phone)!, passwordHash: hashPassword(password), createdAt: new Date().toISOString() };
   if (!(await addUser(user))) return { error: "email_taken" };
+  await markJoined(user.id);
   await notify(user.id, "welcome", { name: user.name.split(" ")[0] });
   await startSession(user.id);
   return { user: toPublic(user) };
@@ -186,7 +190,11 @@ export async function signInWithProvider(profile: { email: string; name: string;
   if (!u) {
     u = { id: `u_${randomBytes(8).toString("hex")}`, name: name || email.split("@")[0], email, phone: "", passwordHash: "", createdAt: new Date().toISOString(), avatarUrl: avatarUrl ?? "" };
     if (!(await addUser(u))) u = (await userByEmail(email))!; // lost a race with a parallel sign-in
-    else await notify(u.id, "welcome", { name: u.name.split(" ")[0] });
+    else {
+      // The app's Google sign-in runs in a browser tab without a session (see below), so it says which client it is.
+      await markJoined(u.id, opts.session === false ? "app" : "web");
+      await notify(u.id, "welcome", { name: u.name.split(" ")[0] });
+    }
   }
   const fresh: StoredUser = { ...u, name: name || u.name, avatarUrl: avatarUrl ?? u.avatarUrl ?? "" };
   if (fresh.name !== u.name || fresh.avatarUrl !== (u.avatarUrl ?? "")) {
@@ -262,6 +270,22 @@ export async function listUserIds(): Promise<string[]> {
     const rows = ok(await sb.from("users").select("id").order("created_at").range(from, from + 999)) ?? [];
     ids.push(...rows.map((r: { id: string }) => r.id));
     if (rows.length < 1000) return ids;
+  }
+}
+
+/** A customer account as staff see it on the Customers page. */
+export interface CustomerRow extends PublicUser { createdAt: string }
+
+/** For staff tools: every customer account, newest first. */
+export async function listUsers(): Promise<CustomerRow[]> {
+  const row = (u: StoredUser): CustomerRow => ({ ...toPublic(u), createdAt: u.createdAt });
+  if (!sb) return (await readUsers()).map(row).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const out: CustomerRow[] = [];
+  // Supabase returns at most 1,000 rows per request, so read in pages. The password hash is never fetched.
+  for (let from = 0; ; from += 1000) {
+    const rows = ok(await sb.from("users").select("id,name,email,phone,created_at,avatar_url").order("created_at", { ascending: false }).range(from, from + 999)) ?? [];
+    out.push(...rows.map((r: Record<string, string>) => row(rowToUser({ ...r, password_hash: "" }))));
+    if (rows.length < 1000) return out;
   }
 }
 

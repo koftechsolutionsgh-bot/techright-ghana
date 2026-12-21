@@ -5,7 +5,8 @@
  */
 export type Perm =
   | "orders.view" | "orders.update" | "orders.markpaid" | "orders.cancel"
-  | "inventory.view" | "inventory.edit" | "inventory.delete" | "inventory.bulkdelete" | "categories.manage" | "audit.view" | "staff.manage" | "chats.view" | "messages.reply" | "messages.broadcast";
+  | "inventory.view" | "inventory.edit" | "inventory.delete" | "inventory.bulkdelete" | "categories.manage" | "audit.view" | "staff.manage" | "chats.view" | "messages.reply" | "messages.broadcast"
+  | "customers.view";
 
 /** The tick boxes on a role's page, in plain words. */
 export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; hint?: string }[] }[] = [
@@ -23,7 +24,8 @@ export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; h
     { perm: "inventory.bulkdelete", label: "Delete in bulk", hint: "A whole category, or everything at once" },
   ] },
   { title: "Customers", items: [
-    { perm: "messages.reply", label: "Read and answer customer messages" },
+    { perm: "customers.view", label: "See customer accounts", hint: "Names, emails, phones, app or website, orders" },
+    { perm: "messages.reply", label: "Read and answer customer messages", hint: "Also message any customer from their account page" },
     { perm: "chats.view", label: "Read AI assistant chats" },
     { perm: "messages.broadcast", label: "Send product recommendations to all customers" },
   ] },
@@ -55,9 +57,9 @@ export function cleanPerms(perms: readonly unknown[]): Perm[] {
 export const OWNER = "owner";
 /** The other built-in roles as they come out of the box. The owner can rename them and change what they can do. */
 export const DEFAULT_ROLES = {
-  operations: { name: "Operations", perms: ["orders.view", "orders.update", "orders.cancel", "inventory.view", "chats.view", "messages.reply"] },
+  operations: { name: "Operations", perms: ["orders.view", "orders.update", "orders.cancel", "inventory.view", "customers.view", "chats.view", "messages.reply"] },
   inventory: { name: "Inventory", perms: ["inventory.view", "inventory.edit", "inventory.delete", "categories.manage"] },
-  support: { name: "Support", perms: ["orders.view", "chats.view", "messages.reply"] },
+  support: { name: "Support", perms: ["orders.view", "customers.view", "chats.view", "messages.reply"] },
   finance: { name: "Finance", perms: ["orders.view", "orders.markpaid", "audit.view"] },
 } satisfies Record<string, { name: string; perms: Perm[] }>;
 export const isBuiltIn = (id: string) => id === OWNER || Object.hasOwn(DEFAULT_ROLES, id);

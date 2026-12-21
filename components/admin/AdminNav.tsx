@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertIcon, BoxIcon, ChatIcon, MailIcon, HomeIcon, LockIcon, ReceiptIcon, StockIcon, TagIcon, UsersIcon } from "./Icons";
+import { AlertIcon, BoxIcon, ChatIcon, MailIcon, HomeIcon, LockIcon, ReceiptIcon, StockIcon, TagIcon, UsersIcon, CustomerIcon } from "./Icons";
 
-const ICONS = { tag: TagIcon, home: HomeIcon, orders: BoxIcon, stock: StockIcon, audit: ReceiptIcon, chat: ChatIcon, mail: MailIcon, staff: UsersIcon, account: LockIcon, alert: AlertIcon } as const;
+const ICONS = { tag: TagIcon, home: HomeIcon, orders: BoxIcon, stock: StockIcon, audit: ReceiptIcon, chat: ChatIcon, mail: MailIcon, customers: CustomerIcon, staff: UsersIcon, account: LockIcon, alert: AlertIcon } as const;
 export interface NavItem { href: string; label: string; icon: keyof typeof ICONS }
 
 /** Sidebar on wide screens, app-style bottom tab bar on phones. */

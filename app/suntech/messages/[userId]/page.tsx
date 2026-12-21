@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { findUserById } from "@/lib/auth";
 import { listSupportThreads, supportStamp } from "@/lib/inbox";
 import { requireStaff } from "@/lib/admin/session";
+import { can } from "@/lib/admin/perms";
 import { Avatar, Card, PageHeader, when } from "@/components/admin/ui";
 import { ConversationLive } from "./ConversationLive";
 
@@ -11,7 +12,7 @@ const WHO = { customer: "Customer", ai: "AI assistant", staff: "Team" } as const
 
 /** One customer's Support conversation in full, with the reply box under it. */
 export default async function ConversationPage({ params }: { params: Promise<{ userId: string }> }) {
-  await requireStaff("messages.reply");
+  const staff = await requireStaff("messages.reply");
   const { userId } = await params;
   const threads = await listSupportThreads();
   const t = threads.find((x) => x.userId === userId);
@@ -19,7 +20,10 @@ export default async function ConversationPage({ params }: { params: Promise<{ u
   const u = await findUserById(userId);
   return (
     <div className="space-y-4">
-      <Link href="/suntech/messages" className="text-sm font-semibold text-gray-500 hover:text-ink">← Customer messages</Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/suntech/messages" className="text-sm font-semibold text-gray-500 hover:text-ink">← Customer messages</Link>
+        {u && can(staff, "customers.view") && <Link href={`/suntech/customers/${userId}`} className="text-sm font-semibold text-gray-500 hover:text-ink">Customer details →</Link>}
+      </div>
       <PageHeader title={u?.name ?? "Unknown customer"} sub={[u?.email, u?.phone].filter(Boolean).join(" · ")} right={
         t.waitingForTeam ? <span className="rounded-full bg-brand px-3 py-1 text-[12px] font-bold text-ink">Needs a reply</span>
           : t.state === "team_active" ? <span className="rounded-full bg-green-100 px-3 py-1 text-[12px] font-bold text-green-700">Team replied</span>
