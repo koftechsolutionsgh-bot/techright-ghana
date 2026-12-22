@@ -100,8 +100,7 @@ export default function CheckoutClient({ methods, testMode = false }: { methods:
                 <input type="radio" name="method" checked={method === v} onChange={() => setMethod(v)} className="mt-1 accent-[#FFC107]" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-ink">{t(title)}</span>{v === "paystack" && <PaystackMark />}</span>
-                  <span className="block text-xs text-gray-500">{t(sub)}</span>
-                  {v === "paystack" && <span className="mt-2 block"><PaystackMethods /></span>}
+                  {v === "paystack" ? <span className="mt-2 block"><PaystackMethods label={t(sub)} /></span> : <span className="block text-xs text-gray-500">{t(sub)}</span>}
                 </span>
               </label>
             ))}

@@ -31,17 +31,39 @@ export const MoMoLogo = () => (
   </span>
 );
 
-/** A wallet without usable artwork (Paystack's badge still shows the old Vodafone / AirtelTigo names): its name in a pill. */
-const WalletName = ({ name }: { name: string }) => (
-  <span className={`${pill} !w-auto px-2 text-[10px] font-bold leading-none text-ink ring-1 ring-black/10`} title={name}>{name}</span>
+/** Telecel Cash and AT Money: the networks' current logos (Paystack's badge still shows the old Vodafone / AirtelTigo names). */
+export const TelecelCashLogo = () => (
+  <span className={`${pill} !w-[64px] !px-1`} role="img" aria-label="Telecel Cash" title="Telecel Cash">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/payments/telecel-cash.png" alt="" className="h-[22px] w-auto" />
+  </span>
 );
 
-/** Every way to pay through Paystack in Ghana, as shown under the checkout's Paystack option. */
-export const PaystackMethods = () => (
-  <span className="flex flex-wrap items-center gap-1.5" aria-label="Visa, Mastercard, MTN MoMo, Telecel Cash, AT Money">
-    <span className="contents [&>span]:ring-1 [&>span]:ring-black/10"><VisaLogo /><MastercardLogo /><MoMoLogo /></span>
-    <WalletName name="Telecel Cash" />
-    <WalletName name="AT Money" />
+export const ATMoneyLogo = () => (
+  <span className={pill} role="img" aria-label="AT Money" title="AT Money">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/payments/at-money.png" alt="" className="h-[26px] w-auto" />
+  </span>
+);
+
+/** Every way to pay through Paystack in Ghana, as shown under the checkout's Paystack option. `label` says it in words for screen readers. */
+export const PaystackMethods = ({ label }: { label: string }) => (
+  <span className="flex flex-wrap items-center gap-1.5 [&>span]:ring-1 [&>span]:ring-black/10" role="img" aria-label={label}>
+    <MoMoLogo /><TelecelCashLogo /><ATMoneyLogo /><VisaLogo /><MastercardLogo />
+  </span>
+);
+
+const WALLETS = [["mtn-momo", "MTN MoMo"], ["telecel-cash", "Telecel Cash"], ["at-money", "AT Money"]] as const;
+
+/** The three Mobile Money wallets, small, for a line of text (the home page's perks and ticker). */
+export const WalletLogos = ({ label }: { label: string }) => (
+  <span className="inline-flex flex-wrap items-center gap-1" role="img" aria-label={label}>
+    {WALLETS.map(([file, name]) => (
+      <span key={file} title={name} className="grid h-5 place-items-center rounded bg-white px-1 ring-1 ring-black/10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/payments/${file}.png`} alt="" className="h-4 w-auto max-w-none" />
+      </span>
+    ))}
   </span>
 );
 
