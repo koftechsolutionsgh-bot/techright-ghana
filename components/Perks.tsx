@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "./I18n";
+import { WalletLogos } from "./PaymentLogos";
 import { Truck, Shield, Phone, Return } from "./Icons";
 
 const PERKS = [
@@ -16,7 +17,7 @@ export default function Perks() {
       {PERKS.map(({ icon: Icon, k }) => (
         <div key={k} className="flex items-center gap-3 rounded-card bg-white p-3 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-4">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-brand"><Icon /></span>
-          <div className="min-w-0"><div className="text-[13px] font-semibold text-navy">{t(`${k}T`)}</div><div className="text-[11px] text-gray-500">{t(`${k}S`)}</div></div>
+          <div className="min-w-0"><div className="text-[13px] font-semibold text-navy">{t(`${k}T`)}</div><div className="text-[11px] text-gray-500">{k === "perkMomo" ? <span className="mt-1 block"><WalletLogos label={t("perkMomoS")} /></span> : t(`${k}S`)}</div></div>
         </div>
       ))}
     </section>
