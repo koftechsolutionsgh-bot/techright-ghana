@@ -171,7 +171,8 @@ export function pushForMessage(m: Message): PushContent | null {
   // The app shows its own welcome at sign-in.
   if (m.type === "system" && m.code === "welcome") return null;
   // Tapping a Spin & Win notice opens the wheel in the app; product picks open those products.
-  const payload = m.code === "spin_unlocked" ? "spin" : m.code === "picks" ? `picks:${m.vars?.ids ?? ""}` : m.orderId ? `order:${m.orderId}` : "messages";
+  // A picks message without products is a group message (lib/groupMessage.ts): it opens the inbox.
+  const payload = m.code === "spin_unlocked" ? "spin" : m.code === "picks" && m.vars?.ids ? `picks:${m.vars.ids}` : m.orderId ? `order:${m.orderId}` : "messages";
   if (m.type === "system" && m.code) {
     const dict = en as Record<string, string>;
     const t = dict[`msg.${m.code}.t`], b = dict[`msg.${m.code}.b`];

@@ -27,7 +27,7 @@ export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; h
     { perm: "customers.view", label: "See customer accounts", hint: "Names, emails, phones, app or website, orders" },
     { perm: "messages.reply", label: "Read and answer customer messages", hint: "Also message any customer from their account page" },
     { perm: "chats.view", label: "Read AI assistant chats" },
-    { perm: "messages.broadcast", label: "Send product recommendations to all customers" },
+    { perm: "messages.broadcast", label: "Send to many customers at once", hint: "Product recommendations, and group messages to app or website users" },
   ] },
   { title: "Records and team", items: [
     { perm: "audit.view", label: "See the audit log" },

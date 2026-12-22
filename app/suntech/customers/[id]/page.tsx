@@ -7,6 +7,8 @@ import { getOrdersByUser } from "@/lib/db";
 import { listMessages, whoWrote } from "@/lib/inbox";
 import { wantsOffers } from "@/lib/offers";
 import { pushConfigured } from "@/lib/push";
+import { deliverDue, listScheduled, sendWhenBounds } from "@/lib/scheduled";
+import ScheduledList from "@/components/admin/ScheduledList";
 import { Avatar, Card, PageHeader, StatusPill, PayPill, money, when } from "@/components/admin/ui";
 import { ago, ClientBadges } from "../bits";
 import MessageCustomer from "./MessageCustomer";
@@ -22,7 +24,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const c = await getCustomer(id);
   if (!c) notFound();
   const canMessage = can(staff, "messages.reply"), canOrders = can(staff, "orders.view");
-  const [orders, messages, offers] = await Promise.all([canOrders ? getOrdersByUser(id) : [], canMessage ? listMessages(id) : [], wantsOffers(id)]);
+  if (canMessage) await deliverDue().catch((e) => console.error("scheduled messages:", e));
+  const [orders, messages, offers, scheduled] = await Promise.all([
+    canOrders ? getOrdersByUser(id) : [], canMessage ? listMessages(id) : [], wantsOffers(id),
+    canMessage ? listScheduled((s) => s.target.kind === "customer" && s.target.userId === id) : [],
+  ]);
   const support = messages.filter((m) => m.type === "support");
   const first = c.name.split(" ")[0] || c.name;
   const waPhone = c.phone.replace(/\D/g, "");
@@ -96,7 +102,13 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   })}
                 </ul>
               )}
-              <MessageCustomer userId={c.id} firstName={first} push={c.devices.length > 0 && pushConfigured()} />
+              <MessageCustomer userId={c.id} firstName={first} push={c.devices.length > 0 && pushConfigured()} when={sendWhenBounds()} />
+              {scheduled.some((s) => s.status === "scheduled" || s.status === "failed") && (
+                <div className="mt-4 border-t border-gray-100 pt-2">
+                  <p className="text-[12px] font-semibold uppercase tracking-wide text-gray-500">Scheduled for {first}</p>
+                  <ScheduledList items={scheduled.filter((s) => s.status !== "sent" && s.status !== "cancelled")} showTarget={false} />
+                </div>
+              )}
             </Card>
           )}
 
