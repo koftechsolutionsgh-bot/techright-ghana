@@ -50,6 +50,18 @@ export async function notify(userId: string, code: SystemCode, vars: Record<stri
   await add({ id: newId(), userId, type: "system", dir: "in", code, vars, ...(orderId ? { orderId } : {}), createdAt: new Date().toISOString(), read: false });
 }
 
+/** Sends the same notice to many customers, a few at a time. Returns how many got it. */
+export async function notifyMany(userIds: string[], code: SystemCode, vars: Record<string, string>) {
+  let sent = 0;
+  // Without a database the inbox is one file, so messages are saved one after another to never overwrite each other.
+  const size = sb ? 10 : 1;
+  for (let i = 0; i < userIds.length; i += size) {
+    const results = await Promise.allSettled(userIds.slice(i, i + size).map((id) => notify(id, code, vars)));
+    sent += results.filter((r) => r.status === "fulfilled").length;
+  }
+  return sent;
+}
+
 export async function listMessages(userId: string) {
   if (sb) return (ok(await sb.from("messages").select("*").eq("user_id", userId).order("created_at")) ?? []).map(rowToMsg);
   return (await read()).filter((m) => m.userId === userId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));

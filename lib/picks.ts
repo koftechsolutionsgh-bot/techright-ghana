@@ -1,9 +1,8 @@
 import "server-only";
 import { getProductsByIds } from "./db";
 import { listUserIds } from "./auth";
-import { notify } from "./inbox";
+import { notifyMany } from "./inbox";
 import { optedOut } from "./offers";
-import { sb } from "./supabase";
 
 /** Product recommendations sent from the admin: up to this many products in one message. */
 export const MAX_PICKS = 5;
@@ -34,18 +33,7 @@ export async function preparePicks(input: PicksInput): Promise<{ vars: Record<st
   };
 }
 
-/** Sends to the given customers, a few at a time. Returns how many got it. */
-async function sendTo(userIds: string[], vars: Record<string, string>) {
-  let sent = 0;
-  // Without a database the inbox is one file, so messages are saved one after another to never overwrite each other.
-  const size = sb ? 10 : 1;
-  for (let i = 0; i < userIds.length; i += size) {
-    const batch = userIds.slice(i, i + size);
-    const results = await Promise.allSettled(batch.map((id) => notify(id, "picks", vars)));
-    sent += results.filter((r) => r.status === "fulfilled").length;
-  }
-  return sent;
-}
+const sendTo = (userIds: string[], vars: Record<string, string>) => notifyMany(userIds, "picks", vars);
 
 export const sendPicksTo = (userId: string, vars: Record<string, string>) => sendTo([userId], vars);
 

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/admin/session";
 import { listCustomers, usesApp, usesWeb, type Customer } from "@/lib/customers";
-import { Avatar, Card, PageHeader, input, btnGhost, money, one } from "@/components/admin/ui";
+import { can } from "@/lib/admin/perms";
+import { Avatar, Card, PageHeader, input, btn, btnGhost, money, one } from "@/components/admin/ui";
 import { SearchIcon } from "@/components/admin/Icons";
 import { ago, ClientBadges } from "./bits";
 
@@ -18,7 +19,7 @@ const VIEWS: { id: View; label: string; test: (c: Customer) => boolean }[] = [
 
 /** Every customer account, on the website and in the app, with search and filters. Each row opens the customer. */
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireStaff("customers.view");
+  const staff = await requireStaff("customers.view");
   const sp = await searchParams;
   const q = (one(sp.q) ?? "").trim().slice(0, 100);
   const view = VIEWS.find((v) => v.id === one(sp.view)) ?? VIEWS[0];
@@ -47,7 +48,9 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Customers" sub={`${all.length} account${all.length === 1 ? "" : "s"} on the website and in the app. Open a customer to see their orders and send them a message.`} />
+      <PageHeader title="Customers" sub={`${all.length} account${all.length === 1 ? "" : "s"} on the website and in the app. Open a customer to see their orders and send them a message.`} right={
+        can(staff, "messages.broadcast") ? <Link href={`/suntech/customers/message${view.id === "web" ? "?to=web" : ""}`} className={btn}>Message a group</Link> : undefined
+      } />
 
       <form className="flex gap-2" role="search">
         {view.id !== "all" && <input type="hidden" name="view" value={view.id} />}
