@@ -1,4 +1,5 @@
 import { searchProducts } from "@/lib/db";
+import { COLLECTIONS, inCollection } from "@/lib/collections";
 import ProductListing, { RawParams } from "@/components/ProductListing";
 import { T } from "@/components/I18n";
 import type { Metadata } from "next";
@@ -10,7 +11,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "";
   const cat = (Array.isArray(sp.cat) ? sp.cat[0] : sp.cat) ?? "";
   let products = await searchProducts(q);
-  if (cat) products = products.filter((p) => p.category === cat);
+  // A category from the search box, or a collection (laptops, gaming, student) from voice search.
+  if (cat) products = products.filter((p) => (COLLECTIONS[cat] ? inCollection(cat, p) : p.category === cat));
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-navy">{q ? <T k="resultsFor" vars={{ q }} /> : <T k="search" />}</h1>
