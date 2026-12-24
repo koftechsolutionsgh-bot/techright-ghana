@@ -25,6 +25,7 @@ import { paystackEnabled } from "@/lib/paystack";
 import { BRAND, storeLd, websiteLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
 import { festiveNow } from "@/lib/festive";
+import { khayaEnabled } from "@/lib/khaya";
 
 // Google Search Console ownership check (the "HTML tag" method): Google reads it from the home page's <head>, so it is
 // public by design. Setting GOOGLE_SITE_VERIFICATION on the server replaces it, e.g. after re-verifying with a new code.
@@ -59,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <AuthProvider>
             <CategoriesProvider categories={categories}>
             <Providers>
-              <HideOnAuth><TopStrip /><Header festive={festive?.season ?? null} /></HideOnAuth>
+              <HideOnAuth><TopStrip /><Header festive={festive?.season ?? null} voice={khayaEnabled()} /></HideOnAuth>
               <StorefrontMain>{children}</StorefrontMain>
               <HideOnAuth><Footer online={paystackEnabled()} /><MenuDrawer /><CartDrawer /><MobileTabBar /><WhatsAppFloat /></HideOnAuth>
               {aiEnabled() && <ChatWidget />}

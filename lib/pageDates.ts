@@ -5,7 +5,7 @@
 export const PAGE_UPDATED = {
   about: "2026-11-05",
   contact: "2026-11-04",
-  privacy: "2026-10-31",
+  privacy: "2026-12-23",
   dataDeletion: "2026-10-31",
   refund: "2026-11-01",
   terms: "2026-11-04",

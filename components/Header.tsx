@@ -31,7 +31,7 @@ export function Logo({ tone = "light", hat = false }: { tone?: "light" | "dark";
 const iconBtn = "relative grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20";
 
 /** `festive` is the season from lib/festive.ts (null outside it): lights under the header, a Santa hat on the logo and a Gift Ideas link, from 1 December to 6 January. */
-export default function Header({ festive = null }: { festive?: Season | null }) {
+export default function Header({ festive = null, voice = false }: { festive?: Season | null; voice?: boolean }) {
   const { count, total, setDrawerOpen, setMenuOpen, wishlist } = useStore();
   const t = useT();
   const { user, unread } = useAuth();
@@ -42,7 +42,7 @@ export default function Header({ festive = null }: { festive?: Season | null }) 
     <header className="sticky top-0 z-40 bg-ink/85 text-white backdrop-blur-lg">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-3 lg:gap-6">
         <Logo hat={!!festive} />
-        <div className="order-last hidden w-full md:order-none md:block md:flex-1"><SearchBox /></div>
+        <div className="order-last hidden w-full md:order-none md:block md:flex-1"><SearchBox voice={voice} /></div>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <Link href={user ? "/account" : "/signin"} className={`${iconBtn} hidden md:grid`} aria-label={user ? t("myAccount") : t("signIn")} title={user ? t("helloUser", { name: user.name.split(" ")[0] }) : t("signIn")}>
             {mounted && user ? <UserAvatar name={user.name} avatarUrl={user.avatarUrl} className="h-8 w-8 rounded-full text-sm font-bold text-brand" /> : <User className="h-5 w-5" />}
@@ -65,7 +65,7 @@ export default function Header({ festive = null }: { festive?: Season | null }) 
           </button>
         </div>
       </div>
-      <div className="mx-auto max-w-[1240px] px-4 pb-3 md:hidden"><SearchBox /></div>
+      <div className="mx-auto max-w-[1240px] px-4 pb-3 md:hidden"><SearchBox voice={voice} /></div>
 
       <div className="hidden border-t border-white/10 lg:block">
         <nav className="mx-auto flex max-w-[1240px] items-center gap-1 px-4 py-2 text-[13px]">

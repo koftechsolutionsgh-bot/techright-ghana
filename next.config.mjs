@@ -10,7 +10,7 @@ const isProd = process.env.NODE_ENV === "production";
 
 /**
  * Sent with every page and API answer. The site can't be shown inside another site's frame (stops clickjacking),
- * browsers don't guess file types, links to other sites only learn the domain, camera/mic/location are off, and the
+ * browsers don't guess file types, links to other sites only learn the domain, camera/location are off, the microphone works only on our own pages (voice search), and the
  * live site is HTTPS-only. The policy below doesn't restrict scripts, so nothing on the site needs changing for it.
  */
 const securityHeaders = [
@@ -18,7 +18,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   // One year. Only in production: localhost and the Wi-Fi test address are plain http.
   ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),

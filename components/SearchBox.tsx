@@ -10,8 +10,10 @@ import { formatGHS } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import ProductVisual from "./ProductVisual";
 import { useT } from "./I18n";
+import VoiceSearch from "./VoiceSearch";
 
-export default function SearchBox() {
+/** `voice` shows the microphone (only when Khaya is set up on the server). */
+export default function SearchBox({ voice = false }: { voice?: boolean }) {
   const router = useRouter();
   const t = useT();
   const categories = useCategories();
@@ -67,6 +69,7 @@ export default function SearchBox() {
         aria-label={t("search")}
         className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm outline-none"
       />
+      {voice && <VoiceSearch onOpen={() => setOpen(false)} />}
       <button type="submit" className="flex items-center gap-1 rounded-full bg-brand px-4 text-sm font-bold text-ink transition hover:bg-ink hover:text-brand sm:px-6">
         <Search className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">{t("search")}</span>
       </button>

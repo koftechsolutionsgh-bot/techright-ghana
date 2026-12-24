@@ -16,6 +16,9 @@ export const Cart = ({ className = "w-6 h-6" }: P) => (
 export const Search = ({ className = "w-5 h-5" }: P) => (
   <svg {...base} className={className}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.500-3.500" /></svg>
 );
+export const Mic = ({ className = "w-5 h-5" }: P) => (
+  <svg {...base} className={className}><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4" /></svg>
+);
 export const Menu = ({ className = "w-6 h-6" }: P) => (
   <svg {...base} className={className}><path d="M3 6h18M3 12h18M3 18h18" /></svg>
 );

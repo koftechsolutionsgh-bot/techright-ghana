@@ -51,6 +51,7 @@ export default function PrivacyPage() {
           { icon: "🛵", title: "Delivery", text: "The rider or courier bringing your order gets your name, phone number and delivery address." },
           { icon: "💳", title: "Payments", text: "When you pay by Mobile Money or card, the payment provider handles the payment. We don't store card numbers." },
           { icon: "🤖", title: "AI assistant", text: "What you type in the support chat is sent to Google's Gemini service so the assistant can write its reply." },
+          { icon: "🎤", title: "Voice search", text: "If you search by voice, your short recording is sent to Khaya AI to turn it into text and translate it. We don't keep the recording." },
           { icon: "🖥️", title: "Hosting", text: "The website and its data are hosted by Hostinger." },
           { icon: "🔗", title: "Google or Facebook", text: "Only when you choose to sign in with them." },
           { icon: "🏛️", title: "The law", text: "When Ghanaian law requires us to." },
