@@ -6,6 +6,7 @@ import { useAuth } from "./Auth";
 import type { Message } from "@/lib/inboxTypes";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { whatsappLink } from "@/lib/whatsapp";
+import { retryAfterMs, startPolling, type PollResult } from "@/lib/poll";
 import { useTypingSignal } from "@/lib/useTypingSignal";
 import { useStickToBottom } from "@/lib/useStickToBottom";
 
@@ -90,20 +91,23 @@ export default function ChatWidget() {
   // Signed-in customers chat in their Support thread, so every message and answer is also in their Inbox (and the team can step in).
   const [thread, setThread] = useState<Message[]>([]);
   const busyRef = useRef(false);
-  const loadThread = useCallback(async () => {
-    if (busyRef.current) return;
-    const d = await fetch("/api/inbox", { cache: "no-store" }).then((r) => r.json()).catch(() => null);
-    if (!d?.messages || busyRef.current) return;
+  const loadThread = useCallback(async (signal?: AbortSignal): Promise<PollResult> => {
+    if (busyRef.current) return "ok";
+    const r = await fetch("/api/inbox", { cache: "no-store", signal }).catch(() => null);
+    if (r?.status === 401) return "stop"; // the session has ended
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    if (!d?.messages) return { retryAfterMs: r ? retryAfterMs(r.headers) : 0 };
+    if (busyRef.current || signal?.aborted) return "ok";
     const support: Message[] = d.messages.filter((m: Message) => m.type === "support");
     setThread(support);
     const unread = support.filter((m) => m.dir === "in" && !m.read).map((m) => m.id);
     if (unread.length) fetch("/api/inbox/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: unread }) }).then(refreshUnread).catch(() => {});
+    return "ok";
   }, [refreshUnread]);
   useEffect(() => {
     if (!open || !signedIn) return;
-    loadThread();
-    const id = setInterval(loadThread, 30000); // slow safety net; the typing check below reloads as soon as something changes
-    return () => clearInterval(id);
+    // Slow safety net, paused while the page is hidden; the typing check below reloads as soon as something changes.
+    return startPolling({ every: 30_000, run: loadThread }).stop;
   }, [open, signedIn, loadThread]);
   // While the chat is open: is the team typing, and has the conversation changed? (then reload it straight away)
   const [staffTyping, setStaffTyping] = useState(false);
