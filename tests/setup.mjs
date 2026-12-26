@@ -1,7 +1,7 @@
 // Lets Node's own test runner load the site's TypeScript: "@/..." paths, missing extensions, and stand-ins for the parts
 // that need a real request, database or AI. Data goes to a throwaway folder, never the shop's own.
 import { registerHooks } from "node:module";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -43,6 +43,7 @@ registerHooks({
       : spec.startsWith(".") && ctx.parentURL?.startsWith("file:") && !ctx.parentURL.includes("node_modules") ? path.resolve(path.dirname(fileURLToPath(ctx.parentURL)), spec) : null;
     const file = base && [base, `${base}.ts`].find((f) => path.extname(f) && existsSync(f));
     if (!file) return next(spec, ctx);
+    if (file.endsWith(".json")) return { url: js(`export default ${readFileSync(file, "utf8")}`), shortCircuit: true };
     const stub = files[path.relative(root, file).replaceAll("\\", "/")];
     return stub ? { url: stub, shortCircuit: true } : { url: pathToFileURL(file).href, format: file.endsWith(".ts") ? "module-typescript" : undefined, shortCircuit: true };
   },

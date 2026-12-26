@@ -14,6 +14,7 @@ const KB = 1024, MB = 1024 * KB, MINUTE = 60_000;
 export function maxBody(pathname: string): number {
   if (pathname === "/api/voice-search") return 512 * KB; // a 12-second recording is 375 KB; the route has the exact limit
   if (pathname === "/api/paystack/webhook") return 256 * KB;
+  if (/^\/api\/staff\/stock\/[^/]+\/pictures$/.test(pathname)) return 3 * MB + 64 * KB; // one product picture; the route has the exact limit
   if (pathname.startsWith("/api/")) return 64 * KB;
   // Admin forms are posted to their own page. Only product pictures are big (next.config.mjs, serverActions).
   return pathname.startsWith("/suntech/inventory") ? 10 * MB : MB;
