@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --import ./tests/setup.mjs --test tests/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",

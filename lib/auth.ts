@@ -106,7 +106,8 @@ export async function endSession() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-export async function getCurrentUser(): Promise<PublicUser | null> {
+/** The customer id in a genuine, unexpired session cookie, else null. Never touches the database. */
+export async function sessionUserId(): Promise<string | null> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!raw) return null;
   const [payload, sig] = raw.split(".");
@@ -115,12 +116,23 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
   if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
   try {
     const { uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
-    if (typeof exp !== "number" || exp < Date.now()) return null;
-    const u = await userById(uid);
-    if (!u) return null;
-    void touchActivity(u.id); // app or website, for the admin's Customers page
-    return toPublic(u);
+    return typeof uid === "string" && typeof exp === "number" && exp >= Date.now() ? uid : null;
   } catch { return null; }
+}
+
+/** The customer a session belongs to, or null when the account is gone. Throws when the database can't be reached. */
+export async function loadSessionUser(uid: string): Promise<PublicUser | null> {
+  const u = await userById(uid);
+  if (!u) return null;
+  void touchActivity(u.id); // app or website, for the admin's Customers page
+  return toPublic(u);
+}
+
+/** The signed-in customer, or null. A database problem also counts as nobody signed in. */
+export async function getCurrentUser(): Promise<PublicUser | null> {
+  const uid = await sessionUserId(); // outside the try: Next.js must see what cookies() throws while it builds pages
+  if (!uid) return null;
+  try { return await loadSessionUser(uid); } catch { return null; }
 }
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);

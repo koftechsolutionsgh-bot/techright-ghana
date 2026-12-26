@@ -1,0 +1,43 @@
+// Lets Node's own test runner load the site's TypeScript: "@/..." paths, missing extensions, and stand-ins for the parts
+// that need a real request, database or AI. Data goes to a throwaway folder, never the shop's own.
+import { registerHooks } from "node:module";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), "trg-test-"));
+process.env.AUTH_SECRET = "test-secret";
+process.on("exit", () => rmSync(process.env.DATA_DIR, { recursive: true, force: true }));
+
+/** Tests set these: the cookies sent, the fake database (null: JSON files), and how often the AI check ran. */
+globalThis.fake = { cookies: {}, headers: {}, sb: null, resumed: 0 };
+
+const js = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
+const stubs = {
+  "server-only": js(""),
+  "next/headers": js(`
+    export const cookies = async () => ({ get: (n) => (n in fake.cookies ? { value: fake.cookies[n] } : undefined), set() {}, delete() {} });
+    export const headers = async () => new Headers(fake.headers);`),
+};
+const files = {
+  "lib/supabase.ts": js(`
+    export const sb = new Proxy({}, { get: (_, k) => fake.sb[k] });
+    export const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };`),
+  "lib/ai/inboxAgent.ts": js(`export const resumeStale = async () => { fake.resumed++; return null; };`),
+  "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {};`),
+};
+
+registerHooks({
+  resolve(spec, ctx, next) {
+    if (stubs[spec]) return { url: stubs[spec], shortCircuit: true };
+    if (spec === "next/server") return next("next/server.js", ctx);
+    const base = spec.startsWith("@/") ? path.join(root, spec.slice(2))
+      : spec.startsWith(".") && ctx.parentURL?.startsWith("file:") && !ctx.parentURL.includes("node_modules") ? path.resolve(path.dirname(fileURLToPath(ctx.parentURL)), spec) : null;
+    const file = base && [base, `${base}.ts`].find((f) => path.extname(f) && existsSync(f));
+    if (!file) return next(spec, ctx);
+    const stub = files[path.relative(root, file).replaceAll("\\", "/")];
+    return stub ? { url: stub, shortCircuit: true } : { url: pathToFileURL(file).href, format: file.endsWith(".ts") ? "module-typescript" : undefined, shortCircuit: true };
+  },
+});
