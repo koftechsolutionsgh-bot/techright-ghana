@@ -8,7 +8,7 @@ import { can } from "@/lib/admin/perms";
 import { LOW_STOCK_DEFAULT } from "@/lib/types";
 import { bulkProductsAction } from "../delete-actions";
 import { fillPricesAction } from "../inventory-actions";
-import PRICE_LIST from "@/lib/priceLists/2026-11-01.json";
+import { pricesToFill } from "@/lib/admin/catalogueOps";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const inCat = (slug: string) => products.filter((p) => p.category === slug).length;
   const qs = (o: { view?: string; cat?: string; q?: string }) => { const u = new URLSearchParams(); if (o.view) u.set("view", o.view); if (o.cat) u.set("cat", o.cat); if (o.q) u.set("q", o.q); const s = u.toString(); return `/suntech/inventory${s ? `?${s}` : ""}`; };
   const isLow = (p: { left: number; lowStockThreshold?: number }) => p.left <= (p.lowStockThreshold ?? LOW_STOCK_DEFAULT);
-  const listPrices = PRICE_LIST.prices as Record<string, number>;
-  const toPrice = products.filter((p) => !(p.price > 0) && listPrices[p.id] > 0).length;
+  const list = pricesToFill(products), toPrice = list.count;
   const rows = products
     .filter((p) => (!onlyLow || isLow(p)) && (!onlyIn || p.left > 0) && (!cat || p.category === cat) && (!q || `${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q)))
     .sort((a, b) => Number(isLow(b)) - Number(isLow(a)) || a.left - b.left);
@@ -42,7 +41,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       {source === "wc" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Products and stock are managed in WooCommerce right now, so editing is switched off here.</p>}
       {can(staff, "inventory.edit") && source !== "wc" && toPrice > 0 && (
         <form action={fillPricesAction} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-light px-4 py-3 ring-1 ring-brand/30">
-          <p className="text-sm text-ink"><b>{PRICE_LIST.title}:</b> {toPrice} product{toPrice === 1 ? "" : "s"} still showing “Ask for price” {toPrice === 1 ? "has a price" : "have prices"} on it ({PRICE_LIST.note.split(".")[0]}). Prices you&apos;ve already set won&apos;t change.</p>
+          <p className="text-sm text-ink"><b>{list.title}:</b> {toPrice} product{toPrice === 1 ? "" : "s"} still showing “Ask for price” {toPrice === 1 ? "has a price" : "have prices"} on it ({list.note}). Prices you&apos;ve already set won&apos;t change.</p>
           <button className={btn}>Fill in {toPrice} price{toPrice === 1 ? "" : "s"}</button>
         </form>
       )}

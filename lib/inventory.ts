@@ -61,7 +61,8 @@ export async function listMoves(productId?: string, limit = 100): Promise<StockM
 }
 
 export class OutOfStockError extends Error {
-  constructor(public productName: string) { super(`out_of_stock:${productName}`); }
+  productName: string;
+  constructor(productName: string) { super(`out_of_stock:${productName}`); this.productName = productName; }
 }
 
 interface Line { id: string; name: string; qty: number }
