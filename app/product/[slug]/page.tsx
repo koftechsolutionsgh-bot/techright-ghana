@@ -15,6 +15,9 @@ import { getDepartment } from "@/lib/departments";
 import BrandLogo from "@/components/BrandLogo";
 import { logoFor } from "@/lib/brands";
 import { findCategory } from "@/lib/categoryStore";
+import FaqSection from "@/components/FaqSection";
+import { faqLd, productFaq } from "@/lib/answers";
+import { paystackEnabled } from "@/lib/paystack";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -37,12 +40,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = await getRelated(p);
   const cat = await findCategory(p.category);
   const dept = cat?.dept ? getDepartment(cat.dept) : undefined;
+  const faq = productFaq(p, paystackEnabled());
   const off = p.oldPrice > p.price ? discountPct(p.price, p.oldPrice) : 0;
 
   return (
     <div className="space-y-4">
       <JsonLd data={[
         productLd(p, cat?.label ?? p.category),
+        faqLd(faq),
         breadcrumbLd([{ name: "Home", path: "/" }, ...(dept ? [{ name: dept.label, path: `/department/${dept.slug}` }] : []), { name: cat?.label ?? p.category, path: `/category/${p.category}` }, { name: p.name, path: `/product/${p.slug}` }]),
       ]} />
       <nav className="text-xs text-gray-500">
@@ -78,6 +83,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </dl>
         </section>
       )}
+      <FaqSection items={faq} />
       {related.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold text-navy"><T k="alsoLike" /></h2>
