@@ -7,11 +7,12 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), "trg-test-"));
+const shared = process.env.TEST_DATA_DIR; // set by a test that starts a second copy of the app on the same folder
+process.env.DATA_DIR = shared ?? mkdtempSync(path.join(tmpdir(), "trg-test-"));
 process.env.AUTH_SECRET = "test-secret";
-process.on("exit", () => rmSync(process.env.DATA_DIR, { recursive: true, force: true }));
+if (!shared) process.on("exit", () => rmSync(process.env.DATA_DIR, { recursive: true, force: true }));
 
-/** Tests set these: the cookies sent, the fake database (null: JSON files), and how often the AI check ran. */
+/** Tests set these: the cookies sent, the fake database (files: true before importing the site's code uses JSON files instead), and how often the AI check ran. */
 globalThis.fake = { cookies: {}, headers: {}, sb: null, resumed: 0 };
 
 const js = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
@@ -23,10 +24,11 @@ const stubs = {
 };
 const files = {
   "lib/supabase.ts": js(`
-    export const sb = new Proxy({}, { get: (_, k) => fake.sb[k] });
+    export const sb = fake.files ? null : new Proxy({}, { get: (_, k) => fake.sb[k] });
     export const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };`),
   "lib/ai/inboxAgent.ts": js(`export const resumeStale = async () => { fake.resumed++; return null; };`),
-  "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {};`),
+  "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {}; export const appDevices = async () => new Map();`),
+  "lib/db.ts": js(`export const listOrders = async () => [];`),
 };
 
 registerHooks({
