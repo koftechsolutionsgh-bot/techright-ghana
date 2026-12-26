@@ -49,8 +49,10 @@ export interface SpinReward {
 
 /** Why a reward can't be used at checkout; the code is returned to the app as the `error`. */
 export class SpinError extends Error {
-  constructor(public code: "reward_invalid" | "reward_expired" | "reward_used_up" | "no_spin_items") {
+  code: "reward_invalid" | "reward_expired" | "reward_used_up" | "no_spin_items";
+  constructor(code: "reward_invalid" | "reward_expired" | "reward_used_up" | "no_spin_items") {
     super(code);
+    this.code = code;
   }
 }
 

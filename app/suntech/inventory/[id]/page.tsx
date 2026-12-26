@@ -12,7 +12,7 @@ import { SPIN_TAG } from "@/lib/spin";
 import { imageOpAction, uploadImagesAction } from "../../image-actions";
 import { ExternalIcon, ImageIcon, TrashIcon, UploadIcon } from "@/components/admin/Icons";
 import { deleteProductAction } from "../../delete-actions";
-import { listOrders } from "@/lib/db";
+import { openOrdersWith, specNames } from "@/lib/admin/catalogueOps";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +27,8 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
   const cats = await listCategories();
   const images = p.images ?? [];
   const canDelete = can(staff, "inventory.delete") && source !== "wc";
-  const openOrders = canDelete ? (await listOrders()).filter((o) => o.status !== "delivered" && o.status !== "cancelled" && o.lines.some((l) => l.id === p.id)).length : 0;
+  const openOrders = canDelete ? await openOrdersWith(p.id) : 0;
   const editable = can(staff, "inventory.edit") && source !== "wc";
-  // Names already used across the catalogue, most common first, so staff reuse "Memory" rather than inventing "RAM size".
-  const nameCount = new Map<string, number>();
-  for (const x of products) for (const k of Object.keys(x.specs ?? {})) nameCount.set(k, (nameCount.get(k) ?? 0) + 1);
-  const specNames = [...new Set([...[...nameCount].sort((a, b) => b[1] - a[1]).map(([k]) => k), "Processor", "Memory", "Storage", "Display", "Graphics", "Operating system", "Battery", "Ports", "Weight", "Colour", "Warranty"])];
 
   return (
     <div className="space-y-4">
@@ -82,7 +78,7 @@ export default async function ProductEdit({ params, searchParams }: { params: Pr
         </Card>
         <Card title="Product specification" className="lg:order-1 lg:col-span-2" action={<span className="text-[12px] font-semibold text-gray-500">{Object.keys(p.specs ?? {}).length} rows</span>}>
           <div id="specs" className="scroll-mt-24" />
-          <SpecsForm id={p.id} description={p.description} specs={p.specs ?? {}} specNames={specNames} editable={editable} />
+          <SpecsForm id={p.id} description={p.description} specs={p.specs ?? {}} specNames={specNames(products)} editable={editable} />
         </Card>
         <Card title="Stock history">
           {moves.length === 0 ? <p className="text-sm text-gray-500">No stock changes recorded yet.</p> : (

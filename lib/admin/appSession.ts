@@ -78,7 +78,7 @@ export function staffRoute(perm: Perm | null, run: (c: Ctx) => Promise<unknown>)
 }
 
 export async function readBody(req: NextRequest): Promise<Record<string, unknown>> {
-  if (req.method === "GET") return {};
+  if (req.method === "GET" || req.headers.get("content-type")?.startsWith("image/")) return {}; // the route reads a picture itself
   const b = await req.json().catch(() => null);
   return b && typeof b === "object" && !Array.isArray(b) ? b : {};
 }

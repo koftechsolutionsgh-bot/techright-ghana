@@ -1,7 +1,7 @@
 // Lets Node's own test runner load the site's TypeScript: "@/..." paths, missing extensions, and stand-ins for the parts
 // that need a real request, database or AI. Data goes to a throwaway folder, never the shop's own.
 import { registerHooks } from "node:module";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -30,7 +30,8 @@ const files = {
     export const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };`),
   "lib/ai/inboxAgent.ts": js(`export const resumeStale = async () => { fake.resumed++; return null; };`),
   "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {}; export const appDevices = async () => new Map(); export const staffKey = (id) => "staff:" + id; export const removeAllPushTokens = async (k) => { (fake.forgotten ??= []).push(k); }; export const pushConfigured = () => true; export const sendStaffPush = async (ids, c) => { (fake.staffPushes ??= []).push({ ids, ...c }); };`),
-  "lib/db.ts": js(`export const listOrders = async () => [];`),
+  "lib/db.ts": js(`export const listOrders = async () => [];
+    export const getCatalogue = async () => ({ products: await (await import(${JSON.stringify(pathToFileURL(path.join(root, "lib/inventory.ts")).href)})).readLocalProducts(), source: "json" });`),
 };
 
 registerHooks({
@@ -41,6 +42,7 @@ registerHooks({
       : spec.startsWith(".") && ctx.parentURL?.startsWith("file:") && !ctx.parentURL.includes("node_modules") ? path.resolve(path.dirname(fileURLToPath(ctx.parentURL)), spec) : null;
     const file = base && [base, `${base}.ts`].find((f) => path.extname(f) && existsSync(f));
     if (!file) return next(spec, ctx);
+    if (file.endsWith(".json")) return { url: js(`export default ${readFileSync(file, "utf8")}`), shortCircuit: true };
     const stub = files[path.relative(root, file).replaceAll("\\", "/")];
     return stub ? { url: stub, shortCircuit: true } : { url: pathToFileURL(file).href, format: file.endsWith(".ts") ? "module-typescript" : undefined, shortCircuit: true };
   },
