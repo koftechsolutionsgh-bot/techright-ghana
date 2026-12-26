@@ -6,7 +6,7 @@
 export type Perm =
   | "orders.view" | "orders.update" | "orders.markpaid" | "orders.cancel"
   | "inventory.view" | "inventory.edit" | "inventory.delete" | "inventory.bulkdelete" | "categories.manage" | "audit.view" | "staff.manage" | "chats.view" | "messages.reply" | "messages.broadcast"
-  | "customers.view";
+  | "customers.view" | "security.view";
 
 /** The tick boxes on a role's page, in plain words. */
 export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; hint?: string }[] }[] = [
@@ -32,13 +32,14 @@ export const PERM_GROUPS: { title: string; items: { perm: Perm; label: string; h
   { title: "Records and team", items: [
     { perm: "audit.view", label: "See the audit log" },
     { perm: "staff.manage", label: "Manage staff and roles" },
+    { perm: "security.view", label: "See the security page", hint: "Attackers and AI bots, with their IP addresses" },
   ] },
 ];
 export const ALL_PERMS: Perm[] = PERM_GROUPS.flatMap((g) => g.items.map((i) => i.perm));
 export const PERM_LABEL = Object.fromEntries(PERM_GROUPS.flatMap((g) => g.items.map((i) => [i.perm, i.label]))) as Record<Perm, string>;
 
-/** Only the Owner role has these: whoever manages staff could make themselves owner, and bulk delete can empty the shop. */
-export const OWNER_ONLY: readonly Perm[] = ["staff.manage", "inventory.bulkdelete"];
+/** Only the Owner role has these: whoever manages staff could make themselves owner, bulk delete can empty the shop, and the security page lists visitors' IP addresses. */
+export const OWNER_ONLY: readonly Perm[] = ["staff.manage", "inventory.bulkdelete", "security.view"];
 /** Acting on orders or stock needs seeing them, so ticking one of these brings the "See" permission along. */
 const NEEDS: Partial<Record<Perm, Perm>> = {
   "orders.update": "orders.view", "orders.markpaid": "orders.view", "orders.cancel": "orders.view",

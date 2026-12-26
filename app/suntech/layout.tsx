@@ -26,6 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ...(can(full, "chats.view") ? [{ href: "/suntech/chats", label: "Chats", icon: "chat" as const }] : []),
     ...(can(full, "audit.view") ? [{ href: "/suntech/audit", label: "Audit", icon: "audit" as const }] : []),
     ...(can(full, "staff.manage") ? [{ href: "/suntech/staff", label: "Staff", icon: "staff" as const }] : []),
+    ...(can(full, "security.view") ? [{ href: "/suntech/security", label: "Security", icon: "security" as const }] : []),
     { href: "/suntech/account", label: "Account", icon: "account" },
   ] : [];
 

@@ -7,6 +7,7 @@ import { currentStaff, endStaffSession, startStaffSession } from "@/lib/admin/se
 import { verifyTotp } from "@/lib/admin/totp";
 import { audit } from "@/lib/admin/audit";
 import { getRole } from "@/lib/admin/roles";
+import { noteFailure } from "@/lib/security/log";
 import { clientIp, countHit, overLimit } from "@/lib/rateLimit";
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
@@ -28,11 +29,11 @@ export async function loginAction(formData: FormData) {
   const password = String(formData.get("password") ?? "").slice(0, 200);
   const ip = clientIp(await headers());
   const key = `login|${ip}|${email}`, emailKey = `login|*|${email}`;
-  if (throttled(key, 6, 15 * 60_000, false) || throttled(emailKey, LOGIN_PER_EMAIL, 15 * 60_000, false)) redirect("/suntech/login?err=rate");
+  if (throttled(key, 6, 15 * 60_000, false) || throttled(emailKey, LOGIN_PER_EMAIL, 15 * 60_000, false)) { noteFailure(await headers(), "staffBlocked", "/suntech/login"); redirect("/suntech/login?err=rate"); }
   const staff = email ? await getStaffByEmail(email) : null;
   // Always run a hash check so timing doesn't reveal whether the email exists.
   const good = staff ? verifyPassword(password, staff.passwordHash) : (verifyPassword(password, `${"00".repeat(16)}:${"00".repeat(64)}`), false);
-  if (!staff || !good || !staff.active) { throttled(key, 6, 15 * 60_000, true); throttled(emailKey, LOGIN_PER_EMAIL, 15 * 60_000, true); redirect("/suntech/login?err=bad"); }
+  if (!staff || !good || !staff.active) { noteFailure(await headers(), "staffLogin", "/suntech/login"); throttled(key, 6, 15 * 60_000, true); throttled(emailKey, LOGIN_PER_EMAIL, 15 * 60_000, true); redirect("/suntech/login?err=bad"); }
   await updateStaff(staff.id, { lastLoginAt: new Date().toISOString() });
   await startStaffSession(staff.id, false);
   await audit({ actorId: staff.id, actorName: staff.name, action: "staff.login", targetType: "staff", targetId: staff.id });
@@ -51,7 +52,7 @@ export async function setupAction(formData: FormData) {
   if (throttled(tkey, 5, 15 * 60_000, false) || throttled("adminkey|*", KEY_GUESSES_PER_HOUR, HOUR, false)) redirect("/suntech/setup?err=key");
   const key = process.env.ADMIN_KEY;
   const given = Buffer.from(String(formData.get("adminKey") ?? "")), want = Buffer.from(key ?? "");
-  if (!key || given.length !== want.length || !timingSafeEqual(given, want)) { throttled(tkey, 5, 15 * 60_000, true); throttled("adminkey|*", KEY_GUESSES_PER_HOUR, HOUR, true); redirect("/suntech/setup?err=key"); }
+  if (!key || given.length !== want.length || !timingSafeEqual(given, want)) { noteFailure(await headers(), "adminKey", "/suntech/setup"); throttled(tkey, 5, 15 * 60_000, true); throttled("adminkey|*", KEY_GUESSES_PER_HOUR, HOUR, true); redirect("/suntech/setup?err=key"); }
   const name = String(formData.get("name") ?? "").trim(), email = String(formData.get("email") ?? "").trim().toLowerCase(), password = String(formData.get("password") ?? "");
   if (name.length < 2 || !emailOk(email)) redirect("/suntech/setup?err=details");
   if (!passwordOk(password)) redirect("/suntech/setup?err=password");
@@ -76,7 +77,7 @@ export async function recoverAction(_prev: RecoverState, formData: FormData): Pr
   if (throttled("adminkey|*", KEY_GUESSES_PER_HOUR, HOUR, false)) return fail("Too many wrong keys have been tried. Try again in an hour.");
   const key = process.env.ADMIN_KEY;
   const given = Buffer.from(String(formData.get("adminKey") ?? "")), want = Buffer.from(key ?? "");
-  if (!key || given.length !== want.length || !timingSafeEqual(given, want)) { throttled(tkey, 5, 15 * 60_000, true); throttled("adminkey|*", KEY_GUESSES_PER_HOUR, HOUR, true); return fail("That ADMIN_KEY is not correct."); }
+  if (!key || given.length !== want.length || !timingSafeEqual(given, want)) { noteFailure(await headers(), "adminKey", "/suntech/recover"); throttled(tkey, 5, 15 * 60_000, true); throttled("adminkey|*", KEY_GUESSES_PER_HOUR, HOUR, true); return fail("That ADMIN_KEY is not correct."); }
   if (name.length < 2 || name.length > 60 || !emailOk(email)) return fail("Enter your name and a valid email.");
   if (!passwordOk(password)) return fail("Password needs at least 10 characters, with a letter and a number.");
   const existing = await getStaffByEmail(email);
@@ -106,7 +107,7 @@ export async function verifyTotpAction(formData: FormData) {
   if (!staff.totpSecret) redirect("/suntech/2fa");
   const key = `totp|${staff.id}`;
   if (throttled(key, 6, 10 * 60_000, false)) redirect("/suntech/2fa?err=rate");
-  if (!verifyTotp(staff.totpSecret, String(formData.get("code") ?? ""))) { throttled(key, 6, 10 * 60_000, true); redirect("/suntech/2fa?err=code"); }
+  if (!verifyTotp(staff.totpSecret, String(formData.get("code") ?? ""))) { noteFailure(await headers(), "staffCode", "/suntech/2fa"); throttled(key, 6, 10 * 60_000, true); redirect("/suntech/2fa?err=code"); }
   if (!staff.totpEnabled) {
     await updateStaff(staff.id, { totpEnabled: true });
     await audit({ actorId: staff.id, actorName: staff.name, action: "staff.2fa_enabled", targetType: "staff", targetId: staff.id });
