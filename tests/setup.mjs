@@ -18,6 +18,8 @@ globalThis.fake = { cookies: {}, headers: {}, sb: null, resumed: 0 };
 const js = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
 const stubs = {
   "server-only": js(""),
+  "next/navigation": js(`export const redirect = (to) => { throw new Error("redirect " + to); };`),
+  "next/cache": js("export const revalidatePath = () => {};"),
   "next/headers": js(`
     export const cookies = async () => ({ get: (n) => (n in fake.cookies ? { value: fake.cookies[n] } : undefined), set() {}, delete() {} });
     export const headers = async () => new Headers(fake.headers);`),
@@ -27,7 +29,7 @@ const files = {
     export const sb = fake.files ? null : new Proxy({}, { get: (_, k) => fake.sb[k] });
     export const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };`),
   "lib/ai/inboxAgent.ts": js(`export const resumeStale = async () => { fake.resumed++; return null; };`),
-  "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {}; export const appDevices = async () => new Map();`),
+  "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {}; export const appDevices = async () => new Map(); export const staffKey = (id) => "staff:" + id; export const removeAllPushTokens = async (k) => { (fake.forgotten ??= []).push(k); }; export const pushConfigured = () => true; export const sendStaffPush = async (ids, c) => { (fake.staffPushes ??= []).push({ ids, ...c }); };`),
   "lib/db.ts": js(`export const listOrders = async () => [];`),
 };
 

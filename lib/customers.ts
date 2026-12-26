@@ -44,3 +44,15 @@ export async function getCustomer(id: string): Promise<Customer | null> {
 
 export const usesApp = (c: Customer) => !!c.lastApp || c.joinedVia === "app";
 export const usesWeb = (c: Customer) => !!c.lastWeb || c.joinedVia === "web";
+
+/** A search over name, email and phone, as typed by staff. */
+export function matchesCustomer(q: string) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const digits = q.replace(/\D/g, "");
+  return (c: Customer) => {
+    if (!words.length) return true;
+    const hay = `${c.name} ${c.email}`.toLowerCase();
+    // Phone numbers are stored as +233…: "024 098 6467" and "240986467" both find +233240986467.
+    return words.every((w) => hay.includes(w)) || (digits.length >= 4 && c.phone.replace(/\D/g, "").includes(digits.replace(/^0/, "")));
+  };
+}

@@ -4,6 +4,10 @@ import path from "path";
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { DATA_DIR, writeData } from "../dataDir";
 import { sb, ok } from "../supabase";
+import { removeAllPushTokens, staffKey } from "../push";
+
+/** A lost phone or a leaver must stop getting alerts as well as access. Failing to do so never blocks the change itself. */
+const forgetPhones = (id: string) => removeAllPushTokens(staffKey(id)).catch((e) => console.error("staff phones not forgotten:", e));
 
 /** Staff accounts: Supabase `staff_users` when configured, otherwise staff.json in DATA_DIR. */
 const FILE = path.join(DATA_DIR, "staff.json");
@@ -74,8 +78,11 @@ export async function updateStaff(id: string, patch: Partial<Omit<Staff, "id" | 
   const cur = await getStaff(id);
   if (!cur) return null;
   const next = { ...cur, ...patch };
+  // These sign the staff app out (lib/admin/appSession.ts).
+  const signsOut = next.passwordHash !== cur.passwordHash || !next.active || (cur.totpSecret !== null && next.totpSecret !== cur.totpSecret);
   if (sb) ok(await sb.from("staff_users").update(toRow(next)).eq("id", id).select("id"));
   else await writeData(FILE, JSON.stringify((await readAll()).map((x) => (x.id === id ? next : x)), null, 2), { mode: 0o600 });
+  if (signsOut) await forgetPhones(id);
   return next;
 }
 
@@ -83,4 +90,5 @@ export async function updateStaff(id: string, patch: Partial<Omit<Staff, "id" | 
 export async function deleteStaff(id: string) {
   if (sb) ok(await sb.from("staff_users").delete().eq("id", id).select("id"));
   else await writeData(FILE, JSON.stringify((await readAll()).filter((x) => x.id !== id), null, 2), { mode: 0o600 });
+  await forgetPhones(id);
 }

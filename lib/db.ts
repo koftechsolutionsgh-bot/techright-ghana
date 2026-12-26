@@ -9,6 +9,7 @@ import { COLLECTIONS, inCollection, dailyRank, todayKey } from "./collections";
 import { readLocalProducts, catalogueStamp, reserveStock, releaseStock, OutOfStockError, type CatalogueSource } from "./inventory";
 import { wcEnabled, fetchWcProducts, pushOrderToWc } from "./woocommerce";
 import { grantSpin, releaseReward, useReward } from "./spin";
+import { alertNewOrder, alertOrderPaid } from "./staffAlerts";
 
 /**
  * Data access layer. Everything reads/writes through the functions below, so
@@ -301,6 +302,7 @@ export async function createOrder(input: OrderInput, userId: string): Promise<Or
     paymentLabel: input.payment.method === "momo" ? input.payment.network : input.payment.method === "card" ? "Card" : input.payment.method === "paystack" ? "Paystack (Mobile Money or card)" : "Pay on delivery",
     lines: lines.map((l) => ({ id: l.id, qty: l.qty })), customer: input.customer,
   });
+  void alertNewOrder(order); // the staff app; never throws
   await notify(userId, "order_placed", { id: order.id, tracking: order.trackingNumber }, order.id);
   if (testPaid) await notify(userId, "payment_confirmed", { id: order.id }, order.id);
   return order;
@@ -360,6 +362,8 @@ export async function updateOrder(id: string, change: {
   }
   // Tell the customer, in their inbox, what just happened.
   if (change.status && change.status !== prevStatus && change.status !== "placed") await notify(o.userId, `order_${change.status}` as SystemCode, { id: o.id, tracking: o.trackingNumber }, o.id);
+  // Staff only need telling about payments that came in by themselves, not ones a colleague marked.
+  if (o.paymentStatus === "paid" && !wasPaid && change.by === "Paystack") void alertOrderPaid(o);
   if (o.paymentStatus === "paid" && !wasPaid) await notify(o.userId, "payment_confirmed", { id: o.id }, o.id);
   // A big order delivered earns a Spin & Win spin (lib/spin.ts checks the amount).
   if (change.status === "delivered" && prevStatus !== "delivered") await grantSpin(o, true).catch((e) => console.error(`Spin not granted for ${o.id}:`, e));

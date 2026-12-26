@@ -52,6 +52,13 @@ export async function removePushToken(token: string, userId?: string) {
   if (kept.length !== all.length) await writeData(FILE, JSON.stringify(kept, null, 2));
 }
 
+/** Forgets every phone of a customer or staff member. */
+export async function removeAllPushTokens(userId: string) {
+  if (sb) { ok(await sb.from("push_tokens").delete().eq("user_id", userId).select("token")); return; }
+  const all = await readFile(), kept = all.filter((r) => r.userId !== userId);
+  if (kept.length !== all.length) await writeData(FILE, JSON.stringify(kept, null, 2));
+}
+
 export interface AppDevice { platform: string; updatedAt: string }
 
 /** For the admin's Customers page: the phones each customer is signed in on in the app (no tokens, just the platform). */
@@ -118,12 +125,19 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
 
 export interface PushContent { title: string; body: string; payload: string; tag: string }
 
+/** Staff phones (the TechRight Admin app) share the token table; the prefix keeps them apart from customers. */
+export const staffKey = (staffId: string) => `staff:${staffId}`;
+
 /** Sends to every phone the customer is signed in on. Never throws: a failed push must not break the order flow. */
-export async function sendPush(userId: string, content: PushContent) {
+export const sendPush = (userId: string, content: PushContent) => sendTo([userId], content, "techright_updates");
+/** The same for staff phones, on the admin app's own notification channel. */
+export const sendStaffPush = (staffIds: string[], content: PushContent) => sendTo(staffIds.map(staffKey), content, "staff_alerts");
+
+async function sendTo(userIds: string[], content: PushContent, channel: string) {
   const sa = serviceAccount();
   if (!sa) return;
   try {
-    const tokens = await tokensFor(userId);
+    const tokens = (await Promise.all(userIds.map(tokensFor))).flat();
     if (!tokens.length) return;
     const auth = await accessToken(sa);
     await Promise.all(tokens.map(async (token) => {
@@ -138,12 +152,14 @@ export async function sendPush(userId: string, content: PushContent) {
             android: {
               priority: "high",
               notification: {
-                // Same channel, icon, colour and sound as the app's own notifications (see lib/notifications.dart).
-                channel_id: "techright_updates",
+                // Same channel, icon, colour and sound as that app's own notifications (see its lib/notifications.dart).
+                channel_id: channel,
                 icon: "ic_stat_techright",
                 color: "#FFC107",
                 sound: "techright_chime",
                 tag: content.tag,
+                // Customers' names: hidden on a locked phone that hides private notifications.
+                ...(channel === "staff_alerts" ? { visibility: "PRIVATE" } : {}),
               },
             },
           },

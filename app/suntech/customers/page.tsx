@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/admin/session";
-import { listCustomers, usesApp, usesWeb, type Customer } from "@/lib/customers";
+import { listCustomers, matchesCustomer, usesApp, usesWeb, type Customer } from "@/lib/customers";
 import { can } from "@/lib/admin/perms";
 import { Avatar, Card, PageHeader, input, btn, btnGhost, money, one } from "@/components/admin/ui";
 import { SearchIcon } from "@/components/admin/Icons";
@@ -25,15 +25,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const view = VIEWS.find((v) => v.id === one(sp.view)) ?? VIEWS[0];
   const all = await listCustomers();
 
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const digits = q.replace(/\D/g, "");
-  const matches = (c: Customer) => {
-    if (!words.length) return true;
-    const hay = `${c.name} ${c.email}`.toLowerCase();
-    // Phone numbers are stored as +233…: "024 098 6467" and "240986467" both find +233240986467.
-    return words.every((w) => hay.includes(w)) || (digits.length >= 4 && c.phone.replace(/\D/g, "").includes(digits.replace(/^0/, "")));
-  };
-  const searched = all.filter(matches);
+  const searched = all.filter(matchesCustomer(q));
   const shown = searched.filter(view.test);
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(one(sp.page)) || 1));

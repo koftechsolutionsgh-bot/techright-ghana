@@ -28,6 +28,7 @@ export function ruleFor(method: string, pathname: string): Rule | null {
   if (read && pathname.startsWith("/api/uploads/")) return null; // product pictures: one page can show dozens
   if (pathname === "/api/paystack/webhook") return { name: "webhook", max: 600, byIp: true }; // signed; must not be lost
   if (pathname.startsWith("/api/admin/")) return { name: "admin", max: 600, byIp: true }; // an open conversation asks every second
+  if (pathname.startsWith("/api/staff/")) return { name: "staff", max: 600, byIp: true }; // the staff app; everyone in the shop shares its Wi-Fi
   if (pathname === "/api/mcp") return { name: "mcp", max: 120, byIp: true };
   if (pathname === "/api/search") return { name: "search", max: 120 };
   if (/^\/api\/orders\/[^/]+\/receipt$/.test(pathname)) return { name: "receipt", max: 20 }; // builds a PDF
