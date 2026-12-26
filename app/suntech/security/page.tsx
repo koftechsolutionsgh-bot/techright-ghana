@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/admin/session";
 import { KEEP_DAYS, securityReport, type Visitor } from "@/lib/security/log";
+import { hostReportsSince } from "@/lib/security/hostReports";
 import { Card, PageHeader, Stat, one, when } from "@/components/admin/ui";
 import { AlertIcon, ChatIcon, ShieldIcon, UsersIcon } from "@/components/admin/Icons";
 
@@ -48,6 +49,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   const show = SHOWS.find((s) => s.key === one(sp.show))?.key ?? "all";
   const r = await securityReport(days);
   const rows = r.visitors.filter((v) => show === "all" || v.kind === show);
+  const reports = show === "ai" ? [] : hostReportsSince(Date.now() - days * 864e5);
   const link = (d: number, s: string) => `/suntech/security?days=${d}&show=${s}`;
   return (
     <div className="space-y-4">
@@ -63,14 +65,24 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         <nav aria-label="Period" className="flex flex-wrap gap-2">{PERIODS.map((p) => <Link key={p.days} href={link(p.days, show)} aria-current={days === p.days ? "page" : undefined} className={chip(days === p.days)}>{p.label}</Link>)}</nav>
       </div>
       {r.full && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-100">There was so much traffic on at least one day that recording stopped until the next day. Real numbers are higher.</p>}
-      <Card>
+      {reports.map((h) => (
+        <Card key={h.id} title="Report from Hostinger">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><b className="text-lg">{h.title}</b><span className="text-[12px] text-gray-500">{when(h.start)} to {when(h.end)}</span></div>
+          <p className="mt-1 text-sm text-gray-600">{h.summary}</p>
+          <dl className="mt-3 divide-y divide-gray-100 text-sm">
+            {h.facts.map((f) => <div key={f.label} className="flex justify-between gap-4 py-2"><dt className="text-gray-600">{f.label}</dt><dd className="text-end font-semibold">{f.value}</dd></div>)}
+          </dl>
+          <p className="mt-2 rounded-2xl bg-gray-50 px-4 py-3 text-[13px] leading-relaxed text-gray-700">{h.note}</p>
+        </Card>
+      ))}
+      <Card title="Seen by this site">
         <ul className="divide-y divide-gray-100">
           {rows.slice(0, MAX_ROWS).map((v) => <Row key={`${v.kind}|${v.ip}`} v={v} />)}
           {rows.length === 0 && <li className="py-6 text-center text-sm text-gray-500">Nothing recorded in this period.</li>}
         </ul>
         {rows.length > MAX_ROWS && <p className="pt-3 text-center text-[12px] text-gray-500">Showing the latest {MAX_ROWS} of {rows.length}.</p>}
       </Card>
-      <p className="text-[12px] leading-relaxed text-gray-500">The system comes from what each visitor sends, and a skilled attacker can fake it or hide behind someone else&apos;s IP. Many phones on one mobile network can share an IP. A wrong staff password may just be a colleague&apos;s typing mistake. Records are deleted after {KEEP_DAYS} days.</p>
+      <p className="text-[12px] leading-relaxed text-gray-500">The system comes from what each visitor sends, and a skilled attacker can fake it or hide behind someone else&apos;s IP. Many phones on one mobile network can share an IP. A wrong staff password may just be a colleague&apos;s typing mistake. Records are deleted after {KEEP_DAYS} days. Reports from Hostinger are added by hand and are not counted in the numbers above.</p>
     </div>
   );
 }

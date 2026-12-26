@@ -24,6 +24,44 @@ const securityHeaders = [
   ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
 ];
 
+/**
+ * Addresses from the shop's previous websites that Google still visits (Search Console, December 2026), each sent to the
+ * page that replaced it. The first match wins, so specific addresses come before the catch-all for their group.
+ */
+const OLD_PAGES = [
+  ["/product-category/laptops/:path*", "/department/laptops"],
+  ["/product-category/desktops/all-in-one-pcs/hp-all-in-one-desktop", "/category/hp-aio"],
+  ["/product-category/desktops/all-in-one-pcs/lenovo-all-in-one-desktop", "/category/lenovo-aio"],
+  ["/product-category/desktops/:path*", "/department/desktops"],
+  ["/product-category/apple-products", "/category/apple"],
+  ["/product-category/printers-toners/hp-printers-copiers", "/category/hp-printers"],
+  ["/product-category/printers-toners/:path*", "/department/printers"],
+  ["/product-category/ups/apc", "/category/apc-ups"],
+  ["/product-category/ups/:path*", "/department/power"],
+  ["/product-category/accessories/:path*", "/department/accessories"],
+  ["/product-category/software/kaspersky-antivirus", "/category/antivirus"],
+  ["/product-category/software/:path*", "/department/software"],
+  ["/product-category/:path*", "/category/all"],
+  ["/product-tag/:tag(hp-laserjet.*)/:path*", "/category/hp-printers"],
+  ["/product-tag/:tag(hp|hp-omnibook|elite|elitebook|accra-laptop-hp)/:path*", "/category/hp-laptops"],
+  ["/product-tag/:tag(gaming.*|rtx.*)/:path*", "/category/gaming"],
+  ["/product-tag/standard-kit/:path*", "/category/starlink"],
+  ["/product-tag/wide-coverage/:path*", "/department/networking"],
+  ["/product-tag/:tag(laptop|intel|ultra-7|win11|windows-11|16gb-memory|15-6-inches)/:path*", "/category/laptops"],
+  ["/product-tag/:path*", "/category/all"],
+  ["/product-brands/lte-router", "/department/networking"],
+  ["/product-brands/:path*", "/category/all"],
+  ["/brand/:path*", "/category/all"],
+  ["/shop/:path*", "/category/all"],
+  ["/products", "/category/all"], // exact address only: /products/<file> are the product photos
+  ["/location/:path*", "/contact"],
+  ["/faq", "/contact"],
+  ["/order-tracking", "/track"],
+  ["/my-account/:path*", "/account"],
+  ["/my-account-2", "/account"],
+  ["/sitemap_index.xml", "/sitemap.xml"],
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Don't tell visitors (or attackers) which framework runs the site.
@@ -33,6 +71,9 @@ const nextConfig = {
   // Lets a phone or tablet on the same Wi-Fi open the dev server at http://<this computer's IP>:3000 (dev only; has no effect in production).
   allowedDevOrigins: ["10.*.*.*", "192.168.*.*", "172.*.*.*", "*.local"],
   // Product photos, hero cut-outs and brand logos rarely change: let browsers and the host's cache keep them instead of asking again on every view.
+  async redirects() {
+    return OLD_PAGES.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
     // API answers are never kept by the host's CDN (it otherwise adds "public, max-age=259200", 3 days, to any response

@@ -2,7 +2,7 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
-import { DATA_DIR, writeData } from "./dataDir";
+import { DATA_DIR } from "./dataDir";
 import { AUDIENCES, audienceIds, prepareGroupMessage, sendGroupMessage, type Audience } from "./groupMessage";
 import { sendSupport } from "./inbox";
 import { findUserById } from "./auth";
@@ -11,7 +11,7 @@ import { audit } from "./admin/audit";
 /**
  * Messages staff write now and send later: a group message (app users, website users or everyone) or a message to one
  * customer. Kept in DATA_DIR, outside the deployed app, so they survive deploys. deliverDue() sends whatever is due;
- * instrumentation.ts calls it every minute through /api/admin/cron/scheduled, and the admin pages call it when opened.
+ * a Hostinger cron job calls it every minute through /api/admin/cron/scheduled, and the admin pages call it when opened.
  * A group is worked out when the message goes out, so customers who start using the app before then get it too.
  */
 export type Target = { kind: "group"; audience: Audience; skipOptedOut: boolean } | { kind: "customer"; userId: string };
@@ -37,25 +37,64 @@ const FILE = path.join(DATA_DIR, "scheduled-messages.json");
 export const MAX_AHEAD_DAYS = 60;
 /** A message stuck in "sending" this long (the server restarted mid-send) is marked failed rather than sent twice. */
 const STUCK_MS = 15 * 60_000;
+/** A message this late (the site or the cron job was down) isn't sent: an old offer or greeting would confuse customers. */
+const TOO_LATE_MS = 24 * 3600_000;
 
+/** Throws when the file is there but can't be read, so a bad read is never taken for "no messages" and saved over them. */
 async function read(): Promise<Scheduled[]> {
-  try {
-    const v = JSON.parse(await fs.readFile(FILE, "utf8"));
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
+  let text: string;
+  try { text = await fs.readFile(FILE, "utf8"); }
+  catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return []; throw e; }
+  const v = JSON.parse(text);
+  if (!Array.isArray(v)) throw new Error("scheduled-messages.json is damaged");
+  return v;
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Hostinger runs several copies of the app at once, all using this file. Only the copy that manages to create the lock
+ * file may change it, so two copies can't send the same message or lose each other's changes. A change takes
+ * milliseconds: a lock older than 30 seconds was left by a copy that was stopped, and is removed.
+ */
+const LOCK = `${FILE}.lock`, LOCK_STALE_MS = 30_000, LOCK_WAIT_MS = 40_000;
+async function locked<T>(fn: () => Promise<T>): Promise<T> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  for (const start = Date.now(); ; await pause(20 + Math.random() * 40)) {
+    try { await (await fs.open(LOCK, "wx")).close(); break; }
+    catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code !== "EEXIST" && code !== "EPERM") throw e; // EPERM: Windows, while the lock is being removed
+      if (Date.now() - start > LOCK_WAIT_MS) throw new Error("scheduled messages are locked");
+      const made = await fs.stat(LOCK).then((s) => s.mtimeMs, () => null);
+      if (made !== null && Date.now() - made > LOCK_STALE_MS) await fs.rm(LOCK, { force: true });
+    }
+  }
+  try { return await fn(); } finally { await fs.rm(LOCK, { force: true }); }
+}
+
+/** Replaces the file in one step, so a reader never sees half of it. */
+async function save(all: Scheduled[]) {
+  const tmp = `${FILE}.${randomBytes(4).toString("hex")}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(all, null, 2));
+  for (let i = 0; ; i++) {
+    try { return await fs.rename(tmp, FILE); }
+    catch (e) { // Windows refuses while another copy is reading
+      if (i === 20) { await fs.rm(tmp, { force: true }); throw e; }
+      await pause(25);
+    }
   }
 }
 
-// One change at a time, so a delivery and a new booking can't overwrite each other.
+// One change at a time, in this copy of the app (the queue) and across all of them (the lock).
 let queue: Promise<unknown> = Promise.resolve();
 function change<T>(fn: (all: Scheduled[]) => T | Promise<T>): Promise<T> {
-  const run = queue.then(async () => {
+  const run = queue.then(() => locked(async () => {
     const all = await read();
     const out = await fn(all);
-    await writeData(FILE, JSON.stringify(all, null, 2));
+    await save(all);
     return out;
-  });
+  }));
   queue = run.catch(() => {});
   return run;
 }
@@ -63,7 +102,7 @@ function change<T>(fn: (all: Scheduled[]) => T | Promise<T>): Promise<T> {
 /** Upcoming first (soonest first), then the rest newest first. */
 export async function listScheduled(filter?: (s: Scheduled) => boolean): Promise<Scheduled[]> {
   await queue;
-  const all = (await read()).filter(filter ?? (() => true));
+  const all = (await read().catch((e) => { console.error("scheduled messages:", e); return [] as Scheduled[]; })).filter(filter ?? (() => true));
   const upcoming = all.filter((s) => s.status === "scheduled").sort((a, b) => a.sendAt.localeCompare(b.sendAt));
   const done = all.filter((s) => s.status !== "scheduled").sort((a, b) => (b.sentAt ?? b.sendAt).localeCompare(a.sentAt ?? a.sendAt));
   return [...upcoming, ...done];
@@ -133,21 +172,30 @@ async function send(s: Scheduled): Promise<number> {
   return sent;
 }
 
+const isDue = (s: Scheduled, now: number) => s.status === "scheduled" && new Date(s.sendAt).getTime() <= now;
+const isStuck = (s: Scheduled, now: number) => s.status === "sending" && now - new Date(s.sentAt ?? s.sendAt).getTime() > STUCK_MS;
+
 let running: Promise<number> | null = null;
 
 /** Sends every message whose time has come. Safe to call often and from several places at once. Returns how many went out. */
 export function deliverDue(now = Date.now()): Promise<number> {
   running ??= (async () => {
     try {
+      // Nearly every check finds nothing to do: it then only reads.
+      if (!(await read()).some((s) => isDue(s, now) || isStuck(s, now))) return 0;
       // Claim the due ones first (status "sending"), so a second call or a restart never sends them twice.
       const due = await change((all) => {
         for (const s of all) {
-          if (s.status === "sending" && now - new Date(s.sentAt ?? s.sendAt).getTime() > STUCK_MS) {
+          if (isStuck(s, now)) {
             s.status = "failed";
             s.error = "The server restarted while sending. Some customers may have got it; check before sending again.";
           }
+          if (isDue(s, now) && now - new Date(s.sendAt).getTime() > TOO_LATE_MS) {
+            s.status = "failed";
+            s.error = "Not sent: it was more than a day late. Send it again if you still want it to go out.";
+          }
         }
-        const ready = all.filter((s) => s.status === "scheduled" && new Date(s.sendAt).getTime() <= now);
+        const ready = all.filter((s) => isDue(s, now));
         for (const s of ready) { s.status = "sending"; s.sentAt = new Date(now).toISOString(); }
         return ready.map((s) => ({ ...s }));
       });

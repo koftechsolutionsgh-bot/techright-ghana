@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { addresses, detect, systemOf } from "@/lib/security/detect";
 import { noteFailure, securityReport, watch } from "@/lib/security/log";
+import { HOST_REPORTS, hostReportsSince } from "@/lib/security/hostReports";
 import { ALL_PERMS, OWNER_ONLY, cleanPerms } from "@/lib/admin/perms";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
@@ -56,4 +57,11 @@ test("hits are counted, saved, grouped by IP, and old days are deleted", async (
 test("only the owner can hold the permission", () => {
   assert.ok(ALL_PERMS.includes("security.view") && OWNER_ONLY.includes("security.view"));
   assert.deepEqual(cleanPerms(["security.view", "audit.view"]), ["audit.view"]);
+});
+
+test("Hostinger reports drop out once the chosen period has passed", () => {
+  const r = HOST_REPORTS.find((x) => x.id === "2026-12-26-flood"), end = Date.parse(r.end);
+  assert.ok(Date.parse(r.start) < end);
+  assert.ok(hostReportsSince(end - 1).includes(r));
+  assert.ok(!hostReportsSince(end + 1).includes(r));
 });

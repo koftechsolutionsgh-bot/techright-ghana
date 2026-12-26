@@ -9,7 +9,10 @@ import CategorySidebar from "@/components/CategorySidebar";
 import { T } from "@/components/I18n";
 import BudgetChips from "@/components/BudgetChips";
 import JsonLd from "@/components/JsonLd";
-import { BUSINESS, breadcrumbLd, itemListLd, priceRange } from "@/lib/seo";
+import { breadcrumbLd, itemListLd } from "@/lib/seo";
+import FaqSection from "@/components/FaqSection";
+import { faqLd, listingFaq, listingMeta } from "@/lib/answers";
+import { paystackEnabled } from "@/lib/paystack";
 
 /** A department with every product filed under its categories (hidden categories' products are still for sale). */
 async function load(slug: string) {
@@ -23,9 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const d = await load(slug);
   if (!d) return { title: "Department not found", robots: { index: false } };
-  const range = priceRange(d.products);
-  const description = `Shop ${d.products.length} ${d.dept.label} products at ${BUSINESS}, Kokomlemle, Accra${range ? `, from ${range}` : ""}. Genuine products with official warranty, fast delivery and pay on delivery in Ghana.`;
-  return { title: `${d.dept.label} – Prices in Ghana`, description, alternates: { canonical: `/department/${slug}` } };
+  const { title, description } = listingMeta(`department/${slug}`, d.dept.label, d.products);
+  return { title, description, alternates: { canonical: `/department/${slug}` } };
 }
 
 /** "View all" for a department: its categories as quick links on top, then all of its products. */
@@ -34,10 +36,11 @@ export default async function DepartmentPage({ params, searchParams }: { params:
   const d = await load(slug);
   if (!d) notFound();
   const raw = await searchParams;
+  const faq = listingFaq(`department/${slug}`, d.dept.label, d.products, paystackEnabled());
   const count = (cat: string) => d.products.filter((p) => p.category === cat).length;
   return (
     <div>
-      <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: d.dept.label, path: `/department/${slug}` }]), itemListLd(d.dept.label, d.products)]} />
+      <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: d.dept.label, path: `/department/${slug}` }]), itemListLd(d.dept.label, d.products), ...(faq.length ? [faqLd(faq)] : [])]} />
       <nav className="mb-3 text-xs text-gray-500"><Link href="/" className="hover:underline"><T k="home" /></Link> / <span className="text-gray-800"><T k={`dept.${slug}`} /></span></nav>
       <h1 className="mb-3 text-2xl font-bold text-ink"><T k={`dept.${slug}`} /></h1>
       {d.menu.length > 0 && (
@@ -54,6 +57,7 @@ export default async function DepartmentPage({ params, searchParams }: { params:
         <CategorySidebar activeDept={slug} className="hidden lg:block lg:self-start" />
         <ProductListing products={d.products} params={raw} />
       </div>
+      <FaqSection items={faq} className="mt-6" />
     </div>
   );
 }
