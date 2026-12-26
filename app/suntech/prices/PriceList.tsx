@@ -3,7 +3,7 @@ import { startTransition, useActionState, useEffect, useState } from "react";
 import { askPricesAction, raisePricesAction, undoPricesAction, type PriceState } from "../price-actions";
 import { Card, btn, btnGhost, input, label as labelCls, money, when } from "@/components/admin/ui";
 import type { Advice, CategoryPrices } from "@/lib/priceAdvice";
-import { DEFAULT_RISE, MAX_RISE, MIN_RISE, raisedPrice } from "@/lib/priceMath";
+import { DEFAULT_RISE, MAX_RISE, MIN_RISE, adviceFor as adviceOn, raisedPrice } from "@/lib/priceMath";
 
 interface Props { categories: CategoryPrices[]; advice: Advice | null; canEdit: boolean; aiOn: boolean; last: { at: string; by: string; label: string; count: number } | null }
 
@@ -34,8 +34,7 @@ export default function PriceList({ categories, advice, canEdit, aiOn, last }: P
   useEffect(() => { if (raised && "ok" in raised) { setTicked([]); setTyped({}); setSure(false); } }, [raised]);
   useEffect(() => { if (asked && "ok" in asked) { setTicked([]); setTyped({}); setSure(false); } }, [asked]);
 
-  // Advice is spent once the category has gone up after it was given.
-  const adviceFor = (c: CategoryPrices) => (advice && Object.hasOwn(advice.items, c.slug) && !(c.raised && c.raised.at > advice.at) ? advice.items[c.slug] : undefined);
+  const adviceFor = (c: CategoryPrices) => adviceOn(advice, c);
   const percentOf = (c: CategoryPrices) => typed[c.slug] ?? String(adviceFor(c)?.percent || DEFAULT_RISE);
   const valid = (s: string) => s !== "" && Number(s) >= MIN_RISE && Number(s) <= MAX_RISE;
   const suggested = categories.filter((c) => adviceFor(c)?.up);
