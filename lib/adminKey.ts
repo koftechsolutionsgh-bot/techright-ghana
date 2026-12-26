@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "crypto";
+import { noteFailure } from "./security/log";
 import { clientIp, countHit, overLimit } from "./rateLimit";
 
 /**
@@ -15,6 +16,7 @@ export function adminKeyError(req: NextRequest): NextResponse | null {
   if (overLimit(ipKey, 10) || overLimit("adminkey|*", 20)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   const given = Buffer.from(req.headers.get("x-admin-key") ?? ""), want = Buffer.from(key);
   if (given.length !== want.length || !timingSafeEqual(given, want)) {
+    noteFailure(req.headers, "adminKey", req.nextUrl.pathname);
     countHit(ipKey, 15 * 60_000);
     countHit("adminkey|*", 3600_000);
     return NextResponse.json({ error: "forbidden" }, { status: 403 });

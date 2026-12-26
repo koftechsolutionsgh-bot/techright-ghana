@@ -10,6 +10,7 @@ export const ReceiptIcon = I(<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d=
 export const UsersIcon = I(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.900 2.100 6.500 5.500" /><path d="M16 5a3.500 3.500 0 0 1 0 7M18 14.800c1.800.7 3 2.400 3.500 5.200" /></>);
 export const CustomerIcon = I(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.500 18.500c1.200-2.200 3.200-3.300 5.500-3.300s4.300 1.100 5.500 3.300" /></>);
 export const LockIcon = I(<><rect x="4.500" y="10.500" width="15" height="10" rx="2" /><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500" /></>);
+export const ShieldIcon = I(<><path d="M12 3 4.5 6v5.500c0 4.500 3 8 7.500 9.500 4.500-1.500 7.500-5 7.500-9.500V6z" /><path d="m9 12 2.200 2.200L15.200 10" /></>);
 export const LogoutIcon = I(<><path d="M9 4H5.500A1.500 1.500 0 0 0 4 5.500v13A1.500 1.500 0 0 0 5.500 20H9" /><path d="m16 8 4 4-4 4M20 12H9" /></>);
 export const TrendUpIcon = I(<><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></>);
 export const TrendDownIcon = I(<><path d="m3 7 6 6 4-4 8 8" /><path d="M15 17h6v-6" /></>);

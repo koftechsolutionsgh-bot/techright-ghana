@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
+import { watch } from "./lib/security/log";
 import { maintenancePage, maintenanceOver, REOPEN_AT } from "./lib/maintenancePage";
 
 /**
@@ -45,6 +46,7 @@ function home(req: NextRequest) {
 }
 
 export function proxy(req: NextRequest) {
+  watch(req.headers, req.nextUrl.pathname, req.nextUrl.search); // attackers and AI bots, for /suntech/security
   const flag = process.env.MAINTENANCE_MODE;
   // Closed until the reopening time, then open with no restart. MAINTENANCE_MODE=false opens it early.
   const on = flag !== "false" && (flag === "true" || MAINTENANCE_DEFAULT) && !maintenanceOver();
