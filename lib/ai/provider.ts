@@ -27,12 +27,12 @@ const COOL_MS = 3 * 60_000;
 
 /** One generateContent call. Thinking is kept minimal for speed and cost; models that do not accept that setting are retried without it.
  *  If a model is busy (429/500/503), hangs (9 s) or does not exist (404), it moves straight on to the next model. */
-async function callGemini(body: Record<string, unknown>): Promise<Response> {
+async function callGemini(body: Record<string, unknown>, slow?: { generationConfig: Record<string, unknown>; timeoutMs: number }): Promise<Response> {
   const send = (model: string, thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
-    body: JSON.stringify({ ...body, generationConfig: { temperature: 0.3, maxOutputTokens: 1800, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) } }),
-    signal: AbortSignal.timeout(9_000),
+    body: JSON.stringify({ ...body, generationConfig: { temperature: 0.3, maxOutputTokens: 1800, ...slow?.generationConfig, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) } }),
+    signal: AbortSignal.timeout(slow?.timeoutMs ?? 9_000),
   });
   const all = MODELS();
   const ready = all.filter((m) => (cooldown.get(m) ?? 0) < Date.now());
@@ -42,7 +42,7 @@ async function callGemini(body: Record<string, unknown>): Promise<Response> {
     let thinking = true;
     for (let tries = 0; tries < 2; tries++) {
       let r: Response;
-      try { r = await send(model, thinking); } catch (e) { lastErr = e; cooldown.set(model, Date.now() + COOL_MS); break; }
+      try { r = await send(model, thinking); } catch (e) { lastErr = e; if (!slow) cooldown.set(model, Date.now() + COOL_MS); break; } // a long staff question timing out says nothing about the chat
       if (r.status === 400 && thinking && /thinking/i.test(await r.clone().text())) { thinking = false; continue; }
       if (r.ok) { cooldown.delete(model); return r; }
       last = r;
@@ -53,6 +53,18 @@ async function callGemini(body: Record<string, unknown>): Promise<Response> {
   }
   if (last) return last;
   throw lastErr ?? new Error("Gemini unreachable");
+}
+
+/** One question answered as JSON in the shape of `schema` (staff tools such as AI prices). Needs a real key: there is no scripted stand-in. */
+export const jsonAiEnabled = () => !!process.env.GEMINI_API_KEY;
+export async function askJson(system: string, question: string, schema: Record<string, unknown>): Promise<unknown> {
+  const r = await callGemini(
+    { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: question }] }] },
+    { generationConfig: { maxOutputTokens: 8000, responseMimeType: "application/json", responseSchema: schema }, timeoutMs: 18_000 },
+  );
+  if (!r.ok) throw new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const data = await r.json();
+  return JSON.parse(((data.candidates?.[0]?.content?.parts ?? []) as Part[]).map((p) => p.text ?? "").join(""));
 }
 
 /** What an agent needs: its instructions, the tools it may call and how to run them. */
