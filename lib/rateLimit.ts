@@ -1,4 +1,5 @@
 import "server-only";
+import { visitorIp } from "./visitorIp";
 
 /**
  * In-memory rate limits (per server process), shared by every form and API that needs one.
@@ -51,9 +52,17 @@ export function clearHits(key: string) {
 }
 
 /**
- * The visitor's IP as Hostinger's proxy reports it. The browser can add its own X-Forwarded-For values, so limits keyed
- * by this are a convenience: anything that guards a password or key also has a limit that doesn't depend on the IP.
+ * Who a limit counts: the address that connected to Hostinger's CDN, which the CDN puts in X-Real-IP and at the END of
+ * X-Forwarded-For. Anything before that was written by the sender, so using it would let one person look like thousands.
+ * An IPv6 connection gets a whole /64 block of addresses, so those count as one.
+ * https://www.hostinger.com/support/hostinger-cdn-visitor-ip-addresses-in-logs-and-analytics/
  */
 export function clientIp(headers: Headers) {
-  return (headers.get("x-forwarded-for") ?? "").split(",")[0].trim().slice(0, 64) || "local";
+  const ip = visitorIp(headers);
+  if (!ip) return "local";
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::"), left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const full = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
 }

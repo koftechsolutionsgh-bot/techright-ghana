@@ -1,4 +1,4 @@
-import { isIP } from "net";
+import { toIp, visitorIp } from "../visitorIp";
 
 /**
  * Works out, from one request, whether it is an attack attempt or an AI bot, and what system sent it.
@@ -101,20 +101,10 @@ export function detect(pathname: string, search: string, ua: string): Hit | null
   return bot ? { kind: "ai", what: bot, path: shown } : null;
 }
 
-/** One address in standard form, or null when it isn't an IP address. */
-function toIp(raw: string) {
-  const v = raw.trim().replace(/^\[(.+)\](:\d+)?$/, "$1").replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, "$1").replace(/^::ffff:(?=\d+\.)/i, "");
-  return isIP(v) ? v : null;
-}
-
-/**
- * The sender's IP, plus the other addresses the request says it came through. A sender can put a made-up address first,
- * and the real one is then among the others, so those are kept and shown as well.
- */
+/** The sender's real IP, plus any other addresses the request claims to have come through (which can be made up). */
 export function addresses(headers: Headers): { ip: string; via: string[] } {
-  const parts = (headers.get("x-forwarded-for") ?? "").split(",").slice(0, 20).map((s) => s.trim()).filter(Boolean);
-  const ip = parts.length ? toIp(parts[0]) ?? "unknown" : toIp(headers.get("x-real-ip") ?? "") ?? "unknown";
-  const others = parts.slice(1).map(toIp).filter((v): v is string => !!v && v !== ip);
+  const ip = visitorIp(headers) ?? "unknown";
+  const others = (headers.get("x-forwarded-for") ?? "").split(",").slice(-20).map(toIp).filter((v): v is string => !!v && v !== ip);
   return { ip, via: [...new Set(others)].slice(-3) };
 }
 

@@ -32,7 +32,7 @@ function Row({ v }: { v: Visitor }) {
           <div><dt className="font-semibold">First seen</dt><dd>{when(v.first)}</dd></div>
           {v.what.length > 3 && <div><dt className="font-semibold">Everything it did</dt><dd>{v.what.map((w) => `${w.name}: ${w.count}`).join(" · ")}</dd></div>}
           <div><dt className="font-semibold">Pages it asked for (latest first)</dt>{v.paths.map((p) => <dd key={p} className="break-all font-mono text-[12px]">{p}</dd>)}</div>
-          {v.via.length > 0 && <div><dt className="font-semibold">Other addresses on the way (one may be the real sender)</dt><dd className="break-all font-mono text-[12px]">{v.via.join(", ")}</dd></div>}
+          {v.via.length > 0 && <div><dt className="font-semibold">Other addresses it claimed (these can be made up)</dt><dd className="break-all font-mono text-[12px]">{v.via.join(", ")}</dd></div>}
           <div><dt className="font-semibold">How it introduced itself</dt>{v.userAgents.map((u) => <dd key={u} className="break-all font-mono text-[12px]">{u || "(nothing)"}</dd>)}</div>
         </dl>
       </details>
@@ -70,7 +70,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         </ul>
         {rows.length > MAX_ROWS && <p className="pt-3 text-center text-[12px] text-gray-500">Showing the latest {MAX_ROWS} of {rows.length}.</p>}
       </Card>
-      <p className="text-[12px] leading-relaxed text-gray-500">System and IP come from what each visitor sends, and a skilled attacker can fake both. Many phones on one mobile network can share an IP. A wrong staff password may just be a colleague&apos;s typing mistake. Records are deleted after {KEEP_DAYS} days.</p>
+      <p className="text-[12px] leading-relaxed text-gray-500">The system comes from what each visitor sends, and a skilled attacker can fake it or hide behind someone else&apos;s IP. Many phones on one mobile network can share an IP. A wrong staff password may just be a colleague&apos;s typing mistake. Records are deleted after {KEEP_DAYS} days.</p>
     </div>
   );
 }
