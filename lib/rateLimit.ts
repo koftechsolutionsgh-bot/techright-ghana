@@ -41,6 +41,11 @@ export function allowHit(key: string, max: number, windowMs: number) {
   return true;
 }
 
+/** Whole seconds until `key`'s window ends (at least 1), for a 429's Retry-After header. */
+export function retryAfter(key: string) {
+  return Math.max(1, Math.ceil(((live(key)?.reset ?? 0) - Date.now()) / 1000));
+}
+
 export function clearHits(key: string) {
   buckets.delete(key);
 }
