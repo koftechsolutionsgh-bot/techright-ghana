@@ -29,7 +29,7 @@ test("AI bots, systems and addresses", () => {
   assert.deepEqual(systemOf(CHROME), { system: "Windows 10 or 11", program: "Chrome 140", device: "Computer" });
   assert.deepEqual(systemOf("Mozilla/5.0 (Linux; Android 14; SM-A15) AppleWebKit/537.36 Chrome/139.0 Mobile Safari/537.36"), { system: "Android 14", program: "Chrome 139", device: "Phone" });
   assert.equal(systemOf("python-requests/2.32").device, "Program or server");
-  assert.deepEqual(addresses(h("1.2.3.4, 5.6.7.8:443, 5.6.7.8")), { ip: "1.2.3.4", via: ["5.6.7.8"] });
+  assert.deepEqual(addresses(h("1.2.3.4, 9.9.9.9:443, 5.6.7.8")), { ip: "5.6.7.8", via: ["1.2.3.4", "9.9.9.9"] });
   assert.equal(addresses(h("<script>")).ip, "unknown");
 });
 

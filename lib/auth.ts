@@ -8,6 +8,7 @@ import { toE164 } from "./phone";
 import { DATA_DIR, writeData } from "./dataDir";
 import { sb, ok } from "./supabase";
 import { clearHits, countHit, overLimit } from "./rateLimit";
+import { SECRET_FILE, SESSION_COOKIE, readSecret, signSession, verifySession } from "./session";
 import { markJoined, touchActivity } from "./activity";
 
 /**
@@ -15,8 +16,6 @@ import { markJoined, touchActivity } from "./activity";
  * Like lib/db.ts, this is the only file to rewrite when moving to a real database / auth provider.
  */
 const USERS_FILE = path.join(DATA_DIR, "users.json");
-const SECRET_FILE = path.join(DATA_DIR, ".auth-secret");
-export const SESSION_COOKIE = "trg-session";
 const SESSION_DAYS = 30;
 
 /** avatarUrl: the Google profile photo, refreshed at every Google sign-in ("" when there is none). */
@@ -68,10 +67,8 @@ async function saveUser(u: StoredUser) {
 
 let secretCache: string | null = null;
 export async function getSecret() {
-  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
-  if (secretCache) return secretCache;
-  try { secretCache = (await fs.readFile(SECRET_FILE, "utf8")).trim(); }
-  catch {
+  secretCache ??= await readSecret();
+  if (!secretCache) {
     secretCache = randomBytes(32).toString("hex");
     await writeData(SECRET_FILE, secretCache, { mode: 0o600 });
   }
@@ -92,7 +89,7 @@ function verifyPassword(pw: string, stored: string) {
 
 const b64 = (s: string) => Buffer.from(s).toString("base64url");
 async function sign(payload: string) {
-  return createHmac("sha256", await getSecret()).update(payload).digest("base64url");
+  return signSession(payload, await getSecret());
 }
 
 async function startSession(userId: string) {
@@ -110,14 +107,7 @@ export async function endSession() {
 export async function sessionUserId(): Promise<string | null> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!raw) return null;
-  const [payload, sig] = raw.split(".");
-  if (!payload || !sig) return null;
-  const good = await sign(payload);
-  if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
-  try {
-    const { uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
-    return typeof uid === "string" && typeof exp === "number" && exp >= Date.now() ? uid : null;
-  } catch { return null; }
+  return verifySession(raw, await getSecret());
 }
 
 /** The customer a session belongs to, or null when the account is gone. Throws when the database can't be reached. */

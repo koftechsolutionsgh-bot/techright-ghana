@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "crypto";
 import { aiEnabled, runChat, type ChatMessage } from "@/lib/ai/provider";
 import { checkLimits } from "@/lib/ai/limits";
 import { logChat } from "@/lib/ai/chatlog";
+import { clientIp } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 const MAX_MESSAGES = 16, MAX_CHARS = 700;
@@ -19,8 +20,7 @@ export async function POST(req: Request) {
   if (!messages.length || messages[messages.length - 1].role !== "user") return NextResponse.json({ error: "bad_request" }, { status: 400 });
   while (messages[0].role !== "user") messages.shift(); // conversations must start with the customer
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
-  const visitor = createHash("sha256").update(ip + (process.env.AUTH_SECRET ?? "")).digest("hex").slice(0, 16);
+  const visitor = createHash("sha256").update(clientIp(req.headers) + (process.env.AUTH_SECRET ?? "")).digest("hex").slice(0, 16);
   const limit = checkLimits(visitor);
   if (limit !== "ok") return NextResponse.json({ error: limit }, { status: 429 });
 
