@@ -28,9 +28,11 @@ const files = {
   "lib/supabase.ts": js(`
     export const sb = fake.files ? null : new Proxy({}, { get: (_, k) => fake.sb[k] });
     export const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };`),
+  "lib/ai/tools.ts": js("export const TOOLS = [], runTool = null, searchProducts = null, trackOrder = null;"),
+  "lib/ai/prompt.ts": js("export const systemPrompt = () => \"\";"),
   "lib/ai/inboxAgent.ts": js(`export const resumeStale = async () => { fake.resumed++; return null; };`),
   "lib/push.ts": js(`export const pushForMessage = () => null; export const sendPush = async () => {}; export const appDevices = async () => new Map(); export const staffKey = (id) => "staff:" + id; export const removeAllPushTokens = async (k) => { (fake.forgotten ??= []).push(k); }; export const pushConfigured = () => true; export const sendStaffPush = async (ids, c) => { (fake.staffPushes ??= []).push({ ids, ...c }); };`),
-  "lib/db.ts": js(`export const listOrders = async () => [];`),
+  "lib/db.ts": js(`export const listOrders = async () => fake.orders ?? []; export const getCatalogue = async () => ({ products: await (await import("@/lib/inventory")).readLocalProducts(), source: "json" });`),
 };
 
 registerHooks({

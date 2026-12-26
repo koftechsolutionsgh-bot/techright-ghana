@@ -61,7 +61,8 @@ export async function listMoves(productId?: string, limit = 100): Promise<StockM
 }
 
 export class OutOfStockError extends Error {
-  constructor(public productName: string) { super(`out_of_stock:${productName}`); }
+  productName: string;
+  constructor(productName: string) { super(`out_of_stock:${productName}`); this.productName = productName; }
 }
 
 interface Line { id: string; name: string; qty: number }
@@ -175,6 +176,36 @@ export async function fillMissingPrices(source: CatalogueSource, prices: Record<
   }
   if (filled.length) await writeLocalProducts(all);
   return filled;
+}
+
+/**
+ * Saves many new prices at once and returns the ids that were changed. `from` is the price the change was worked out
+ * from: a product that no longer has it (someone edited it meanwhile) is left alone.
+ */
+export async function setPrices(source: CatalogueSource, changes: { id: string; from: number; price: number; oldPrice: number }[]) {
+  if (source === "wc") throw new Error("managed_in_woocommerce");
+  const saved = new Set<string>();
+  if (sb && source === "sb") {
+    const db = sb;
+    for (let i = 0; i < changes.length; i += 10) {
+      await Promise.all(changes.slice(i, i + 10).map(async (c) => {
+        // One failed row must not hide the ones that did change: the caller reports and records exactly what was saved.
+        try {
+          if (ok(await db.from("products").update({ price: c.price, old_price: c.oldPrice }).eq("id", c.id).eq("price", c.from).select("id"))?.length) saved.add(c.id);
+        } catch (e) { console.error(`Price not saved for ${c.id}:`, e); }
+      }));
+    }
+    return saved;
+  }
+  const all = await readLocalProducts(), byId = new Map(changes.map((c) => [c.id, c]));
+  for (const p of all) {
+    const c = byId.get(p.id);
+    if (!c || p.price !== c.from) continue;
+    p.price = c.price; p.oldPrice = c.oldPrice;
+    saved.add(p.id);
+  }
+  if (saved.size) await writeLocalProducts(all);
+  return saved;
 }
 
 export interface StockTopUp { id: string; name: string; before: number; after: number }
