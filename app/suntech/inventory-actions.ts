@@ -4,14 +4,13 @@ import { revalidatePath } from "next/cache";
 import { getCatalogue } from "@/lib/db";
 import { listCategories } from "@/lib/categoryStore";
 import { randomBytes } from "crypto";
-import { createProduct, editProduct, fillMissingPrices, productSlug, setProductDetails } from "@/lib/inventory";
+import { createProduct, fillMissingPrices, productSlug, setProductDetails } from "@/lib/inventory";
 import PRICE_LIST from "@/lib/priceLists/2026-11-01.json";
 import { LOW_STOCK_DEFAULT, type ArtKind, type Product } from "@/lib/types";
-import { STOCK_REASONS } from "@/lib/admin/perms";
+import { checkPrices, saveProduct, wholeNumber } from "@/lib/admin/stockOps";
 import { requireStaff, actorLabel } from "@/lib/admin/session";
 import { audit } from "@/lib/admin/audit";
 
-const num = (v: FormDataEntryValue | string | null) => { const s = String(v ?? "").trim(); return s === "" ? NaN : Number(s); };
 const done = (id: string, msg: string, hash = "") => { revalidatePath("/suntech", "layout"); revalidatePath("/", "layout"); redirect(`/suntech/inventory/${id}?ok=${encodeURIComponent(msg)}${hash}`); };
 
 /**
@@ -23,43 +22,13 @@ export type FormState = { errors: Record<string, string>; values: Record<string,
 const typed = (formData: FormData, keys: string[]) => Object.fromEntries(keys.map((k) => [k, String(formData.get(k) ?? "").trim()]));
 const specRows = (formData: FormData): [string, string][] => { const vals = formData.getAll("specVal"); return formData.getAll("specKey").map((k, i) => [String(k), String(vals[i] ?? "")]); };
 
-/** Checks the price fields shared by the add and edit forms. A blank old price means "same as the price". */
-function checkPrices(values: Record<string, string>, errors: Record<string, string>) {
-  const price = num(values.price), oldPrice = values.oldPrice === "" ? price : num(values.oldPrice);
-  if (!(price >= 0)) errors.price = "Enter a price. 0 shows “Ask for price”.";
-  else if (!(oldPrice >= price)) errors.oldPrice = "The old price can't be lower than the price. Leave it empty if there's no discount.";
-  return { price, oldPrice };
-}
-function wholeNumber(values: Record<string, string>, key: string, errors: Record<string, string>, fallback?: number) {
-  const n = values[key] === "" && fallback !== undefined ? fallback : num(values[key]);
-  if (!Number.isInteger(n) || n < 0) errors[key] = "Enter a whole number, 0 or more.";
-  return n;
-}
-
 export async function editProductAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff("inventory.edit");
   const id = String(formData.get("id") ?? "");
   const values = typed(formData, ["price", "oldPrice", "stock", "threshold", "reason", "category", "spinDeal"]);
-  const errors: Record<string, string> = {};
-  const { price, oldPrice } = checkPrices(values, errors);
-  const stock = wholeNumber(values, "stock", errors);
-  const threshold = wholeNumber(values, "threshold", errors, LOW_STOCK_DEFAULT);
-  const { products, source } = await getCatalogue();
-  const current = products.find((p) => p.id === id);
-  if (source === "wc") errors.form = "Products are managed in WooCommerce. Edit them there.";
-  else if (!current) errors.form = "This product no longer exists. It may have been deleted.";
-  else {
-    // Only check the category when it is being changed, so a product filed under a since-deleted category can still be edited.
-    if (values.category && values.category !== current.category && !(await listCategories()).some((c) => c.slug === values.category)) errors.category = "Choose a category from the list.";
-    if (!errors.stock && stock !== current.left && !(STOCK_REASONS as readonly string[]).includes(values.reason)) errors.reason = `You changed the stock from ${current.left} to ${stock}. Choose why.`;
-  }
-  if (Object.keys(errors).length) return { errors, values };
-
-  const r = await editProduct(id, source, { price, oldPrice, lowStockThreshold: threshold, stockSet: stock, stockReason: values.reason, category: values.category || undefined, spinDeal: values.spinDeal === "on" }, staff.email);
-  if (!r) return { errors: { form: "This product no longer exists. It may have been deleted." }, values };
-  const changed = JSON.stringify(r.before) !== JSON.stringify(r.after);
-  if (changed) await audit({ actorId: staff.id, actorName: actorLabel(staff), action: r.before.price !== r.after.price ? "product.price" : r.before.category !== r.after.category ? "product.category" : r.before.spinDeal !== r.after.spinDeal ? "product.spin_deal" : "product.edit", targetType: "product", targetId: id, reason: stock !== current!.left ? values.reason : undefined, before: r.before, after: r.after });
-  done(id, changed ? "Saved" : "Nothing changed");
+  const r = await saveProduct(staff, id, values); // checks and audit entry: lib/admin/stockOps.ts, shared with the staff app
+  if ("errors" in r) return { errors: r.errors, values };
+  done(id, r.changed ? "Saved" : "Nothing changed");
   return null;
 }
 

@@ -62,7 +62,7 @@ export async function proxy(req: NextRequest) {
   // refund and terms pages (Facebook and payment providers check them), robots.txt, the sitemap, llms.txt and the MCP
   // server card (the MCP server itself answers 503 like the rest of /api), plus plain
   // image/font files those pages show.
-  if (pathname.startsWith("/api/admin") || pathname.startsWith("/api/paystack/") || pathname === "/api/notify-me" || pathname === "/privacy" || pathname === "/data-deletion" || pathname === "/refund-policy" || pathname === "/terms" || pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/llms.txt" || pathname === "/.well-known/mcp/server-card.json") return NextResponse.next();
+  if (pathname.startsWith("/api/admin") || pathname.startsWith("/api/staff/") || pathname.startsWith("/api/paystack/") || pathname === "/api/notify-me" || pathname === "/privacy" || pathname === "/data-deletion" || pathname === "/refund-policy" || pathname === "/terms" || pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/llms.txt" || pathname === "/.well-known/mcp/server-card.json") return NextResponse.next();
   if (!pathname.startsWith("/api/") && /\.(png|jpe?g|webp|avif|gif|svg|ico|woff2?)$/i.test(pathname)) return NextResponse.next();
 
   const key = process.env.ADMIN_KEY;

@@ -16,6 +16,7 @@ import type { Message, SystemCode } from "./inboxTypes";
 import { DATA_DIR, writeData } from "./dataDir";
 import { sb, ok } from "./supabase";
 import { pushForMessage, sendPush } from "./push";
+import { alertCustomerMessage } from "./staffAlerts";
 export type { Message, SystemCode };
 
 async function read(): Promise<Message[]> {
@@ -82,6 +83,8 @@ export async function sendSupport(userId: string, text: string, dir: "in" | "out
   const by = opts.by ?? (dir === "out" ? "customer" : "staff");
   const msg: Message = { id: newId(), userId, type: "support", dir, text: clean, by, ...(opts.needsHuman ? { needsHuman: true } : {}), createdAt: new Date().toISOString(), read: dir === "out" };
   await add(msg);
+  // Tell the staff app about customers' messages, and when the assistant hands one over. Not awaited, like the push above.
+  if (by === "customer" || opts.needsHuman) void alertCustomerMessage(userId, clean, by !== "customer").catch((e) => console.error("staff alert:", e));
   return msg;
 }
 
