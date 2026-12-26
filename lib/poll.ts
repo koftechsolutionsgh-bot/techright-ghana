@@ -10,15 +10,17 @@ interface Options {
   /** Does one check. Throwing counts as a failure. The signal aborts when polling stops or the check takes too long. */
   run: (signal: AbortSignal) => Promise<PollResult>;
   every: number;
+  /** false: the first check waits `every` (the page already has fresh data). */
+  now?: boolean;
   maxDelay?: number;
   timeout?: number;
   page?: Page;
 }
 
-export function startPolling({ run, every, maxDelay = 5 * 60_000, timeout = 15_000, page = document }: Options) {
+export function startPolling({ run, every, now = true, maxDelay = 5 * 60_000, timeout = 15_000, page = document }: Options) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let inFlight: AbortController | null = null;
-  let closed = false, ended = false, again = false, fails = 0, dueAt = 0;
+  let closed = false, ended = false, again = false, fails = 0, dueAt = now ? 0 : Date.now() + every;
 
   const schedule = () => {
     clearTimeout(timer);
@@ -54,7 +56,8 @@ export function startPolling({ run, every, maxDelay = 5 * 60_000, timeout = 15_0
     else schedule();
   };
   page.addEventListener("visibilitychange", onVisibility);
-  void check();
+  if (now) void check();
+  else schedule();
 
   return {
     /** Checks now (after reading a message). Joins a check already running, and does nothing after a failure or sign-out. */

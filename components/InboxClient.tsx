@@ -7,6 +7,7 @@ import { fmtDate } from "@/lib/orderUi";
 import { Send } from "./Icons";
 import { useAuth } from "./Auth";
 import { useT } from "./I18n";
+import { retryAfterMs, startPolling } from "@/lib/poll";
 import { useTypingSignal } from "@/lib/useTypingSignal";
 import { useStickToBottom } from "@/lib/useStickToBottom";
 
@@ -58,13 +59,21 @@ export default function InboxClient({ initial }: { initial: Message[] }) {
     if (ask) { setSel(SUPPORT); setMobileDetail(true); setDraft(ask.slice(0, 200)); }
   }, []);
 
-  // Pull in new messages (e.g. a team reply) every few seconds.
-  useEffect(() => {
-    // Skip while a message is being sent so the poll can't wipe the customer's not-yet-confirmed message.
-    const tick = () => { if (!sendingRef.current) fetch("/api/inbox", { cache: "no-store" }).then((r) => r.json()).then((d) => d.messages && !sendingRef.current && setMsgs(d.messages)).catch(() => {}); };
-    const id = setInterval(tick, 8000);
-    return () => clearInterval(id);
-  }, []);
+  // Pull in new messages (e.g. a team reply) every few seconds while the page is on screen.
+  useEffect(() => startPolling({
+    every: 8000,
+    now: false, // the page came with its messages
+    run: async (signal) => {
+      // Skip while a message is being sent so the poll can't wipe the customer's not-yet-confirmed message.
+      if (sendingRef.current) return "ok";
+      const r = await fetch("/api/inbox", { cache: "no-store", signal });
+      if (r.status === 401) return "stop"; // the session has ended
+      if (!r.ok) return { retryAfterMs: retryAfterMs(r.headers) };
+      const d = await r.json();
+      if (d.messages && !sendingRef.current && !signal.aborted) setMsgs(d.messages);
+      return "ok";
+    },
+  }).stop, []);
 
   const markRead = useCallback(async (ids?: string[]) => {
     await fetch("/api/inbox/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ids ? { ids } : {}) }).catch(() => {});

@@ -38,6 +38,16 @@ test("a page opened in the background waits until it is seen", async () => {
   assert.equal(calls, 1);
 });
 
+test("now: false waits for the first check, also when the page is hidden and shown", async () => {
+  poll = startPolling({ every: EVERY, now: false, page, run: async () => { calls++; return "ok"; } });
+  await flush();
+  await show(false); await show(true);
+  await pass(29);
+  assert.equal(calls, 0);
+  await pass(1);
+  assert.equal(calls, 1);
+});
+
 test("flicking between tabs doesn't add requests", async () => {
   await start();
   for (let i = 0; i < 20; i++) { await show(false); await show(true); }
