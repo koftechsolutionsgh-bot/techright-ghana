@@ -12,3 +12,7 @@ export function raisedPrice(price: number, percent: number) {
 
 /** "Ask for price" products have no price to raise, and a gift card is worth what it says. */
 export const canRaise = (p: Pick<Product, "price" | "category" | "art">) => p.price > 0 && p.category !== "gift-cards" && p.art !== "giftcard";
+
+/** What the AI said about a category. Advice is spent once the category has gone up after it was given. */
+export const adviceFor = <T>(advice: { at: string; items: Record<string, T> } | null, c: { slug: string; raised?: { at: string } }): T | undefined =>
+  (advice && Object.hasOwn(advice.items, c.slug) && !(c.raised && c.raised.at > advice.at) ? advice.items[c.slug] : undefined);
