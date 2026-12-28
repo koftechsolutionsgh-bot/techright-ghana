@@ -5,6 +5,7 @@ import { COLLECTIONS } from "@/lib/collections";
 import { groupByDept } from "@/lib/departments";
 import { latest, pageDates } from "@/lib/lastModified";
 import { PAGE_UPDATED } from "@/lib/pageDates";
+import { adSlot } from "@/lib/ads";
 import { SITE_URL } from "@/lib/siteUrl";
 
 // Built on each request (it only reads the catalogue), so new products and categories are listed without a redeploy.
@@ -33,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Collections are filled by rules over the whole catalogue, so any product change can change them.
     ...collections.map((s) => ({ url: url(`/category/${s}`), lastModified: shop, changeFrequency: "daily" as const, priority: 0.8 })),
     ...products.map((p) => ({ url: url(`/product/${p.slug}`), lastModified: dates.product(p), changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...([["/about", PAGE_UPDATED.about], ["/contact", PAGE_UPDATED.contact], ["/terms", PAGE_UPDATED.terms], ["/refund-policy", PAGE_UPDATED.refund], ["/privacy", PAGE_UPDATED.privacy], ["/data-deletion", PAGE_UPDATED.dataDeletion]] as const)
+    ...([["/about", PAGE_UPDATED.about], ["/contact", PAGE_UPDATED.contact], ["/terms", PAGE_UPDATED.terms], ["/refund-policy", PAGE_UPDATED.refund], ["/privacy", adSlot() ? PAGE_UPDATED.privacyAds : PAGE_UPDATED.privacy], ["/data-deletion", PAGE_UPDATED.dataDeletion]] as const)
       .map(([p, d]) => ({ url: url(p), lastModified: day(d), changeFrequency: "monthly" as const, priority: 0.3 })),
   ];
 }

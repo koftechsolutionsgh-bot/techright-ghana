@@ -12,6 +12,7 @@ import { COLLECTIONS, STUDENT_BUDGET } from "@/lib/collections";
 import { formatGHS } from "@/lib/format";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbLd, itemListLd } from "@/lib/seo";
+import AdSpace from "@/components/AdSpace";
 import FaqSection from "@/components/FaqSection";
 import { faqLd, listingFaq, listingMeta } from "@/lib/answers";
 import { paystackEnabled } from "@/lib/paystack";
@@ -50,6 +51,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         <ProductListing products={products} params={listParams} daily={sort === "daily"} />
       </div>
       <FaqSection items={faq} className="mt-6" />
+      {products.length > 0 && <AdSpace page={`/category/${slug}`} />}
     </div>
   );
 }

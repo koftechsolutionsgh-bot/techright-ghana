@@ -10,6 +10,7 @@ import { T } from "@/components/I18n";
 import BudgetChips from "@/components/BudgetChips";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbLd, itemListLd } from "@/lib/seo";
+import AdSpace from "@/components/AdSpace";
 import FaqSection from "@/components/FaqSection";
 import { faqLd, listingFaq, listingMeta } from "@/lib/answers";
 import { paystackEnabled } from "@/lib/paystack";
@@ -58,6 +59,7 @@ export default async function DepartmentPage({ params, searchParams }: { params:
         <ProductListing products={d.products} params={raw} />
       </div>
       <FaqSection items={faq} className="mt-6" />
+      {d.products.length > 0 && <AdSpace page={`/department/${slug}`} />}
     </div>
   );
 }

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { LegalSection, InfoGrid, Callout } from "@/components/LegalPage";
 import { PAGE_UPDATED, longDate } from "@/lib/pageDates";
+import { adSlot } from "@/lib/ads";
 
 export const metadata: Metadata = { title: "Privacy policy", description: "What TechRight Computers collects when you use techrightghana.com, why, who it is shared with, and your rights under Ghana's Data Protection Act.", alternates: { canonical: "/privacy" } };
 
 const S = {
   collect: { id: "what-we-collect", icon: "📋", title: "What we collect" },
   use: { id: "how-we-use-it", icon: "🎯", title: "How we use it" },
+  ads: { id: "advertising", icon: "📣", title: "Advertising and cookies" },
   share: { id: "who-we-share-it-with", icon: "🤝", title: "Who we share it with" },
   keep: { id: "how-long-we-keep-it", icon: "⏳", title: "How long we keep it" },
   rights: { id: "your-rights", icon: "⚖️", title: "Your rights" },
@@ -15,15 +17,16 @@ const S = {
   changes: { id: "changes", icon: "🔄", title: "Changes" },
 };
 
-/** What the shop collects and why. Written from what the site actually does; keep it in step when that changes. */
+/** What the shop collects and why. Written from what the site actually does; keep it in step when that changes. The advertising wording appears only while ads are on (lib/ads.ts). */
 export default function PrivacyPage() {
+  const ads = adSlot() !== null;
   return (
     <LegalPage
       title="Privacy policy"
-      updated={longDate(PAGE_UPDATED.privacy)}
+      updated={longDate(ads ? PAGE_UPDATED.privacyAds : PAGE_UPDATED.privacy)}
       intro={<>TechRight Computers (&ldquo;TechRight&rdquo;, &ldquo;we&rdquo;) runs techrightghana.com, an online shop for laptops and accessories in Ghana. This page explains what we collect when you use the site, why we collect it, and the choices you have.</>}
-      badges={["We don't sell your information", "No advertising or tracking cookies", "Your rights under Ghana's Act 843"]}
-      toc={Object.values(S)}
+      badges={["We don't sell your information", ads ? "No ads at checkout or in your account" : "No advertising or tracking cookies", "Your rights under Ghana's Act 843"]}
+      toc={Object.values(S).filter((s) => ads || s !== S.ads)}
       waMessage="Hello TechRight Computers, I have a question about my data and privacy."
     >
       <LegalSection {...S.collect}>
@@ -33,7 +36,9 @@ export default function PrivacyPage() {
           { icon: "📦", title: "Orders", text: "The products you buy, your delivery address and phone number, the payment method you choose, and the order's progress." },
           { icon: "💬", title: "Messages", text: "What you write in the support chat or your account inbox, and the replies from our team or our AI assistant." },
           { icon: "🔔", title: "Alerts and the contact form", text: <>The email address you leave for &ldquo;notify me&rdquo; alerts, and anything you send us through the contact page.</> },
-          { icon: "📱", title: "On your device", text: "Your cart, wishlist and chosen language are saved in your own browser. We use cookies only to keep you signed in and to keep the site secure. We don't use advertising or tracking cookies." },
+          { icon: "📱", title: "On your device", text: ads
+            ? <>Your cart, wishlist and chosen language are saved in your own browser. Our own cookies only keep you signed in and keep the site secure. Google also uses cookies to show ads on some pages: see <a href="#advertising">Advertising and cookies</a>.</>
+            : "Your cart, wishlist and chosen language are saved in your own browser. We use cookies only to keep you signed in and to keep the site secure. We don't use advertising or tracking cookies." },
         ]} />
       </LegalSection>
 
@@ -43,8 +48,23 @@ export default function PrivacyPage() {
           <li>To answer your questions in the support chat, through our team or the AI assistant.</li>
           <li>To keep the shop safe, for example by stopping fraud and repeated sign-in attempts.</li>
         </ul>
-        <Callout icon="✅">We don&apos;t sell your information, and we don&apos;t use it for advertising.</Callout>
+        <Callout icon="✅">{ads
+          ? <>We don&apos;t sell your information, and we never give advertisers your name, contact details, orders or messages.</>
+          : <>We don&apos;t sell your information, and we don&apos;t use it for advertising.</>}</Callout>
       </LegalSection>
+
+      {ads && (
+        <LegalSection {...S.ads}>
+          <p>We show ads from Google AdSense at the bottom of our category and search pages. They are labelled &ldquo;Advertisements&rdquo;, and Google pays us for showing them. We don&apos;t place ads on product, checkout, sign-in, account or order pages.</p>
+          <ul>
+            <li>Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li>
+            <li>Google&apos;s advertising cookies let Google and its partners show you ads based on your visits to this site and other sites on the internet.</li>
+            <li>When an ad loads, Google receives your IP address, details about your browser and device, and the address of the page you&apos;re on. On a search page, that includes the words you searched for.</li>
+          </ul>
+          <p><b>Your choices.</b> You can turn off personalised ads in <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google&apos;s ad settings</a>, or opt out of other companies&apos; personalised ads at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>. You&apos;ll still see ads, but they won&apos;t be based on your interests. You can also block or delete cookies in your browser; if you block all of them, you won&apos;t be able to stay signed in.</p>
+          <p>Read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
+        </LegalSection>
+      )}
 
       <LegalSection {...S.share}>
         <InfoGrid items={[
@@ -53,6 +73,7 @@ export default function PrivacyPage() {
           { icon: "🤖", title: "AI assistant", text: "What you type in the support chat is sent to Google's Gemini service so the assistant can write its reply." },
           { icon: "🎤", title: "Voice search", text: "If you search by voice, your short recording is sent to Khaya AI to turn it into text and translate it. We don't keep the recording." },
           { icon: "🖥️", title: "Hosting", text: "The website and its data are hosted by Hostinger." },
+          ...(ads ? [{ icon: "📣", title: "Google AdSense", text: <>Google and its advertising partners collect information through cookies when they show ads. See <a href="#advertising">Advertising and cookies</a>.</> }] : []),
           { icon: "🔗", title: "Google or Facebook", text: "Only when you choose to sign in with them." },
           { icon: "🏛️", title: "The law", text: "When Ghanaian law requires us to." },
         ]} />

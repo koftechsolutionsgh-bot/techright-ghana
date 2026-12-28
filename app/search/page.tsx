@@ -1,6 +1,7 @@
 import { searchProducts } from "@/lib/db";
 import { COLLECTIONS, inCollection } from "@/lib/collections";
 import ProductListing, { RawParams } from "@/components/ProductListing";
+import AdSpace from "@/components/AdSpace";
 import { T } from "@/components/I18n";
 import type { Metadata } from "next";
 
@@ -17,6 +18,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <div>
       <h1 className="mb-4 text-xl font-bold text-navy">{q ? <T k="resultsFor" vars={{ q }} /> : <T k="search" />}</h1>
       <ProductListing products={products} params={sp} emptyText={q ? <T k="noProductsFor" vars={{ q }} /> : <T k="typeSomething" />} />
+      {q && products.length > 0 && <AdSpace page={`/search?q=${q}&cat=${cat}`} />}
     </div>
   );
 }
