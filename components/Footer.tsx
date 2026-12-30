@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useT } from "./I18n";
+import WhatsAppIcon from "./WhatsAppIcon";
+import { DEVELOPER_WHATSAPP } from "@/lib/whatsapp";
 import { MoMoLogo, TelecelCashLogo, ATMoneyLogo, VisaLogo, MastercardLogo, SecuredByPaystack } from "./PaymentLogos";
 
 /** `online` is true when Paystack (Mobile Money and cards) is switched on; the root layout works it out on the server. */
@@ -21,7 +23,7 @@ export default function Footer({ online = false }: { online?: boolean }) {
       <div className="border-t border-white/10">
         <div lang="en" className="mx-auto flex max-w-[1240px] flex-col gap-1 px-4 py-4 text-xs text-white/50 max-md:pe-20 md:pe-24 min-[1440px]:pe-4 md:flex-row md:items-center md:justify-between">
           <p dir="ltr">© {new Date().getFullYear()} Tech Right Ghana. All rights reserved.</p>
-          <p dir="ltr">Designed and developed by <span className="font-semibold text-white/80">Koftech Solutions</span></p>
+          <p dir="ltr">Designed and developed by <a href={DEVELOPER_WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Koftech Solutions on WhatsApp (opens in a new tab)" className="inline-flex items-center gap-1 whitespace-nowrap py-1 font-semibold text-white/80 underline-offset-2 hover:text-white hover:underline">Koftech Solutions <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" /></a></p>
         </div>
       </div>
     </footer>
