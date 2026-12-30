@@ -7,6 +7,9 @@ export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "23324
 export const whatsappLink = (message: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
+/** Koftech Solutions, who built the site: the footer credit opens a chat with them, not with the shop. */
+export const DEVELOPER_WHATSAPP = `https://wa.me/233201926578?text=${encodeURIComponent("Hello Koftech Solutions, I saw your work on the TechRight Ghana website and I'd like to talk about a project.")}`;
+
 interface Line { name: string; price: number; qty: number }
 
 export function cartMessage(lines: Line[], customer?: { name?: string; phone?: string; address?: string; city?: string }) {
